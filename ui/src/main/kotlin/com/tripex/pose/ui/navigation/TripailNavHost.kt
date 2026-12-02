@@ -18,7 +18,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import com.tripex.pose.ui.continent.ContinentMapRoute
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.compose.ui.platform.LocalContext
+import com.tripex.pose.domain.usecase.StartLevel
+import com.tripex.pose.ui.world.WorldRoute
 import com.tripex.pose.ui.explore.ContinentRoute
 import com.tripex.pose.ui.explore.CountryRoute
 import com.tripex.pose.ui.explore.RegionRoute
@@ -89,31 +94,28 @@ fun TripailNavHost(
                 // this is a straight line from the splash into the map.
                 onEnterRequested = {
                     if (entry.isResumed()) {
-                        navController.navigate(if (shellState.needsLanguage) Language else World)
+                        if (shellState.needsLanguage) {
+                            navController.navigate(Language)
+                        } else {
+                            enterMap(navController, mapHost, shellState.start)
+                        }
                     }
                 },
                 onRetry = { shellViewModel.onIntent(AppShellContract.Intent.Retry) },
             )
         }
 
-        // The menu fades out over the map on the way in and back in over it on the way out.
-        // With no exit transition it stayed opaque until the map had finished fading in
-        // underneath, then vanished in one frame — the cut the transition was meant to remove.
-        composable<World>(
-            exitTransition = { fadeOut(tween(ENTER_MILLIS)) },
-            popEnterTransition = { fadeIn(tween(ENTER_MILLIS)) },
-        ) { entry ->
-            ContinentMapRoute(
+        // The top floor is the map itself now (E7); the continent flies itself into view.
+        composable<World> { entry ->
+            val activity = LocalContext.current.findActivity()
+            WorldRoute(
+                host = mapHost,
                 chrome = chrome,
-                onBack = { navController.popBackStack() },
-                onOpenContinent = { continentId, bounds ->
-                    // The camera is placed, never flown, and the continent fills the screen from
-                    // the first frame (V3.3.5).
-                    if (entry.isResumed()) {
-                        mapHost.flyTo(bounds, animate = false, fill = true)
-                        navController.navigate(Continent(continentId = continentId.name))
-                    }
+                onOpenContinent = { continentId ->
+                    if (entry.isResumed()) navController.navigate(Continent(continentId = continentId.name))
                 },
+                // Nothing above the world: back leaves the app.
+                onExit = { activity?.finish() },
             )
         }
 
@@ -180,9 +182,7 @@ fun TripailNavHost(
             // Nothing to navigate back to yet, and nothing to search — no bar here either.
             LaunchedEffect(Unit) { chrome.hide() }
             LanguageRoute(
-                onPicked = {
-                    navController.navigate(World) { popUpTo(Language) { inclusive = true } }
-                },
+                onPicked = { enterMap(navController, mapHost, shellState.start) },
             )
         }
 
@@ -190,6 +190,31 @@ fun TripailNavHost(
             SettingsRoute(chrome = chrome, onBack = { navController.popBackStack() })
         }
     }
+}
+
+/**
+ * From the splash (or the language picker) onto the map (E7, change 1).
+ *
+ * The splash is dropped from the stack, so Back on the world leaves the app. When the player's
+ * country is known, the stack World → Continent → Country is built at once and the app opens on
+ * that country, with the camera already there.
+ */
+private fun enterMap(navController: NavHostController, mapHost: MapHostState, start: StartLevel) {
+    navController.navigate(World) { popUpTo<Loading> { inclusive = true } }
+    if (start is StartLevel.Country) {
+        mapHost.flyTo(start.bounds, animate = false)
+        navController.navigate(Continent(continentId = start.continentId))
+        navController.navigate(countryRoute(start.iso2, start.bounds, start.continentId))
+    }
+}
+
+private fun Context.findActivity(): Activity? {
+    var context: Context? = this
+    while (context is ContextWrapper) {
+        if (context is Activity) return context
+        context = context.baseContext
+    }
+    return null
 }
 
 /**

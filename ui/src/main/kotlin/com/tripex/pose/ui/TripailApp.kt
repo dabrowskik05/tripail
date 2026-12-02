@@ -70,6 +70,7 @@ import com.tripex.pose.ui.navigation.MapView
 import com.tripex.pose.ui.navigation.Region
 import com.tripex.pose.ui.navigation.Settings
 import com.tripex.pose.ui.navigation.TripailNavHost
+import com.tripex.pose.ui.navigation.World
 import com.tripex.pose.ui.navigation.countryRoute
 import com.tripex.pose.ui.search.SearchContract
 import com.tripex.pose.ui.search.SearchViewModel
@@ -256,6 +257,8 @@ private fun TripailContent(language: AppLanguage) {
                 night = night,
                 visible = showsMap || mapAlpha > 0f,
                 playerLocation = playerLocation,
+                // Pinching out on a floor is the same as Back: one floor up (E7).
+                onFloorUp = onBack,
                 // The map stops above the footer: under Samsung's buttons nothing on it could be
                 // read or tapped, and the attribution gets a line of its own instead of a pill
                 // floating over the map.
@@ -333,6 +336,7 @@ private fun TripailContent(language: AppLanguage) {
                     SearchSuggestions(
                         suggestions = searchState.suggestions,
                         notFound = searchState.notFound,
+                        recent = if (searchViewModel.fieldText.isEmpty()) searchState.recent else emptyList(),
                         onPick = { place ->
                             keyboard?.hide()
                             searchViewModel.onIntent(SearchContract.Intent.SuggestionPicked(place))
@@ -395,7 +399,8 @@ private fun TripailContent(language: AppLanguage) {
             // Rides on top of the bottom card, so it moves with it.
             TravelControls(
                 state = travelState,
-                showButton = mapUp && !chrome.isSearchOpen,
+                showButton = mapUp && !chrome.isSearchOpen &&
+                    backStackEntry?.destination?.hasRoute<World>() != true,
                 onJustHere = travelViewModel::discoverHere,
                 onStartTravel = travelViewModel::startTravel,
                 onStopTravel = travelViewModel::stopTravel,
@@ -440,6 +445,7 @@ private const val MAP_FADE_MILLIS = 320
 /** "Just here" frames a few streets around the player. */
 private const val HERE_SPAN_DEG = 0.03
 
-/** Stage B: the levels that *are* the map. The loading screen and the continent menu are not. */
+/** The levels that *are* the map — since E7 the world too. The splash and settings are not. */
 private fun NavDestination.isMapDestination(): Boolean =
-    hasRoute<Continent>() || hasRoute<Country>() || hasRoute<Region>() || hasRoute<MapView>()
+    hasRoute<World>() || hasRoute<Continent>() || hasRoute<Country>() || hasRoute<Region>() ||
+        hasRoute<MapView>()

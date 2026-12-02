@@ -20,7 +20,11 @@ Kolejność etapów prac mieszka w `TODO.md`. Ten plik mówi
 - **Pierwsze uruchomienie** *(aktualizacja 2026-09-22)*: zanim pokaże się świat,
   pojawia się prosty ekran wyboru języka. Raz wybrany, nie wraca.
 
-### Poziom 1: Menu kontynentów (tryb wyboru)
+### Poziom 1: Świat *(aktualizacja 2026-12-02, E7 — zastępuje opis poniżej)*
+Ta sama mapa co niżej, „winda” pięter: siedem kolorowych kontynentów na gładkim morzu, bez napisów i suwaka. Dotknięcie kontynentu = od razu wjazd. Rozsunięcie palców = piętro niżej, ściśnięcie = piętro wyżej. Apka startuje na kraju, w którym jesteś / byłeś ostatnio; Wstecz na Świecie zamyka apkę.
+
+Stary opis:
+### Poziom 1 (stary): Menu kontynentów (tryb wyboru)
 - Widok **wypełniony maksymalnie** kolorowymi kontynentami — żadnych pasów
   pustego oceanu nad i pod lądami.
 - **Zoom zablokowany.** Cały zakres szerokości geograficznych jest zawsze

@@ -208,7 +208,18 @@ class SearchViewModelTest {
                 events = com.tripex.pose.domain.discovery.DiscoveryEvents(),
             ),
             observeSearchSuggestions = ObserveSearchSuggestionsUseCase(geocoding),
+            recentPlaces = recent,
         )
+    }
+
+    private val recent = object : com.tripex.pose.domain.settings.RecentPlacesRepository {
+        val stored = MutableStateFlow<List<Place>>(emptyList())
+
+        override fun observe(): Flow<List<Place>> = stored
+
+        override suspend fun add(place: Place) {
+            stored.value = (listOf(place) + stored.value.filterNot { it.id == place.id }).take(3)
+        }
     }
 
     private class FakeGeocoding : GeocodingRepository {

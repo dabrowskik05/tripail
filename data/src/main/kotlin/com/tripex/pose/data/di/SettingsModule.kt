@@ -32,4 +32,10 @@ internal abstract class SettingsModule {
     @Binds
     @Singleton
     abstract fun bindAppLanguageRepository(impl: AppLanguageDataStore): AppLanguageRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRecentPlaces(
+        impl: com.tripex.pose.data.settings.RecentPlacesStore,
+    ): com.tripex.pose.domain.settings.RecentPlacesRepository
 }

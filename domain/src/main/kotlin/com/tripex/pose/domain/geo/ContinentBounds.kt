@@ -32,7 +32,8 @@ object ContinentBounds {
             ),
             ContinentRegion(
                 id = ContinentId.Europe,
-                bounds = GeoBounds(north = 72.0, south = 34.0, east = 40.0, west = -25.0),
+                // Mainland only (E7): Svalbard and Iceland shrank Europe to a corner of the screen.
+                bounds = GeoBounds(north = 71.0, south = 35.0, east = 40.0, west = -12.0),
                 estimatedLandCells = 18_000,
             ),
             ContinentRegion(

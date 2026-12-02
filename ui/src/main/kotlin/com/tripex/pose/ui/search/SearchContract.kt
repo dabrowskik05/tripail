@@ -14,6 +14,8 @@ object SearchContract {
         /** The panel's subject. Non-null means the bottom sheet is up. */
         val selection: SearchSelection? = null,
         val isApplying: Boolean = false,
+        /** The last three places opened, for the empty search field (E7). */
+        val recent: List<Place> = emptyList(),
     )
 
     sealed interface Intent {

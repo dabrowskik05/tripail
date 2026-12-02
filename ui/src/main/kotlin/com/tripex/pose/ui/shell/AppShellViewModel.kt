@@ -8,6 +8,8 @@ import com.tripex.pose.domain.map.MapStyleProvider
 import com.tripex.pose.domain.settings.AppLanguageRepository
 import com.tripex.pose.domain.tiles.PmTilesBootstrap
 import com.tripex.pose.domain.usecase.ObserveUnlockedCountUseCase
+import com.tripex.pose.domain.usecase.ResolveStartLevelUseCase
+import com.tripex.pose.domain.usecase.StartLevel
 import com.tripex.pose.ui.shell.AppShellContract.FailedSignal
 import com.tripex.pose.ui.shell.AppShellContract.Readiness
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,7 +44,14 @@ class AppShellViewModel @Inject constructor(
     private val pmTilesBootstrap: PmTilesBootstrap,
     private val observeUnlockedCount: ObserveUnlockedCountUseCase,
     private val appLanguage: AppLanguageRepository,
+    private val resolveStartLevel: ResolveStartLevelUseCase,
 ) : ViewModel() {
+
+    /** Resolved once, from what is already on the phone; the world until it is known. */
+    private val start: Flow<StartLevel> = flow {
+        emit(StartLevel.World)
+        emit(runCatching { resolveStartLevel() }.getOrDefault(StartLevel.World))
+    }
 
     private val attempt = MutableStateFlow(0)
 
@@ -59,6 +68,7 @@ class AppShellViewModel @Inject constructor(
         .combine(needsLanguage) { readiness, needsPick ->
             AppShellContract.State(readiness = readiness, needsLanguage = needsPick)
         }
+        .combine(start) { state, start -> state.copy(start = start) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),

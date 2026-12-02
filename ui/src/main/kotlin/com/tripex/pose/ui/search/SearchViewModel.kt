@@ -14,6 +14,7 @@ import com.tripex.pose.domain.usecase.ResolveSearchSelectionUseCase
 import com.tripex.pose.domain.usecase.RevealTarget
 import com.tripex.pose.domain.usecase.SearchSelection
 import com.tripex.pose.domain.usecase.ToggleRevealUseCase
+import com.tripex.pose.domain.settings.RecentPlacesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
@@ -43,6 +44,7 @@ class SearchViewModel @Inject constructor(
     private val toggleReveal: ToggleRevealUseCase,
     private val resolveMapPlace: ResolveMapPlaceUseCase,
     observeSearchSuggestions: ObserveSearchSuggestionsUseCase,
+    private val recentPlaces: RecentPlacesRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SearchContract.State())
@@ -70,6 +72,9 @@ class SearchViewModel @Inject constructor(
                 _state.update { it.copy(suggestions = result.getOrDefault(emptyList())) }
             }
         }
+        viewModelScope.launch {
+            recentPlaces.observe().collect { recent -> _state.update { it.copy(recent = recent) } }
+        }
     }
 
     fun onIntent(intent: SearchContract.Intent) {
@@ -92,7 +97,7 @@ class SearchViewModel @Inject constructor(
             SearchContract.Intent.DismissPanel -> _state.update { it.copy(selection = null) }
             SearchContract.Intent.Reset -> {
                 fieldText = ""
-                _state.update { SearchContract.State(selection = it.selection) }
+                _state.update { SearchContract.State(selection = it.selection, recent = it.recent) }
             }
         }
     }
@@ -134,6 +139,8 @@ class SearchViewModel @Inject constructor(
                         it.copy(isSearching = false, selection = selection, query = "")
                     }
                     fieldText = ""
+                    // Remembered for the empty search field (E7).
+                    recentPlaces.add(place.copy(displayName = selection.label))
                     focus(selection)
                 }
                 .onFailure { _state.update { it.copy(isSearching = false, notFound = true) } }

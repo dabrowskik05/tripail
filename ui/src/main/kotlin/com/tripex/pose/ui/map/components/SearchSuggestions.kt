@@ -44,8 +44,14 @@ internal fun SearchSuggestions(
     notFound: Boolean,
     onPick: (Place) -> Unit,
     modifier: Modifier = Modifier,
+    /** Shown only while the field is empty: the last places opened (E7). */
+    recent: List<Place> = emptyList(),
 ) {
     val cartoon0 = LocalCartoonStyle.current
+    if (suggestions.isEmpty() && recent.isNotEmpty() && !notFound) {
+        RecentChips(recent = recent, onPick = onPick, modifier = modifier)
+        return
+    }
     if (suggestions.isEmpty()) {
         if (notFound) {
             Surface(modifier = modifier.fillMaxWidth(), shape = ListShape, color = cartoon0.paperBg) {
@@ -113,6 +119,35 @@ internal fun SearchSuggestions(
 }
 
 private const val ATTRIBUTION_KEY = "attribution"
+
+/** Up to three chips; one tap opens the place again. */
+@Composable
+private fun RecentChips(recent: List<Place>, onPick: (Place) -> Unit, modifier: Modifier = Modifier) {
+    val cartoon = LocalCartoonStyle.current
+    androidx.compose.foundation.layout.FlowRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+    ) {
+        recent.forEach { place ->
+            Surface(
+                shape = RoundedCornerShape(percent = 50),
+                color = cartoon.paperBg,
+                shadowElevation = 4.dp,
+                modifier = Modifier.clickable { onPick(place) },
+            ) {
+                Text(
+                    text = place.displayName,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = cartoon.inkPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun Place.kindLabel(): String? =

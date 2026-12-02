@@ -120,6 +120,6 @@ class ContinentViewModel @Inject constructor(
         const val TAG = "ContinentLevel"
 
         /** How long the whole continent stays in view before the camera settles on the player. */
-        const val SHOW_CONTINENT_MS = 700L
+        const val SHOW_CONTINENT_MS = 2_400L
     }
 }

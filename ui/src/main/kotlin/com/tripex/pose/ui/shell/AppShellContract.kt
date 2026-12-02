@@ -41,6 +41,8 @@ object AppShellContract {
          * flash the picker at somebody who chose months ago.
          */
         val needsLanguage: Boolean = false,
+        /** Where the map opens (E7): the player's country when it is known, else the world. */
+        val start: com.tripex.pose.domain.usecase.StartLevel = com.tripex.pose.domain.usecase.StartLevel.World,
     ) {
         val canEnter: Boolean
             get() = readiness is Readiness.Ready ||

@@ -186,6 +186,9 @@ class AppShellViewModelTest {
             pmTilesBootstrap = pmTilesBootstrap,
             observeUnlockedCount = observeUnlockedCount,
             appLanguage = language,
+            resolveStartLevel = io.mockk.mockk<com.tripex.pose.domain.usecase.ResolveStartLevelUseCase>().also {
+                io.mockk.coEvery { it.invoke() } returns com.tripex.pose.domain.usecase.StartLevel.World
+            },
         )
 
     /** Already chosen by default, so the language picker stays out of the other tests' way. */

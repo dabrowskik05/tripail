@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tripex.pose.domain.geo.ContinentBounds
 import com.tripex.pose.domain.geo.GeoBounds
 import com.tripex.pose.ui.R
 import com.tripex.pose.ui.continent.ContinentPalette
@@ -34,6 +35,13 @@ fun ContinentRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val missMessage = stringResource(R.string.area_country_unknown)
+
+    // A flight onto the whole continent every time this floor comes up — from the world or back
+    // from a country — so the fixed zoom of this floor is always the continent's (E7).
+    LaunchedEffect(state.continentId) {
+        val id = state.continentId ?: return@LaunchedEffect
+        host.flyTo(ContinentBounds.framing(id, atlasBounds = null), animate = true, fill = true)
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collectLatest { effect ->

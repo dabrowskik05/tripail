@@ -89,6 +89,14 @@ private val FOG_LAYERS = arrayOf(
     DISCOVERED_DOTS, REVEAL_COVER_FILL, FLIGHTS_LINE,
 )
 
+/** The World floor (E7): plain sea under seven coloured continents, nothing else. */
+private const val WORLD_OCEAN = "world-ocean"
+private const val WORLD_SEAM = "world-seam"
+private val WORLD_OCEAN_COLOR = android.graphics.Color.parseColor("#BCE3F7")
+
+/** How far a free floor may zoom out past its own framing before a pinch means "up". */
+private const val FREE_FLOOR_SLACK = 0.3
+
 /** A city opens over this long, fastest at the start (ease-out cubic), as in the prototype. */
 private const val REVEAL_COVER_NANOS = 1_800_000_000L
 
@@ -217,6 +225,8 @@ internal fun TripailMapSurface(
     onPlaceTap: (PlaceTap) -> Unit,
     language: AppLanguage,
     modifier: Modifier = Modifier,
+    /** A pinch that means "one floor up" (E7). */
+    onFloorUp: () -> Unit = {},
     /** Dark map: navy fog, gold ink, discovered ground only slightly dimmed. */
     night: Boolean = false,
     visible: Boolean = true,
@@ -243,7 +253,11 @@ internal fun TripailMapSurface(
 
     val currentOnTap by rememberUpdatedState(onFeatureTap)
     val currentOnPlaceTap by rememberUpdatedState(onPlaceTap)
+    val currentOnFloorUp by rememberUpdatedState(onFloorUp)
     val currentScene by rememberUpdatedState(host.renderedScene)
+    // Bumped by every camera move; a finished move only locks the zoom if it is still the latest.
+    val cameraGeneration = remember { intArrayOf(0) }
+    val cameraMoving = remember { booleanArrayOf(false) }
 
     val oceanArgb = cartoon.oceanBlue.toArgb()
     DisposableEffect(lifecycleOwner, mapView) {
@@ -408,12 +422,63 @@ internal fun TripailMapSurface(
         val request = host.cameraRequest ?: return@LaunchedEffect
         val shorterSide = minOf(surfaceSize.width, surfaceSize.height)
         if (shorterSide <= 0) return@LaunchedEffect
+        // Unlock first: a fixed floor's zoom range would clip a flight to the next floor.
+        val generation = ++cameraGeneration[0]
+        cameraMoving[0] = true
+        libreMap.setMinZoomPreference(MIN_ZOOM)
+        libreMap.setMaxZoomPreference(MAX_ZOOM)
         libreMap.frame(
             bounds = request.bounds,
             paddingPx = (shorterSide * request.paddingFraction).roundToInt(),
             animate = request.animate,
-        )
+        ) {
+            if (cameraGeneration[0] == generation) {
+                cameraMoving[0] = false
+                // The fence waited for the flight: setting it mid-flight cancels the flight.
+                libreMap.applyCameraLimit(host.maxBounds)
+                libreMap.lockFloor(currentScene.level)
+            }
+        }
         host.onCameraApplied(request.token)
+    }
+
+    // A floor change without a flight (Back) still sets that floor's zoom rules.
+    LaunchedEffect(map, host.renderedScene.level) {
+        val libreMap = map ?: return@LaunchedEffect
+        if (!cameraMoving[0]) libreMap.lockFloor(host.renderedScene.level)
+    }
+
+    // Pinch as a lift (E7): on the fixed floors spread = down where the fingers are, pinch = up.
+    DisposableEffect(map) {
+        val libreMap = map ?: return@DisposableEffect onDispose { }
+        val gesture = FloorGesture()
+        var focal = android.graphics.PointF()
+        val listener = object : MapLibreMap.OnScaleListener {
+            override fun onScaleBegin(detector: org.maplibre.android.gestures.StandardScaleGestureDetector) {
+                gesture.begin()
+                focal = android.graphics.PointF(detector.focalPoint.x, detector.focalPoint.y)
+            }
+
+            override fun onScale(detector: org.maplibre.android.gestures.StandardScaleGestureDetector) {
+                gesture.scale(detector.scaleFactor)
+            }
+
+            override fun onScaleEnd(detector: org.maplibre.android.gestures.StandardScaleGestureDetector) {
+                val level = currentScene.level
+                val atWidest = libreMap.cameraPosition.zoom <= libreMap.minZoomLevel + 0.05
+                when (gesture.end(lockedFloor = level.isFixedFloor(), atWidest = atWidest)) {
+                    FloorGesture.Result.Up -> currentOnFloorUp()
+                    FloorGesture.Result.Down -> {
+                        val slop = with(density) { HIT_SLOP_DP.dp.toPx() }
+                        val box = RectF(focal.x - slop, focal.y - slop, focal.x + slop, focal.y + slop)
+                        libreMap.boundaryAt(box, currentScene)?.let { currentOnTap(it) }
+                    }
+                    FloorGesture.Result.None -> Unit
+                }
+            }
+        }
+        libreMap.addOnScaleListener(listener)
+        onDispose { libreMap.removeOnScaleListener(listener) }
     }
 
     // Ready = styled and placed. Until then the map is a blank or misplaced surface, and the
@@ -425,19 +490,8 @@ internal fun TripailMapSurface(
     // Keeps the camera on the continent being explored (V3.3.7). Null means the whole world.
     LaunchedEffect(map, host.maxBounds) {
         val libreMap = map ?: return@LaunchedEffect
-        val limit = host.maxBounds
-        runCatching {
-            libreMap.setLatLngBoundsForCameraTarget(
-                limit?.let {
-                    LatLngBounds.from(
-                        it.north.coerceAtMost(MAX_LATITUDE),
-                        it.east.coerceAtMost(MAX_LONGITUDE),
-                        it.south.coerceAtLeast(-MAX_LATITUDE),
-                        it.west.coerceAtLeast(-MAX_LONGITUDE),
-                    )
-                },
-            )
-        }
+        // During a flight the fence is applied when the camera arrives (see the camera effect).
+        if (!cameraMoving[0]) libreMap.applyCameraLimit(host.maxBounds)
     }
 
     DisposableEffect(map, style) {
@@ -741,6 +795,14 @@ private fun addBoundaryLayers(style: Style, parchmentColor: Int) {
         if (firstSymbolId != null) style.addLayerBelow(layer, firstSymbolId) else style.addLayer(layer)
     }
 
+    // World floor only: plain sea over the whole basemap, under the continent fills.
+    add(
+        BackgroundLayer(WORLD_OCEAN).withProperties(
+            PropertyFactory.backgroundColor(WORLD_OCEAN_COLOR),
+            PropertyFactory.visibility(Property.NONE),
+        ),
+    )
+
     fun areaFill(id: String, layerName: String, color: Int, opacity: Float) =
         FillLayer(id, BOUNDARY_SOURCE_ID).withSourceLayer(layerName).withProperties(
             PropertyFactory.fillColor(color),
@@ -775,6 +837,15 @@ private fun addBoundaryLayers(style: Style, parchmentColor: Int) {
         )
 
     add(areaFill(ADM0_FILL_HIT, adm0, parchmentColor, AREA_FILL_OPACITY))
+    // World floor only: each country outlined in its own continent colour, which closes the
+    // hairline gaps between neighbours so a continent reads as one shape.
+    add(
+        LineLayer(WORLD_SEAM, BOUNDARY_SOURCE_ID).withSourceLayer(adm0).withProperties(
+            PropertyFactory.lineColor(continentColors()),
+            PropertyFactory.lineWidth(1.2f),
+            PropertyFactory.visibility(Property.NONE),
+        ),
+    )
     add(liftShadow(ADM0_LIFT_SHADOW, adm0))
     add(areaFill(ADM0_FILL_SELECTED, adm0, BORDER_COLOR, SELECTED_FILL_OPACITY))
     add(liftLineShadow(ADM0_LIFT_LINE_SHADOW, adm0))
@@ -794,6 +865,8 @@ private fun addBoundaryLayers(style: Style, parchmentColor: Int) {
  * but the country one the view is the player's, and even there the flight is issued separately.
  */
 private fun applyScene(style: Style, scene: MapScene) {
+    applyWorldFloor(style, scene.level == MapLevel.World)
+    if (scene.level == MapLevel.World) return
     val adm0Id = Expression.get(BoundaryFields.ADM0_ID)
     val adm1Id = Expression.get(BoundaryFields.ADM1_ID)
     val sentinel = Expression.literal(NO_SELECTION)
@@ -861,6 +934,13 @@ private fun applyScene(style: Style, scene: MapScene) {
  * change and cannot reintroduce the tile flicker.
  */
 private fun applyContinentTint(style: Style, scene: MapScene) {
+    if (scene.level == MapLevel.World) {
+        (style.getLayer(ADM0_FILL_HIT) as? FillLayer)?.setProperties(
+            PropertyFactory.fillColor(continentColors()),
+            PropertyFactory.fillOpacity(1f),
+        )
+        return
+    }
     val id = scene.continentId?.let { runCatching { ContinentId.valueOf(it) }.getOrNull() }
     val tints = ContinentPalette.mapTints(id)
 
@@ -889,6 +969,80 @@ private fun applyContinentTint(style: Style, scene: MapScene) {
         ?.setProperties(PropertyFactory.fillColor(highlight))
     (style.getLayer(ADM1_FILL_SELECTED) as? FillLayer)
         ?.setProperties(PropertyFactory.fillColor(highlight))
+}
+
+/** Each country in its continent's full colour (vision §4) — the World floor's only paint. */
+private fun continentColors(): Expression = Expression.match(
+    Expression.get(BoundaryFields.ADM0_CONTINENT),
+    Expression.color(ContinentPalette.fill(ContinentId.Antarctica).toArgb()),
+    *ContinentId.entries.map {
+        Expression.stop(it.name, Expression.color(ContinentPalette.fill(it).toArgb()))
+    }.toTypedArray(),
+)
+
+/**
+ * The World floor (E7): seven coloured shapes on a plain sea — no fog, no borders, no labels.
+ * Leaving it brings back exactly what the label policy allows, nothing more.
+ */
+private fun applyWorldFloor(style: Style, world: Boolean) {
+    if (world) {
+        style.show(WORLD_OCEAN, WORLD_SEAM, ADM0_FILL_HIT)
+        style.hide(
+            ADM0_LINE, ADM0_LINE_SELECTED, ADM0_FILL_SELECTED, ADM0_LIFT_SHADOW, ADM0_LIFT_LINE_SHADOW,
+            ADM1_FILL_HIT, ADM1_LIFT_SHADOW, ADM1_FILL_SELECTED, ADM1_LIFT_LINE_SHADOW, ADM1_LINE, ADM1_LINE_SELECTED,
+            NIGHT_SHADE, PLAYER_HALO, PLAYER_PIN, *FOG_LAYERS,
+        )
+        style.filter(ADM0_FILL_HIT, Expression.neq(Expression.get(BoundaryFields.ADM0_ID), Expression.literal(NO_SELECTION)))
+    } else {
+        style.hide(WORLD_OCEAN, WORLD_SEAM)
+        style.show(NIGHT_SHADE, PLAYER_HALO, PLAYER_PIN, *FOG_LAYERS)
+    }
+    setLabelsHidden(style, world)
+}
+
+/** Hides every label for the World floor; afterwards restores only those the policy keeps. */
+private fun setLabelsHidden(style: Style, hidden: Boolean) {
+    for (layer in style.layers) {
+        if (layer !is SymbolLayer || layer.id == PLAYER_PIN) continue
+        val id = layer.id.lowercase(Locale.ROOT)
+        if (AREA_LABEL_MARKERS.any { id.contains(it) }) continue
+        layer.setProperties(PropertyFactory.visibility(if (hidden) Property.NONE else Property.VISIBLE))
+    }
+}
+
+private fun MapLibreMap.applyCameraLimit(limit: GeoBounds?) {
+    runCatching {
+        setLatLngBoundsForCameraTarget(
+            limit?.let {
+                LatLngBounds.from(
+                    it.north.coerceAtMost(MAX_LATITUDE),
+                    it.east.coerceAtMost(MAX_LONGITUDE),
+                    it.south.coerceAtLeast(-MAX_LATITUDE),
+                    it.west.coerceAtLeast(-MAX_LONGITUDE),
+                )
+            },
+        )
+    }
+}
+
+private fun MapLevel.isFixedFloor(): Boolean = this == MapLevel.World || this == MapLevel.Continent
+
+/**
+ * The zoom rules of a floor (E7): World and Continent stay exactly where they were framed — a
+ * pinch there is a request to change floor, read by [FloorGesture]. Country and below zoom freely,
+ * but not much further out than their own framing.
+ */
+private fun MapLibreMap.lockFloor(level: MapLevel) {
+    val zoom = cameraPosition.zoom
+    if (level.isFixedFloor()) {
+        setMinZoomPreference(zoom)
+        setMaxZoomPreference(zoom)
+        uiSettings.isDoubleTapGesturesEnabled = false
+    } else {
+        setMinZoomPreference((zoom - FREE_FLOOR_SLACK).coerceAtLeast(MIN_ZOOM))
+        setMaxZoomPreference(MAX_ZOOM)
+        uiSettings.isDoubleTapGesturesEnabled = true
+    }
 }
 
 private fun Style.filter(layerId: String, expression: Expression) {
@@ -989,9 +1143,12 @@ private fun MapLibreMap.placeAt(box: RectF): PlaceTap? {
 private fun Feature.str(key: String): String? =
     runCatching { getStringProperty(key) }.getOrNull()?.takeIf { it.isNotBlank() }
 
-/** Frames [bounds]; an antimeridian-spanning box is skipped rather than crashing MapLibre. */
-private fun MapLibreMap.frame(bounds: GeoBounds, paddingPx: Int, animate: Boolean) {
-    if (bounds.east <= bounds.west || bounds.north <= bounds.south) return
+/**
+ * Frames [bounds]; an antimeridian-spanning box is skipped rather than crashing MapLibre.
+ * [onDone] runs once the camera has arrived (or was interrupted, or nothing moved).
+ */
+private fun MapLibreMap.frame(bounds: GeoBounds, paddingPx: Int, animate: Boolean, onDone: () -> Unit = {}) {
+    if (bounds.east <= bounds.west || bounds.north <= bounds.south) return onDone()
     val latLng = runCatching {
         LatLngBounds.from(
             bounds.north.coerceAtMost(MAX_LATITUDE),
@@ -999,13 +1156,26 @@ private fun MapLibreMap.frame(bounds: GeoBounds, paddingPx: Int, animate: Boolea
             bounds.south.coerceAtLeast(-MAX_LATITUDE),
             bounds.west,
         )
-    }.getOrNull() ?: return
+    }.getOrNull() ?: return onDone()
     val update = CameraUpdateFactory.newLatLngBounds(latLng, paddingPx)
     runCatching {
         // `animateCamera` eases in and out; `easeCamera` moves at a constant rate and reads as a
         // lurch at this duration.
-        if (animate) animateCamera(update, FLY_DURATION_MS) else moveCamera(update)
-    }
+        if (animate) {
+            animateCamera(
+                update,
+                FLY_DURATION_MS,
+                object : MapLibreMap.CancelableCallback {
+                    override fun onFinish() = onDone()
+
+                    override fun onCancel() = onDone()
+                },
+            )
+        } else {
+            moveCamera(update)
+            onDone()
+        }
+    }.onFailure { onDone() }
 }
 
 private const val MAX_LATITUDE = 85.0
