@@ -60,6 +60,11 @@ data class SearchSelection(
      * regions around a picked city.
      */
     val countryIso2: String? = null,
+    /**
+     * Unlocked automatically by standing there. Not coverable, but can be undone as a mistake —
+     * the geocoder sometimes names the wrong town (E5).
+     */
+    val isEarned: Boolean = false,
 )
 
 /**
@@ -153,6 +158,7 @@ class ResolveSearchSelectionUseCase
                 isRevealed = existing != null,
                 // Ground earned by standing in it is not the player's to hand back.
                 canCover = existing?.source == UnlockedPlaceRepository.Source.Manual,
+                isEarned = existing?.source == UnlockedPlaceRepository.Source.Auto,
                 // The geocoder usually says; a bare map label does not, and then the bundle does.
                 countryIso2 = place.countryCode
                     ?: boundaries.featureAt(AdminLevel.Adm0, place.latitude, place.longitude)?.id,

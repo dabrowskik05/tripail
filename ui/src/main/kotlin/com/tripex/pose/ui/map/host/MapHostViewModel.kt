@@ -2,7 +2,20 @@ package com.tripex.pose.ui.map.host
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.compose.ui.graphics.toArgb
+import com.tripex.pose.domain.discovery.DiscoveryEvent
+import com.tripex.pose.domain.discovery.DiscoveryEvents
+import com.tripex.pose.domain.geo.ContinentId
+import com.tripex.pose.domain.geo.atlas.AdminLevel
+import com.tripex.pose.domain.geo.atlas.BoundaryGeometrySource
 import com.tripex.pose.domain.geo.atlas.BoundaryTilesProvider
+import com.tripex.pose.domain.repository.UnlockedPlaceRepository
+import com.tripex.pose.ui.continent.ContinentPalette
+import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOn
 import com.tripex.pose.domain.location.DomainLocation
 import com.tripex.pose.domain.location.LocationTracker
 import com.tripex.pose.domain.map.MapStyleProvider
@@ -35,7 +48,37 @@ class MapHostViewModel @Inject constructor(
     tilesProvider: BoundaryTilesProvider,
     private val observeFogGeoJson: ObserveFogGeoJsonUseCase,
     locationTracker: LocationTracker,
+    unlockedPlaces: UnlockedPlaceRepository,
+    private val boundaries: BoundaryGeometrySource,
+    discoveryEvents: DiscoveryEvents,
 ) : ViewModel() {
+
+    /** Cities, regions and countries discovered right now — for the celebration (E5). */
+    val discoveries: SharedFlow<DiscoveryEvent> = discoveryEvents.events
+
+    /** Continent per discovered city; looked up once per city, never per emission. */
+    private val continentOf = HashMap<String, String?>()
+
+    /** Discovered cities as GeoJSON points, each with its continent's colour. */
+    val discoveredPlaces: StateFlow<String?> = unlockedPlaces.observeAll()
+        .map<List<UnlockedPlaceRepository.UnlockedPlace>, String?> { places ->
+            val features = places.map { place ->
+                val continent = continentOf.getOrPut(place.id) {
+                    boundaries.featureAt(AdminLevel.Adm0, place.latitude, place.longitude)?.continentId
+                }
+                val color = continent
+                    ?.let { runCatching { ContinentId.valueOf(it) }.getOrNull() }
+                    ?.let { ContinentPalette.fill(it) }
+                    ?: DEFAULT_DOT
+                val hex = String.format(Locale.ROOT, "#%06X", 0xFFFFFF and color.toArgb())
+                """{"type":"Feature","properties":{"color":"$hex"},"geometry":""" +
+                    """{"type":"Point","coordinates":[${place.longitude},${place.latitude}]}}"""
+            }
+            """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}"""
+        }
+        .catch { emit(null) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val styleUri: String = mapStyleProvider.styleUri()
 
@@ -66,6 +109,7 @@ class MapHostViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     private companion object {
+        val DEFAULT_DOT = androidx.compose.ui.graphics.Color(0xFF4A8B80)
         const val STOP_TIMEOUT_MS = 5_000L
         const val RETRY_MS = 15_000L
     }

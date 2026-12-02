@@ -88,6 +88,7 @@ class SearchViewModel @Inject constructor(
             }
             SearchContract.Intent.Reveal -> apply(reveal = true)
             SearchContract.Intent.Cover -> apply(reveal = false)
+            SearchContract.Intent.UndoMistake -> undoMistake()
             SearchContract.Intent.DismissPanel -> _state.update { it.copy(selection = null) }
             SearchContract.Intent.Reset -> {
                 fieldText = ""
@@ -175,6 +176,25 @@ class SearchViewModel @Inject constructor(
                                 isRevealed = reveal,
                                 canCover = reveal && selection.target !is RevealTarget.Country,
                             ),
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun undoMistake() {
+        val selection = _state.value.selection ?: return
+        if (_state.value.isApplying || !selection.isEarned) return
+        _state.update { it.copy(isApplying = true) }
+        viewModelScope.launch {
+            toggleReveal.undoMistake(selection)
+                .onFailure { _state.update { s -> s.copy(isApplying = false) } }
+                .onSuccess {
+                    // Back to an ordinary, unrevealed place: "Reveal" is offered again.
+                    _state.update { s ->
+                        s.copy(
+                            isApplying = false,
+                            selection = selection.copy(isRevealed = false, canCover = false, isEarned = false),
                         )
                     }
                 }

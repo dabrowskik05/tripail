@@ -38,7 +38,14 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import com.tripex.pose.domain.discovery.DiscoveryEvent
 import com.tripex.pose.domain.settings.AppLanguage
+import com.tripex.pose.ui.celebration.CelebrationQueue
+import com.tripex.pose.ui.celebration.DiscoveryCelebration
 import com.tripex.pose.domain.usecase.RevealTarget
 import com.tripex.pose.ui.components.PanelMotion
 import com.tripex.pose.ui.continent.ContinentPalette
@@ -120,6 +127,25 @@ private fun TripailContent(language: AppLanguage) {
 
     LaunchedEffect(fogGeoJson) { mapHost.fog = fogGeoJson }
 
+    val discoveredPlaces by hostViewModel.discoveredPlaces.collectAsStateWithLifecycle()
+    LaunchedEffect(discoveredPlaces) { mapHost.discoveredPlaces = discoveredPlaces }
+
+    // Discoveries while the app is on screen: the map's cover starts at once, the name and the
+    // burst wait their turn. In the background nobody collects, so nothing piles up (E5).
+    val celebrations = remember { CelebrationQueue() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(hostViewModel, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            hostViewModel.discoveries.collect { event ->
+                if (event is DiscoveryEvent.CityDiscovered) {
+                    mapHost.coverReveal(event.lat, event.lng, event.radiusMeters)
+                }
+                celebrations.offer(event)
+            }
+        }
+    }
+    val night = isSystemInDarkTheme()
+
     LaunchedEffect(searchViewModel) {
         searchViewModel.effects.collectLatest { effect ->
             when (effect) {
@@ -200,7 +226,7 @@ private fun TripailContent(language: AppLanguage) {
                     searchViewModel.onIntent(SearchContract.Intent.PlacePicked(place.toPlace()))
                 },
                 language = language,
-                night = androidx.compose.foundation.isSystemInDarkTheme(),
+                night = night,
                 visible = showsMap || mapAlpha > 0f,
                 playerLocation = playerLocation,
                 // The map stops above the footer: under Samsung's buttons nothing on it could be
@@ -305,6 +331,7 @@ private fun TripailContent(language: AppLanguage) {
                     isApplying = searchState.isApplying,
                     onReveal = { searchViewModel.onIntent(SearchContract.Intent.Reveal) },
                     onCover = { searchViewModel.onIntent(SearchContract.Intent.Cover) },
+                    onUndoMistake = { searchViewModel.onIntent(SearchContract.Intent.UndoMistake) },
                 )
             }
             showsMap && mapHost.isReady -> mapHost.levelPanel
@@ -330,6 +357,22 @@ private fun TripailContent(language: AppLanguage) {
                     },
                 ),
         ) { panel -> panel?.content?.invoke() }
+
+        // Above the cards, below the dialogs; takes no touches.
+        val celebration = celebrations.current
+        if (celebration != null) {
+            if (showsMap) {
+                DiscoveryCelebration(
+                    event = celebration,
+                    night = night,
+                    project = mapHost::project,
+                    onFinished = { celebrations.done() },
+                )
+            } else {
+                // Off the map there is nothing to celebrate on; let the queue move on.
+                LaunchedEffect(celebration) { celebrations.done() }
+            }
+        }
 
         // The bar's community button only flips this flag; without a reader it did nothing.
         if (chrome.isCommunityOpen) {

@@ -3,8 +3,10 @@ package com.tripex.pose.ui.map.host
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import com.tripex.pose.domain.geo.GeoBounds
 
 /**
@@ -23,6 +25,29 @@ class MapHostState {
     /** The fog: dense, light and clear ground, already merged for the whole world. */
     var fog: com.tripex.pose.domain.geo.FogLayers? by mutableStateOf(null)
         internal set
+
+    /** Discovered cities as GeoJSON points for the small coloured dots (E5). */
+    var discoveredPlaces: String? by mutableStateOf(null)
+        internal set
+
+    /**
+     * Cities being uncovered right now. Each is a ring of fog laid over the city whose hole grows
+     * from the centre outwards (E5); the database already holds the city, so the real fog has
+     * nothing left to animate.
+     */
+    internal val covers = mutableStateListOf<RevealCover>()
+
+    fun coverReveal(lat: Double, lng: Double, radiusMeters: Double) {
+        covers += RevealCover(lat, lng, radiusMeters)
+    }
+
+    /**
+     * Map position → screen pixels, installed by the surface once the map exists. `null` before
+     * that and for points off screen.
+     */
+    internal var projector: ((Double, Double) -> Offset?)? = null
+
+    fun project(lat: Double, lng: Double): Offset? = projector?.invoke(lat, lng)
 
     /** The request the surface should apply now — the head of [pendingCamera]. */
     var cameraRequest: CameraRequest? by mutableStateOf(null)
@@ -167,6 +192,11 @@ class MapHostState {
         pendingCamera.removeFirst()
         cameraRequest = pendingCamera.firstOrNull()
     }
+}
+
+/** One city being uncovered; [startNanos] is set on the first frame it is drawn. */
+class RevealCover(val lat: Double, val lng: Double, val radiusMeters: Double) {
+    internal var startNanos: Long = -1L
 }
 
 /**

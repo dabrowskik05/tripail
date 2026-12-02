@@ -16,6 +16,10 @@ internal interface UnlockedPlaceDao {
     @Query("DELETE FROM unlocked_place WHERE id = :id AND source = 'MANUAL'")
     suspend fun delete(id: String): Int
 
+    /** "That's a mistake": any source. Only reachable through an explicit, confirmed button. */
+    @Query("DELETE FROM unlocked_place WHERE id = :id")
+    suspend fun deleteAnySource(id: String): Int
+
     @Query("SELECT * FROM unlocked_place WHERE id = :id")
     suspend fun find(id: String): UnlockedPlaceEntity?
 

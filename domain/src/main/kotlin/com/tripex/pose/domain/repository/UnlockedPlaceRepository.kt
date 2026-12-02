@@ -21,7 +21,10 @@ interface UnlockedPlaceRepository {
         /** Chosen by the player: searched, or tapped on the map. Reversible. */
         Manual,
 
-        /** Granted by standing there long enough (`AutoUnlockCityUseCase`). Permanent. */
+        /**
+         * Granted by standing there long enough (`AutoUnlockCityUseCase`). Not covered by
+         * "Cover" — only by the explicit "That's a mistake" ([forget]).
+         */
         Auto,
     }
 
@@ -46,6 +49,13 @@ interface UnlockedPlaceRepository {
      * @return true when a row was actually removed.
      */
     suspend fun lock(id: String): Boolean
+
+    /**
+     * Removes a place whatever its source — the "That's a mistake" button (E5): the geocoder
+     * can name the wrong town, and an earned city that was never visited is not earned.
+     * The walked trail stays; only the circle goes.
+     */
+    suspend fun forget(id: String): Boolean = lock(id)
 
     suspend fun find(id: String): UnlockedPlace?
 

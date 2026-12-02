@@ -205,6 +205,7 @@ class SearchViewModelTest {
                 unlockRegion = UnlockRegionUseCase(Bundle, regions),
                 regions = regions,
                 unlockPlace = unlockPlace,
+                events = com.tripex.pose.domain.discovery.DiscoveryEvents(),
             ),
             observeSearchSuggestions = ObserveSearchSuggestionsUseCase(geocoding),
         )

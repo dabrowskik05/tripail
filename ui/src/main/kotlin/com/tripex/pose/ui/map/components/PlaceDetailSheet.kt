@@ -7,10 +7,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,9 +53,12 @@ internal fun PlaceDetailSheet(
     onReveal: () -> Unit,
     onCover: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Confirmed "That's a mistake" for an earned city. */
+    onUndoMistake: () -> Unit = {},
 ) {
     val cartoon = LocalCartoonStyle.current
     val isCountry = selection.target is RevealTarget.Country
+    var confirmUndo by remember(selection.label) { mutableStateOf(false) }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -109,16 +118,45 @@ internal fun PlaceDetailSheet(
                         enabled = !isApplying,
                     )
 
-                    // Revealed, but earned rather than chosen: nothing to undo.
-                    else -> Text(
-                        text = stringResource(R.string.place_earned),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = cartoon.inkPrimary.copy(alpha = SECONDARY_ALPHA),
-                    )
+                    // Revealed, but earned rather than chosen: it stays — unless it is a mistake.
+                    else -> Column {
+                        Text(
+                            text = stringResource(R.string.place_earned),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = cartoon.inkPrimary.copy(alpha = SECONDARY_ALPHA),
+                        )
+                        if (selection.isEarned) {
+                            TextButton(onClick = { confirmUndo = true }, enabled = !isApplying) {
+                                Text(
+                                    text = stringResource(R.string.place_undo_mistake),
+                                    color = cartoon.inkPrimary,
+                                )
+                            }
+                        }
+                    }
                 }
 
             }
         }
+    }
+
+    if (confirmUndo) {
+        AlertDialog(
+            onDismissRequest = { confirmUndo = false },
+            title = { Text(stringResource(R.string.place_undo_title, selection.label)) },
+            text = { Text(stringResource(R.string.place_undo_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmUndo = false
+                    onUndoMistake()
+                }) { Text(stringResource(R.string.place_undo_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmUndo = false }) {
+                    Text(stringResource(R.string.place_undo_keep))
+                }
+            },
+        )
     }
 }
 

@@ -39,6 +39,9 @@ internal class UnlockedPlaceRepositoryImpl
         override suspend fun lock(id: String): Boolean =
             withContext(ioDispatcher) { dao.delete(id) > 0 }
 
+        override suspend fun forget(id: String): Boolean =
+            withContext(ioDispatcher) { dao.deleteAnySource(id) > 0 }
+
         override suspend fun find(id: String): UnlockedPlaceRepository.UnlockedPlace? =
             withContext(ioDispatcher) { dao.find(id)?.toDomain() }
 

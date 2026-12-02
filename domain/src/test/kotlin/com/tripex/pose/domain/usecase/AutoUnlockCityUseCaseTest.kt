@@ -1,6 +1,9 @@
 package com.tripex.pose.domain.usecase
 
+import com.tripex.pose.domain.discovery.DiscoveryEvents
 import com.tripex.pose.domain.geo.GeoBounds
+import com.tripex.pose.domain.geo.RevealRadiusPolicy
+import kotlinx.coroutines.launch
 import com.tripex.pose.domain.geo.Place
 import com.tripex.pose.domain.geo.PlaceKind
 import com.tripex.pose.domain.repository.GeocodingRepository
@@ -19,25 +22,60 @@ class AutoUnlockCityUseCaseTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
     private val places = FakePlaces()
+    private val events = DiscoveryEvents()
 
     private fun useCase(reverse: Place?) = AutoUnlockCityUseCase(
         geocoding = FakeGeocoding(reverse),
         unlockedPlaces = places,
         unlockPlace = UnlockPlaceUseCase(places),
+        events = events,
         defaultDispatcher = dispatcher,
     )
 
+    private val warsaw = Place(
+        displayName = "Warszawa",
+        latitude = 52.23,
+        longitude = 21.01,
+        boundingBox = GeoBounds(north = 52.37, south = 52.10, east = 21.27, west = 20.85),
+        kind = PlaceKind.City,
+        id = "pl-waw",
+    )
+
+    /** Latitude [share] of Warsaw's reveal radius north of its centre. */
+    private fun northOfCentre(share: Double): Double =
+        warsaw.latitude + RevealRadiusPolicy.radiusMeters(warsaw) * share / 111_320.0
+
+    @Test
+    fun `a stop on the edge of the city unlocks nothing`() = runTest(dispatcher) {
+        val result = useCase(warsaw).invoke(northOfCentre(0.8), warsaw.longitude)
+
+        assertEquals(AutoUnlockCityUseCase.Result.NothingHere, result)
+        assertTrue(places.stored.value.isEmpty())
+    }
+
+    @Test
+    fun `a refusal on the edge does not block a later stop in the centre`() = runTest(dispatcher) {
+        val useCase = useCase(warsaw)
+        useCase(northOfCentre(0.8), warsaw.longitude)
+
+        val result = useCase(northOfCentre(0.1), warsaw.longitude)
+
+        assertTrue(result is AutoUnlockCityUseCase.Result.Unlocked)
+    }
+
+    @Test
+    fun `the screen hears about the city before it is written`() = runTest(dispatcher) {
+        val seen = mutableListOf<String>()
+        places.onUnlock = { seen += "write" }
+        backgroundScope.launch { events.events.collect { seen += "event" } }
+
+        useCase(warsaw).invoke(warsaw.latitude, warsaw.longitude)
+
+        assertEquals(listOf("event", "write"), seen)
+    }
+
     @Test
     fun `standing in a city unlocks the whole city`() = runTest(dispatcher) {
-        val warsaw = Place(
-            displayName = "Warszawa",
-            latitude = 52.23,
-            longitude = 21.01,
-            boundingBox = GeoBounds(north = 52.37, south = 52.10, east = 21.27, west = 20.85),
-            kind = PlaceKind.City,
-            id = "pl-waw",
-        )
-
         val result = useCase(warsaw).invoke(52.23, 21.01)
 
         assertTrue(result is AutoUnlockCityUseCase.Result.Unlocked)
@@ -127,8 +165,10 @@ class AutoUnlockCityUseCaseTest {
 
     private class FakePlaces : UnlockedPlaceRepository {
         val stored = MutableStateFlow<List<UnlockedPlaceRepository.UnlockedPlace>>(emptyList())
+        var onUnlock: () -> Unit = {}
 
         override suspend fun unlock(place: UnlockedPlaceRepository.UnlockedPlace): Boolean {
+            onUnlock()
             stored.value = stored.value.filterNot { it.id == place.id } + place
             return true
         }

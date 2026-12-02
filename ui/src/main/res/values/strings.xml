@@ -30,7 +30,7 @@
     <string name="place_kind_region">Region</string>
     <string name="place_kind_city">Miasto</string>
     <string name="place_kind_town">Miasteczko</string>
-    <string name="place_kind_municipality">Gmina</string>
+    <string name="place_kind_municipality">Miejscowość</string>
     <string name="place_kind_village">Wieś</string>
     <string name="place_kind_address">Adres</string>
     <string name="place_kind_poi">Miejsce</string>
@@ -38,6 +38,11 @@
     <string name="place_cover">Zakryj</string>
     <string name="place_working">Chwileczkę…</string>
     <string name="place_earned">Odkryte na miejscu — zostaje na zawsze</string>
+    <string name="place_undo_mistake">To pomyłka — zakryj</string>
+    <string name="place_undo_title">Zakryć %1$s?</string>
+    <string name="place_undo_body">Miasto wróci pod mgłę. Twoja trasa zostanie na mapie.</string>
+    <string name="place_undo_confirm">Zakryj</string>
+    <string name="place_undo_keep">Zostaw</string>
     <string name="settings_title">Ustawienia</string>
     <string name="settings_language">Język</string>
     <string name="community_title">Społeczność</string>

@@ -14,6 +14,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -75,9 +77,22 @@ private const val FOG_WASH = "fog-ink-wash"
 private const val FOG_INK = "fog-ink-line"
 private const val FOG_DENSE_EDGE = "fog-dense-edge"
 private const val FOG_FAR_EDGE = "fog-far-edge"
+private const val REVEAL_COVER_SOURCE = "reveal-cover"
+private const val REVEAL_COVER_FILL = "reveal-cover-fill"
+private const val DISCOVERED_SOURCE = "discovered-places"
+private const val DISCOVERED_DOTS = "discovered-dots"
 private val FOG_LAYERS = arrayOf(
     FOG_LIGHT_FILL, FOG_DENSE_FILL, FOG_FAR_FILL, FOG_SOFT, FOG_WASH, FOG_INK, FOG_DENSE_EDGE, FOG_FAR_EDGE,
+    DISCOVERED_DOTS, REVEAL_COVER_FILL,
 )
+
+/** A city opens over this long, fastest at the start (ease-out cubic), as in the prototype. */
+private const val REVEAL_COVER_NANOS = 1_800_000_000L
+
+/** The cover reaches a little past the city, so its own edge never shows inside the city. */
+private const val REVEAL_COVER_OVERSHOOT = 1.03
+private const val REVEAL_COVER_SEGMENTS = 48
+private const val DISCOVERED_MIN_ZOOM = 5f
 
 /** Below this zoom the wide, soft "far" fog is shown; above [FOG_NEAR_ZOOM] the true shape. */
 private const val FOG_FAR_ZOOM = 5.6f
@@ -317,6 +332,41 @@ internal fun TripailMapSurface(
         loaded.getSourceAs<GeoJsonSource>(FOG_DENSE_SOURCE)?.setGeoJson(fog.dense)
         loaded.getSourceAs<GeoJsonSource>(FOG_LIGHT_SOURCE)?.setGeoJson(fog.light)
         loaded.getSourceAs<GeoJsonSource>(FOG_CLEAR_SOURCE)?.setGeoJson(fog.clear)
+    }
+
+    // Discovered cities as small coloured dots.
+    LaunchedEffect(style, host.discoveredPlaces) {
+        val loaded = style ?: return@LaunchedEffect
+        loaded.getSourceAs<GeoJsonSource>(DISCOVERED_SOURCE)
+            ?.setGeoJson(host.discoveredPlaces ?: EMPTY_FEATURES)
+    }
+
+    // A city opening up: the cover's hole grows every frame until the city is clear. Only the
+    // cover's ~100 points change per frame; the fog itself is never recomputed for this.
+    LaunchedEffect(style) {
+        val loaded = style ?: return@LaunchedEffect
+        val source = loaded.getSourceAs<GeoJsonSource>(REVEAL_COVER_SOURCE) ?: return@LaunchedEffect
+        snapshotFlow { host.covers.isNotEmpty() }.collect { active ->
+            if (!active) return@collect
+            while (host.covers.isNotEmpty()) {
+                val now = withFrameNanos { it }
+                source.setGeoJson(revealCoverJson(host.covers, now))
+            }
+            source.setGeoJson(EMPTY_FEATURES)
+        }
+    }
+
+    // Lets overlays (the celebration) find a city on screen without owning the map.
+    DisposableEffect(map, surfaceSize) {
+        val libreMap = map
+        host.projector = libreMap?.let { m ->
+            { lat: Double, lng: Double ->
+                val p = m.projection.toScreenLocation(org.maplibre.android.geometry.LatLng(lat, lng))
+                val inside = p.x >= 0 && p.y >= 0 && p.x <= surfaceSize.width && p.y <= surfaceSize.height
+                if (inside) androidx.compose.ui.geometry.Offset(p.x, p.y) else null
+            }
+        }
+        onDispose { host.projector = null }
     }
 
     // Day or night, and the continent's signature in the paper: paint only, never geometry.
@@ -560,7 +610,22 @@ private fun addFogLayers(style: Style, reveal: com.tripex.pose.ui.theme.RevealSt
             PropertyFactory.lineWidth(byZoom(2f to 4f, 6f to 14f)),
             PropertyFactory.lineBlur(byZoom(2f to 4f, 6f to 14f)),
         ),
+        // A discovered city: a small dot in its continent's colour, ringed in white.
+        CircleLayer(DISCOVERED_DOTS, DISCOVERED_SOURCE).withProperties(
+            PropertyFactory.circleRadius(5f),
+            PropertyFactory.circleColor(Expression.toColor(Expression.get("color"))),
+            PropertyFactory.circleStrokeColor(android.graphics.Color.WHITE),
+            PropertyFactory.circleStrokeWidth(2f),
+        ).also { it.minZoom = DISCOVERED_MIN_ZOOM },
+        // The fog laid back over a city for the moment it takes to open up.
+        FillLayer(REVEAL_COVER_FILL, REVEAL_COVER_SOURCE).withProperties(
+            PropertyFactory.fillColor(paper),
+            PropertyFactory.fillOpacity(reveal.denseOpacity),
+            PropertyFactory.fillAntialias(true),
+        ),
     )
+    style.addSource(GeoJsonSource(DISCOVERED_SOURCE, EMPTY_FEATURES))
+    style.addSource(GeoJsonSource(REVEAL_COVER_SOURCE, EMPTY_FEATURES))
     val firstSymbol = labelsStartId(style)
     for (layer in layers) {
         if (firstSymbol != null) style.addLayerBelow(layer, firstSymbol) else style.addLayer(layer)
@@ -588,7 +653,7 @@ private fun applyFogPalette(
     }
     (style.getLayer(NIGHT_SHADE) as? BackgroundLayer)
         ?.setProperties(PropertyFactory.backgroundOpacity(if (night) reveal.nightShadeOpacity else 0f))
-    for (id in arrayOf(FOG_DENSE_FILL, FOG_FAR_FILL, FOG_LIGHT_FILL)) {
+    for (id in arrayOf(FOG_DENSE_FILL, FOG_FAR_FILL, FOG_LIGHT_FILL, REVEAL_COVER_FILL)) {
         (style.getLayer(id) as? FillLayer)?.setProperties(PropertyFactory.fillColor(paper))
     }
     for (id in arrayOf(FOG_SOFT, FOG_DENSE_EDGE, FOG_FAR_EDGE)) {
@@ -596,6 +661,53 @@ private fun applyFogPalette(
     }
     (style.getLayer(FOG_INK) as? LineLayer)?.setProperties(PropertyFactory.lineColor(reveal.ink(night)))
     (style.getLayer(FOG_WASH) as? LineLayer)?.setProperties(PropertyFactory.lineColor(reveal.inkWash(night)))
+}
+
+/**
+ * Every city being uncovered as a ring: the outer edge just past the city, the hole growing from
+ * nothing to the whole city. Finished covers are dropped from [covers].
+ */
+private fun revealCoverJson(covers: MutableList<RevealCover>, nowNanos: Long): String {
+    val features = StringBuilder()
+    val iterator = covers.listIterator()
+    while (iterator.hasNext()) {
+        val cover = iterator.next()
+        if (cover.startNanos < 0) cover.startNanos = nowNanos
+        val t = ((nowNanos - cover.startNanos).toDouble() / REVEAL_COVER_NANOS).coerceIn(0.0, 1.0)
+        if (t >= 1.0) {
+            iterator.remove()
+            continue
+        }
+        val eased = 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t)
+        val outer = com.tripex.pose.domain.geo.GeoCircle.ring(
+            cover.lat, cover.lng, cover.radiusMeters * REVEAL_COVER_OVERSHOOT, REVEAL_COVER_SEGMENTS,
+        )
+        val holeRadius = cover.radiusMeters * eased
+        val rings = buildList {
+            add(outer)
+            // A hole is wound the other way round than its polygon.
+            if (holeRadius > 1.0) {
+                add(
+                    com.tripex.pose.domain.geo.GeoCircle.ring(
+                        cover.lat, cover.lng, holeRadius, REVEAL_COVER_SEGMENTS,
+                    ).reversed(),
+                )
+            }
+        }
+        if (features.isNotEmpty()) features.append(',')
+        features.append("""{"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[""")
+        rings.forEachIndexed { i, ring ->
+            if (i > 0) features.append(',')
+            features.append('[')
+            ring.forEachIndexed { j, (lng, lat) ->
+                if (j > 0) features.append(',')
+                features.append('[').append(lng).append(',').append(lat).append(']')
+            }
+            features.append(']')
+        }
+        features.append("]}}")
+    }
+    return """{"type":"FeatureCollection","features":[$features]}"""
 }
 
 /**

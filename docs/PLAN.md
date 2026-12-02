@@ -210,7 +210,9 @@ Stary nagłówek: E4. Nowa mgła w apce — kod NAPISANY 2026-11-16 razem z E3, 
 
 **Zrzuty paczki 1:** (a) korytarz pieszy z bliska (zoom ~11), (b) pas z auta + lekka mgła (zoom ~9), (c) kraj z daleka (zoom ~5) — „płachty”, (d) noc, (e) wyszukiwarka + odkryte miasto.
 
-### [ ] E5. Miasta
+### [x] E5. Miasta — **zrobione 2026-12-02** (paczka 2)
+**Wynik:** build + wszystkie testy OK za pierwszym razem. Reguła „w środku” (≤ 0.5·R) w `AutoUnlockCityUseCase`; postój 400 m / 3 min (+ `debug.tripail.dwell_s`); `DiscoveryEvents` (zdarzenie przed zapisem + 120 ms); pokrywka `reveal-cover` (1.8 s, ease-out cubic) w `TripailMapSurface`; `CelebrationQueue` + `DiscoveryCelebration` (nazwa Serif 40 sp, 40 kropli) + `DiscoverySound` (AudioTrack, cisza przy wyciszonym telefonie); kropki `discovered-dots` (kolor kontynentu z `featureAt`); „To pomyłka — zakryj” (`UnlockedPlaceRepository.forget`, DAO `deleteAnySource`). „Gmina” → „Miejscowość” w UI.
+**Do poprawy (E5):** zdarzenie `CountryEntered` zdefiniowane, ale nikt go jeszcze nie wysyła (pieczątki = E8). Scenariusze GPS A/B (Łowicz, A2) niesprawdzone na emulatorze — patrz problem z `geo fix` w E3; logika pokryta testami.
 - `AutoUnlockCityUseCase`: warunek „wewnątrz": dystans od środka miasta (z geokodera) < 0.5 × promień miasta **i** dwell ≥ ~3–5 min (`DwellDetector` — rozważyć mniejszy `DWELL_RADIUS_M` dla miast). Obwodnica (tylko krawędź) → nic.
 - Animacja odkrycia: event z service → UI (Flow `RecentlyUnlocked`). Promień rośnie 0 → R od punktu wjazdu (~2 s), potem nazwa miasta na środku (~1.5 s), opcjonalnie dźwięk (krótki, z przełącznikiem w ustawieniach). Fajerwerki „atramentowe" — `SymbolLayer`/Compose overlay; zapytać o styl.
 - Ikonki miast: `SymbolLayer` na miastach z warstwy `place` stylu (OpenMapTiles `class=city|town`), dwa warianty ikony: szara (nieodkryte — `within` nie działa na dziurach, więc liczyć w domenie listę odkrytych id i filtrować przez `["in", id, …]`) i kolorowa.
@@ -544,6 +546,7 @@ Prototyp: `prototype/fog.html` (lokalnie, wykluczony z gita; serwer: `.claude/la
 - Mgła z daleka: szeroki kształt 25 km zamiast heatmapy. Odcień kontynentu: 10% domieszki do papieru.
 - Stare ślady (heksy) po migracji rysowane kropkami 230 m, nie korytarzem.
 - Ikonki miast: tylko kolorowa kropka dla odkrytych; bez szarych sylwetek.
+- Pokrywka animacji rusza od razu dla każdego miasta; kolejkowana jest tylko nazwa + krople. Poza mapą (np. ustawienia) celebracja jest pomijana.
 - Bez zgody na lokalizację w tle; podróż działa jako usługa pierwszoplanowa uruchamiana z ekranu.
 - % = „okolice” na H3 res 5 (regiony res 6); pieczątka tylko za fizyczną obecność lub import, nie za ręczne „Odkryj”.
 - Noc „automatycznie” = tryb ciemny systemu. Ekran startowy bez przycisku „Wejdź”.

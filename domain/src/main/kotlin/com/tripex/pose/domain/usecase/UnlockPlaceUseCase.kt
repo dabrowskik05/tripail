@@ -48,6 +48,9 @@ class UnlockPlaceUseCase
 
         suspend fun lock(place: Place): Boolean = unlockedPlaces.lock(idOf(place))
 
+        /** Removes the place even when it was earned — see [UnlockedPlaceRepository.forget]. */
+        suspend fun forget(place: Place): Boolean = unlockedPlaces.forget(idOf(place))
+
         /** Provider id when there is one; otherwise name and position, which is stable enough. */
         fun idOf(place: Place): String =
             place.id.ifBlank { "${place.displayName}@${place.latitude},${place.longitude}" }

@@ -34,6 +34,7 @@ class DwellDetector @Inject constructor() {
     /**
      * @param state previous state, or `null` on the first fix.
      * @param nowMs wall clock — see the class comment.
+     * @param dwellMillis how long counts as a stop; only debug builds pass anything else.
      * @return the new state, and whether this fix completes a dwell worth acting on.
      */
     fun update(
@@ -41,6 +42,7 @@ class DwellDetector @Inject constructor() {
         lat: Double,
         lng: Double,
         nowMs: Long,
+        dwellMillis: Long = DWELL_MILLIS,
     ): Pair<State, Boolean> {
         if (state == null || movedAway(state, lat, lng)) {
             return State(lat, lng, nowMs) to false
@@ -49,7 +51,7 @@ class DwellDetector @Inject constructor() {
         // freeze the timer forever. Re-anchoring costs at most one dwell; a stuck timer costs all
         // of them.
         if (nowMs < state.sinceMs) return State(lat, lng, nowMs) to false
-        val dwelledLongEnough = nowMs - state.sinceMs >= DWELL_MILLIS
+        val dwelledLongEnough = nowMs - state.sinceMs >= dwellMillis
         if (dwelledLongEnough && !state.reported) {
             return state.copy(reported = true) to true
         }
@@ -65,10 +67,13 @@ class DwellDetector @Inject constructor() {
 
     companion object {
         /** Long enough to mean "I am here", short enough to feel automatic. */
-        const val DWELL_MILLIS: Long = 5 * 60 * 1000
+        const val DWELL_MILLIS: Long = 3 * 60 * 1000
 
-        /** Roughly a neighbourhood: walking around town does not reset the timer. */
-        const val DWELL_RADIUS_M: Double = 1_200.0
+        /**
+         * A few streets. Small on purpose: the stop has to happen *in* the city (E5), and a wide
+         * circle let a slow crawl along the ring road count as standing still.
+         */
+        const val DWELL_RADIUS_M: Double = 400.0
 
         private const val METRES_PER_DEGREE = 111_320.0
         private const val MIN_COS = 0.01

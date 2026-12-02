@@ -266,6 +266,7 @@ class TrackingService : Service() {
             lat = location.latitude,
             lng = location.longitude,
             nowMs = nowMs,
+            dwellMillis = debugDwellMillis() ?: DwellDetector.DWELL_MILLIS,
         )
         if (!dwelled) return next
 
@@ -276,6 +277,20 @@ class TrackingService : Service() {
             AutoUnlockCityUseCase.Result.NothingHere -> Unit
         }
         return next
+    }
+
+    /**
+     * Debug builds only: `adb shell setprop debug.tripail.dwell_s 20` shortens the stop, so a
+     * city can be tested on the emulator without waiting minutes per attempt.
+     */
+    private fun debugDwellMillis(): Long? {
+        if (!BuildConfig.DEBUG) return null
+        val value = runCatching {
+            Class.forName("android.os.SystemProperties")
+                .getMethod("get", String::class.java)
+                .invoke(null, DEBUG_DWELL_PROPERTY) as? String
+        }.getOrNull()
+        return value?.toLongOrNull()?.takeIf { it > 0 }?.let { it * 1_000 }
     }
 
     /**
@@ -413,6 +428,7 @@ class TrackingService : Service() {
         private const val NOTIFICATION_THROTTLE_MS = 10_000L
         private const val WATCHDOG_TICK_MS = 30_000L
         private const val WAKE_LOCK_TAG = "tripail:tracking"
+        private const val DEBUG_DWELL_PROPERTY = "debug.tripail.dwell_s"
 
         /** Longer than any single trip; the explicit release is the real mechanism. */
         private const val WAKE_LOCK_TIMEOUT_MS = 12L * 60 * 60 * 1000

@@ -30,7 +30,7 @@
     <string name="place_kind_region">Region</string>
     <string name="place_kind_city">City</string>
     <string name="place_kind_town">Town</string>
-    <string name="place_kind_municipality">Municipality</string>
+    <string name="place_kind_municipality">Town</string>
     <string name="place_kind_village">Village</string>
     <string name="place_kind_address">Address</string>
     <string name="place_kind_poi">Place</string>
@@ -38,6 +38,11 @@
     <string name="place_cover">Cover</string>
     <string name="place_working">One moment…</string>
     <string name="place_earned">Reached in person — yours for good</string>
+    <string name="place_undo_mistake">That\'s a mistake — cover it</string>
+    <string name="place_undo_title">Cover %1$s?</string>
+    <string name="place_undo_body">The city goes back under the fog. Your route stays on the map.</string>
+    <string name="place_undo_confirm">Cover</string>
+    <string name="place_undo_keep">Keep it</string>
     <string name="settings_title">Settings</string>
     <string name="settings_language">Language</string>
     <string name="community_title">Community</string>

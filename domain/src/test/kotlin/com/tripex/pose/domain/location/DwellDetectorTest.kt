@@ -47,8 +47,8 @@ class DwellDetectorTest {
     fun `walking out of the neighbourhood restarts the timer`() {
         val (anchored, _) = detector.update(null, lat, lng, nowMs = 0)
 
-        // ~2.2 km north: past DWELL_RADIUS_M, so this is travel, not a stay.
-        val movedLat = lat + 0.02
+        // ~550 m north: past DWELL_RADIUS_M, so this is travel, not a stay.
+        val movedLat = lat + 0.005
         val (moved, dwelled) = detector.update(anchored, movedLat, lng, 120_000)
 
         assertFalse(dwelled)
@@ -60,8 +60,8 @@ class DwellDetectorTest {
     fun `drifting within the neighbourhood keeps the original anchor`() {
         val (anchored, _) = detector.update(null, lat, lng, nowMs = 0)
 
-        // ~550 m north — a walk around the block must not reset the clock.
-        val (drifted, dwelled) = detector.update(anchored, lat + 0.005, lng, 60_000)
+        // ~330 m north — a walk around the block must not reset the clock.
+        val (drifted, dwelled) = detector.update(anchored, lat + 0.003, lng, 60_000)
 
         assertFalse(dwelled)
         assertEquals(lat, drifted.anchorLat, 1e-9)
@@ -69,8 +69,8 @@ class DwellDetectorTest {
     }
 
     /**
-     * V3.7.3's acceptance criterion: a stop interrupted by the process dying four minutes in
-     * completes after five, not after nine. The restored state is the same object the service
+     * V3.7.3's acceptance criterion: a stop interrupted by the process dying two minutes in
+     * completes after three, not after five. The restored state is the same object the service
      * persisted, which is the whole reason [DwellDetector.State] is plain data.
      */
     @Test
@@ -82,7 +82,7 @@ class DwellDetectorTest {
             beforeCrash,
             lat,
             lng,
-            nowMs = startedAt + 4 * 60 * 1000,
+            nowMs = startedAt + 2 * 60 * 1000,
         )
         assertFalse(notYet)
 
@@ -94,6 +94,21 @@ class DwellDetectorTest {
             lng,
             nowMs = startedAt + DwellDetector.DWELL_MILLIS,
         )
+
+        assertTrue(dwelled)
+    }
+
+    @Test
+    fun `the defaults are a three minute stop within a few streets`() {
+        assertEquals(3 * 60 * 1000L, DwellDetector.DWELL_MILLIS)
+        assertEquals(400.0, DwellDetector.DWELL_RADIUS_M, 0.0)
+    }
+
+    @Test
+    fun `a shorter dwell can be passed in for testing`() {
+        val (anchored, _) = detector.update(null, lat, lng, nowMs = 0)
+
+        val (_, dwelled) = detector.update(anchored, lat, lng, nowMs = 20_000, dwellMillis = 20_000)
 
         assertTrue(dwelled)
     }
@@ -111,12 +126,12 @@ class DwellDetectorTest {
 
     @Test
     fun `longitude distance is measured at the anchor latitude`() {
-        // 0.02 deg of longitude is ~2.2 km at the equator but only ~1.1 km at 60 N; at Tromso it
+        // 0.008 deg of longitude is ~890 m at the equator but only ~310 m at 69.6 N; at Tromso it
         // must therefore still count as staying put.
         val north = 69.6
         val (anchored, _) = detector.update(null, north, 18.95, nowMs = 0)
 
-        val (drifted, _) = detector.update(anchored, north, 18.97, 60_000)
+        val (drifted, _) = detector.update(anchored, north, 18.958, 60_000)
 
         assertEquals(18.95, drifted.anchorLng, 1e-9)
     }

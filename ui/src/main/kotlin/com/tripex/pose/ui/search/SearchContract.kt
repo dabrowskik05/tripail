@@ -27,6 +27,9 @@ object SearchContract {
         data class PlacePicked(val place: Place) : Intent
         data object Reveal : Intent
         data object Cover : Intent
+
+        /** Confirmed "That's a mistake" for a city the app unlocked on its own (E5). */
+        data object UndoMistake : Intent
         data object DismissPanel : Intent
         data object Reset : Intent
     }
