@@ -22,4 +22,29 @@ interface TrackingIntentRepository {
     suspend fun isRequested(): Boolean
 
     fun observe(): Flow<Boolean>
+
+    /** When the current trip ends by itself (wall clock), or `null` for no limit (E6). */
+    suspend fun travelUntil(): Long? = null
+
+    suspend fun setTravelUntil(untilMs: Long?) = Unit
+
+    /**
+     * Whether [setTravelUntil] was ever called. A "requested" without it is left over from the
+     * old always-on tracking and must not resume as an endless trip.
+     */
+    suspend fun isTripConfigured(): Boolean = true
+
+    /** Requested, set up as a trip, and not past its end. */
+    suspend fun isTripActive(nowMs: Long): Boolean =
+        isRequested() && isTripConfigured() && !TravelWindow.isExpired(nowMs, travelUntil())
+
+    /** Settings: how many days a trip lasts before it switches itself off; `null` = no limit. */
+    fun observeTravelDays(): Flow<Int?> = kotlinx.coroutines.flow.flowOf(TravelWindow.DEFAULT_DAYS)
+
+    suspend fun setTravelDays(days: Int?) = Unit
+
+    /** When the "looks like a trip" card was last shown, so it asks at most once a day. */
+    suspend fun tripHintShownAt(): Long = 0L
+
+    suspend fun setTripHintShownAt(atMs: Long) = Unit
 }

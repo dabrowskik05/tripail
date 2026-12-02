@@ -2,38 +2,25 @@ package com.tripex.pose
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.tripex.pose.domain.location.TrackingController
+import com.tripex.pose.domain.location.TrackingIntentRepository
 import com.tripex.pose.ui.TripailApp
 import com.tripex.pose.ui.theme.TripailTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var trackingController: TrackingController
-
-    private var askedThisLaunch = false
-
-    private val locationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { granted ->
-        if (granted[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
-            requestNotificationPermissionIfNeeded()
-            trackingController.startTracking()
-        }
-    }
-
-    private val notificationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { /* best-effort: the service runs either way, the notification is just quieter */ }
+    @Inject lateinit var trackingIntent: TrackingIntentRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,38 +33,23 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Discovery is not a mode the player switches on (ETAP 5). Location is asked for once, and
-     * from then on opening the app is enough — the tracker is a foreground service, so it keeps
-     * erasing fog after the app is backgrounded.
+     * Nothing is asked for and nothing starts on its own (E6): a trip is switched on with the
+     * "Discover" button, and permissions are asked for at that moment.
      *
-     * This lives here rather than on the map screen because a player sitting in the continent
-     * menu is still walking around the real world.
+     * The one thing done here is resuming a trip that is still on — the system may have stopped
+     * it while the app was closed, and with the app on screen it is allowed to run again.
      */
     override fun onStart() {
         super.onStart()
-        when {
-            hasFineLocation() -> trackingController.startTracking()
-            // Asking again on every return from the background would be nagging; the map screen
-            // still explains the refusal and offers a way back to system settings.
-            !askedThisLaunch -> {
-                askedThisLaunch = true
-                locationPermissionLauncher.launch(
-                    arrayOf(
-                        Manifest.permission.ACCESS_FINE_LOCATION,
-                        Manifest.permission.ACCESS_COARSE_LOCATION,
-                    ),
-                )
+        lifecycleScope.launch {
+            if (!trackingIntent.isRequested()) return@launch
+            // Over, or left behind by the old always-on tracking: switch it off for good.
+            if (!trackingIntent.isTripActive(System.currentTimeMillis())) {
+                trackingController.stopTracking()
+            } else if (hasFineLocation()) {
+                trackingController.startTracking()
             }
         }
-    }
-
-    private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val granted = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.POST_NOTIFICATIONS,
-        ) == PackageManager.PERMISSION_GRANTED
-        if (!granted) notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     private fun hasFineLocation(): Boolean =

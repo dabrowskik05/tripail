@@ -68,4 +68,28 @@
     <string name="area_back_cd">Go up one level</string>
     <string name="area_pick_country">Tap a country to see how much you have explored</string>
     <string name="area_country_unknown">There is no country to pick here</string>
+    <string name="discover_button">Discover</string>
+    <string name="discover_button_travel">Trip in progress</string>
+    <string name="discover_busy">Finding you…</string>
+    <string name="discover_here_title">Just here</string>
+    <string name="discover_here_body">Uncover the place you are in. No tracking.</string>
+    <string name="discover_trip_title">The whole trip</string>
+    <plurals name="discover_trip_body">
+        <item quantity="one">Uncovers in the background until you stop it. Ends by itself after %d day.</item>
+        <item quantity="other">Uncovers in the background until you stop it. Ends by itself after %d days.</item>
+    </plurals>
+    <string name="discover_trip_body_unlimited">Uncovers in the background until you stop it.</string>
+    <string name="discover_stop_title">End the trip</string>
+    <string name="discover_stop_body">The map stops uncovering in the background.</string>
+    <string name="discover_area_done">Surroundings uncovered</string>
+    <string name="discover_no_position">Can\'t see where you are. Try outside.</string>
+    <string name="trip_hint_title">Looks like a trip. Switch it on?</string>
+    <string name="trip_hint_accept">Switch on</string>
+    <string name="trip_hint_later">Not now</string>
+    <string name="settings_travel">A trip ends by itself after</string>
+    <plurals name="settings_travel_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="settings_travel_never">No limit</string>
 </resources>

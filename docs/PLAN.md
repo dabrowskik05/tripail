@@ -246,7 +246,10 @@ Stary nagłówek: E4. Nowa mgła w apce — kod NAPISANY 2026-11-16 razem z E3, 
 - B — obwodnicą: A2 na południe od Łowicza/Strykowa (ok. 52.03, 19.90 → 52.03, 20.05), z „postojem” 40 s na autostradzie → **żadnego miasta**, tylko wąski pas.
 - Zrzuty: animacja w połowie, nazwa na środku, mapa po (kropka miasta), wariant B.
 
-### [ ] E6. Tryb podróży
+### [x] E6. Tryb podróży — **zrobione 2026-12-02** (paczka 2)
+**Wynik:** build + testy OK. Brak zgód i auto-startu przy uruchomieniu (sprawdzone na emulatorze). Przycisk „Odkrywaj” / „• Podróż trwa” + arkusz („Tylko tu”, „Cała podróż” / „Zakończ podróż”), zgody dopiero przy kliknięciu (`TravelControls`). Podróż: GPS `HIGH_ACCURACY` (`LocationConfig.TRAVEL`), samo-wyłączenie (`TravelWindow`, ustawienia 1/3/7/14/bez limitu), powiadomienie „Dziś: N miast · X km”, „Podróż wstrzymana” przy odmowie systemu. Loty (`FlightDetector`, `flight_arc`, przerywany łuk `flights-line`). Migracja 7→8 (flight_arc, country_stamp, place_note) zgodna z `8.json`, przeszła na emulatorze na bazie v7. Podpowiedź wyjazdu (`SuggestTripUseCase`, karta). Z manifestu usunięte `ACCESS_BACKGROUND_LOCATION` i `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; okna zgód w tle zdjęte z `MapViewModel`/`MapScreen`.
+**Ważne:** stara wersja zostawiała `tracking_requested=true` — bez poprawki po aktualizacji każdemu włączałaby się nieskończona podróż. Klucz `trip_configured` + `isTripActive()`: takie „włączone” jest wyłączane.
+**Do poprawy (E6):** scenariusz „przesuń z ostatnich → 5 fixów → ślad urósł” i lot Warszawa→Rzym tylko w testach jednostkowych. Do ręcznego usunięcia: `ui/map/components/BackgroundTrackingDialog.kt` (nieużywany).
 - `TrackingIntentRepository` już trzyma intencję — dodać `travelUntil: Long?` (auto-wyłączenie; wybór 1/3/7/14 dni / bez limitu).
 - UI: duży przycisk na mapie (nazwa robocza, **zapytać** o nazwę). Notyfikacja foreground tylko gdy aktywny; kanał `IMPORTANCE_LOW`, treść „dziś: N miast, X km".
 - „Odkryj, gdzie jestem": jednorazowy `getCurrentLocation` (Fused, high accuracy) → jeden punkt śladu + sprawdzenie miasta (bez dwell — użytkownik świadomie kliknął; zapytać, czy to ma odkrywać całe miasto).

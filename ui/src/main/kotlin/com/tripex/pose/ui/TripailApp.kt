@@ -44,7 +44,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.tripex.pose.domain.discovery.DiscoveryEvent
 import com.tripex.pose.domain.settings.AppLanguage
+import android.content.pm.PackageManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.tripex.pose.domain.geo.GeoBounds
 import com.tripex.pose.ui.celebration.CelebrationQueue
+import com.tripex.pose.ui.travel.TravelControls
+import com.tripex.pose.ui.travel.TravelViewModel
 import com.tripex.pose.ui.celebration.DiscoveryCelebration
 import com.tripex.pose.domain.usecase.RevealTarget
 import com.tripex.pose.ui.components.PanelMotion
@@ -129,6 +135,27 @@ private fun TripailContent(language: AppLanguage) {
 
     val discoveredPlaces by hostViewModel.discoveredPlaces.collectAsStateWithLifecycle()
     LaunchedEffect(discoveredPlaces) { mapHost.discoveredPlaces = discoveredPlaces }
+    val flights by hostViewModel.flights.collectAsStateWithLifecycle()
+    LaunchedEffect(flights) { mapHost.flights = flights }
+
+    // The "Discover" button: just here, or the whole trip (E6).
+    val travelViewModel: TravelViewModel = hiltViewModel()
+    val travelState by travelViewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(travelViewModel) {
+        travelViewModel.effects.collect { effect ->
+            when (effect) {
+                is TravelViewModel.Effect.ShowPosition -> mapHost.flyTo(
+                    GeoBounds(
+                        north = effect.latitude + HERE_SPAN_DEG,
+                        south = effect.latitude - HERE_SPAN_DEG,
+                        east = effect.longitude + HERE_SPAN_DEG,
+                        west = effect.longitude - HERE_SPAN_DEG,
+                    ),
+                    animate = true,
+                )
+            }
+        }
+    }
 
     // Discoveries while the app is on screen: the map's cover starts at once, the name and the
     // burst wait their turn. In the background nobody collects, so nothing piles up (E5).
@@ -337,12 +364,20 @@ private fun TripailContent(language: AppLanguage) {
             showsMap && mapHost.isReady -> mapHost.levelPanel
             else -> null
         }
-        AnimatedContent(
-            targetState = bottomPanel,
-            contentKey = { it?.key },
-            transitionSpec = PanelMotion.swap(),
-            contentAlignment = Alignment.BottomCenter,
-            label = "bottom-panel",
+        // Once per arrival on the map, and only when location is already allowed: never a
+        // permission prompt on its own.
+        val mapUp = showsMap && mapHost.isReady
+        val context = LocalContext.current
+        LaunchedEffect(mapUp) {
+            val allowed = ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.ACCESS_FINE_LOCATION,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (mapUp && allowed) travelViewModel.checkTripHint()
+        }
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
@@ -356,7 +391,26 @@ private fun TripailContent(language: AppLanguage) {
                         Modifier
                     },
                 ),
-        ) { panel -> panel?.content?.invoke() }
+        ) {
+            // Rides on top of the bottom card, so it moves with it.
+            TravelControls(
+                state = travelState,
+                showButton = mapUp && !chrome.isSearchOpen,
+                onJustHere = travelViewModel::discoverHere,
+                onStartTravel = travelViewModel::startTravel,
+                onStopTravel = travelViewModel::stopTravel,
+                onDismissHint = travelViewModel::dismissTripHint,
+                onMessageShown = travelViewModel::clearMessage,
+            )
+            AnimatedContent(
+                targetState = bottomPanel,
+                contentKey = { it?.key },
+                transitionSpec = PanelMotion.swap(),
+                contentAlignment = Alignment.BottomCenter,
+                label = "bottom-panel",
+                modifier = Modifier.fillMaxWidth(),
+            ) { panel -> panel?.content?.invoke() }
+        }
 
         // Above the cards, below the dialogs; takes no touches.
         val celebration = celebrations.current
@@ -382,6 +436,9 @@ private fun TripailContent(language: AppLanguage) {
 }
 
 private const val MAP_FADE_MILLIS = 320
+
+/** "Just here" frames a few streets around the player. */
+private const val HERE_SPAN_DEG = 0.03
 
 /** Stage B: the levels that *are* the map. The loading screen and the continent menu are not. */
 private fun NavDestination.isMapDestination(): Boolean =

@@ -29,7 +29,7 @@ internal class FusedLocationTracker @Inject constructor(
     override fun locationUpdates(config: LocationConfig): Flow<DomainLocation> = callbackFlow {
         val client = clientProvider.get()
         val request = LocationRequest.Builder(
-            Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+            if (config.highAccuracy) Priority.PRIORITY_HIGH_ACCURACY else Priority.PRIORITY_BALANCED_POWER_ACCURACY,
             config.intervalMs,
         )
             .setMinUpdateIntervalMillis(config.fastestIntervalMs)
@@ -59,14 +59,28 @@ internal class FusedLocationTracker @Inject constructor(
     }
 
     override suspend fun currentLocation(): DomainLocation? =
-        withTimeoutOrNull(CURRENT_LOCATION_TIMEOUT_MS) {
+        oneFix(
+            priority = Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+            // A fix from the last few minutes is as good as a new one for "which continent am
+            // I on", and it answers instantly.
+            maxAgeMs = CURRENT_LOCATION_MAX_AGE_MS,
+            timeoutMs = CURRENT_LOCATION_TIMEOUT_MS,
+        )
+
+    override suspend fun preciseLocation(): DomainLocation? =
+        oneFix(
+            priority = Priority.PRIORITY_HIGH_ACCURACY,
+            maxAgeMs = PRECISE_MAX_AGE_MS,
+            timeoutMs = PRECISE_TIMEOUT_MS,
+        )
+
+    private suspend fun oneFix(priority: Int, maxAgeMs: Long, timeoutMs: Long): DomainLocation? =
+        withTimeoutOrNull(timeoutMs) {
             suspendCancellableCoroutine { continuation ->
                 val cancellation = CancellationTokenSource()
                 val request = CurrentLocationRequest.Builder()
-                    .setPriority(Priority.PRIORITY_BALANCED_POWER_ACCURACY)
-                    // A fix from the last few minutes is as good as a new one for "which
-                    // continent am I on", and it answers instantly.
-                    .setMaxUpdateAgeMillis(CURRENT_LOCATION_MAX_AGE_MS)
+                    .setPriority(priority)
+                    .setMaxUpdateAgeMillis(maxAgeMs)
                     .build()
                 try {
                     clientProvider.get().getCurrentLocation(request, cancellation.token)
@@ -82,6 +96,8 @@ internal class FusedLocationTracker @Inject constructor(
     private companion object {
         const val CURRENT_LOCATION_TIMEOUT_MS = 8_000L
         const val CURRENT_LOCATION_MAX_AGE_MS = 5 * 60_000L
+        const val PRECISE_TIMEOUT_MS = 15_000L
+        const val PRECISE_MAX_AGE_MS = 30_000L
     }
 }
 

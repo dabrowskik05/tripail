@@ -17,7 +17,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -39,8 +38,9 @@ class MapViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
+    /** E6: a trip is switched on with the "Discover" button, never by opening a screen. */
     @Test
-    fun `granting fine location starts tracking`() = runTest(testDispatcher) {
+    fun `having location permission does not start tracking`() = runTest(testDispatcher) {
         val viewModel = createViewModel()
 
         viewModel.onIntent(
@@ -48,11 +48,11 @@ class MapViewModelTest {
         )
         advanceUntilIdle()
 
-        verify { trackingController.startTracking() }
+        verify(exactly = 0) { trackingController.startTracking() }
     }
 
     @Test
-    fun `refusing location asks again rather than starting`() = runTest(testDispatcher) {
+    fun `missing location is not asked for on its own`() = runTest(testDispatcher) {
         val viewModel = createViewModel()
 
         viewModel.effects.test {
@@ -61,7 +61,7 @@ class MapViewModelTest {
             )
             advanceUntilIdle()
 
-            assertEquals(MapContract.Effect.RequestLocationPermissions, awaitItem())
+            expectNoEvents()
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -103,54 +103,7 @@ class MapViewModelTest {
     }
 
     @Test
-    fun `granting foreground location alone asks for background location`() = runTest(testDispatcher) {
-        val viewModel = createViewModel()
-
-        viewModel.state.test {
-            skipItems(1)
-            viewModel.onIntent(
-                MapContract.Intent.PermissionsUpdated(
-                    fineGranted = true,
-                    coarseOnly = false,
-                    backgroundGranted = false,
-                ),
-            )
-            advanceUntilIdle()
-
-            assertEquals(
-                MapContract.BackgroundPrompt.LocationAlways,
-                expectMostRecentItem().backgroundPrompt,
-            )
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `with background granted the reliability prompt comes up instead`() = runTest(testDispatcher) {
-        val viewModel = createViewModel()
-
-        viewModel.state.test {
-            skipItems(1)
-            viewModel.onIntent(
-                MapContract.Intent.PermissionsUpdated(
-                    fineGranted = true,
-                    coarseOnly = false,
-                    backgroundGranted = true,
-                ),
-            )
-            advanceUntilIdle()
-
-            assertEquals(
-                MapContract.BackgroundPrompt.Reliability,
-                expectMostRecentItem().backgroundPrompt,
-            )
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `the reliability prompt is never shown twice`() = runTest(testDispatcher) {
-        trackingSetup.seen = true
+    fun `no background prompt is ever raised`() = runTest(testDispatcher) {
         val viewModel = createViewModel()
 
         viewModel.state.test {
@@ -165,29 +118,6 @@ class MapViewModelTest {
             advanceUntilIdle()
 
             assertNull(expectMostRecentItem().backgroundPrompt)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
-    fun `dismissing the reliability prompt still counts as having seen it`() = runTest(testDispatcher) {
-        val viewModel = createViewModel()
-
-        viewModel.state.test {
-            skipItems(1)
-            viewModel.onIntent(
-                MapContract.Intent.PermissionsUpdated(
-                    fineGranted = true,
-                    coarseOnly = false,
-                    backgroundGranted = true,
-                ),
-            )
-            advanceUntilIdle()
-            viewModel.onIntent(MapContract.Intent.BackgroundPromptDismissed)
-            advanceUntilIdle()
-
-            assertNull(expectMostRecentItem().backgroundPrompt)
-            assertTrue(trackingSetup.seen)
             cancelAndIgnoreRemainingEvents()
         }
     }

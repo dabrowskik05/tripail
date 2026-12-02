@@ -27,7 +27,15 @@ import com.tripex.pose.domain.location.TrackingSession
 import com.tripex.pose.domain.location.TrackingSessionRepository
 import com.tripex.pose.domain.location.TrackingState
 import com.tripex.pose.domain.location.TrackingStateHolder
+import com.tripex.pose.domain.geo.TrailCorridor
+import com.tripex.pose.domain.location.FlightDetector
+import com.tripex.pose.domain.location.TravelWindow
+import com.tripex.pose.domain.repository.FlightArc
+import com.tripex.pose.domain.repository.FlightArcRepository
+import com.tripex.pose.domain.repository.UnlockedPlaceRepository
 import com.tripex.pose.domain.usecase.AutoUnlockCityUseCase
+import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.first
 import com.tripex.pose.domain.usecase.UnlockAreaUseCase
 import com.tripex.pose.settings.AppLanguageApplier
 import dagger.hilt.android.AndroidEntryPoint
@@ -75,6 +83,8 @@ class TrackingService : Service() {
     @Inject lateinit var trackingSession: TrackingSessionRepository
     @Inject lateinit var logger: Logger
     @Inject lateinit var appLanguage: AppLanguageApplier
+    @Inject lateinit var flightArcs: FlightArcRepository
+    @Inject lateinit var unlockedPlaces: UnlockedPlaceRepository
     @Inject @field:DefaultDispatcher lateinit var defaultDispatcher: CoroutineDispatcher
 
     private val serviceScope by lazy { CoroutineScope(SupervisorJob() + defaultDispatcher) }
@@ -88,6 +98,13 @@ class TrackingService : Service() {
     private var lastNotificationAtMs: Long = 0L
     private var wakeLock: PowerManager.WakeLock? = null
     private val modeClassifier = com.tripex.pose.domain.location.TravelModeClassifier()
+
+    /** Today's distance for the notification. Lost with the process — acceptable (E6). */
+    private var dayStartMs: Long = 0L
+    private var todayMeters: Double = 0.0
+
+    /** When this trip ends by itself; read from disk when tracking starts. */
+    private var travelUntil: Long? = null
 
     /**
      * The context the notification resolves its strings against.
@@ -108,15 +125,25 @@ class TrackingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Must run before any I/O — Android 14 kills the process if FGS is late.
-        ServiceCompat.startForeground(
-            this,
-            TrackingNotification.NOTIFICATION_ID,
-            TrackingNotification.build(
-                strings,
-                strings.getString(R.string.tracking_notification_starting),
-            ),
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
-        )
+        try {
+            ServiceCompat.startForeground(
+                this,
+                TrackingNotification.NOTIFICATION_ID,
+                TrackingNotification.build(
+                    strings,
+                    strings.getString(R.string.tracking_notification_starting),
+                ),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
+            )
+        } catch (denied: SecurityException) {
+            // Revived with the app closed: without "always" location the system refuses a
+            // location service from the background. The trip is kept; opening the app resumes
+            // it (MainActivity.onStart). Asking for background location is not worth it (E6).
+            logger.w(TAG, "Cannot run in the background: ${denied.message}")
+            postNotice(strings.getString(R.string.travel_paused))
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         when (intent?.action) {
             ACTION_STOP -> {
@@ -128,6 +155,7 @@ class TrackingService : Service() {
                 // write that makes the stop stick, and the service would come back.
                 serviceScope.launch {
                     trackingIntent.set(false)
+                    trackingIntent.setTravelUntil(null)
                     trackingSession.clear()
                     stopTrackingInternal()
                 }
@@ -140,7 +168,15 @@ class TrackingService : Service() {
             else -> {
                 logger.i(TAG, "Revived without an Intent — restoring intent from disk")
                 serviceScope.launch {
-                    if (trackingIntent.isRequested()) {
+                    if (trackingIntent.isRequested() && !trackingIntent.isTripConfigured()) {
+                        // Left behind by the old always-on tracking — not a trip.
+                        trackingIntent.set(false)
+                        stopTrackingInternal()
+                    } else if (trackingIntent.isRequested() &&
+                        TravelWindow.isExpired(System.currentTimeMillis(), trackingIntent.travelUntil())
+                    ) {
+                        finishExpiredTrip()
+                    } else if (trackingIntent.isRequested()) {
                         startIfPermitted()
                     } else {
                         logger.i(TAG, "Tracking was switched off — not resuming")
@@ -194,20 +230,15 @@ class TrackingService : Service() {
             session.lastFix?.let {
                 logger.i(TAG, "Restored trail anchor, age=${System.currentTimeMillis() - it.atMs} ms")
             }
+            travelUntil = trackingIntent.travelUntil()
+            refreshTravelNotification()
 
-            if (!hasBackgroundLocationPermission()) {
-                // The quiet failure this whole stage exists to prevent: alive, subscribed,
-                // and receiving nothing once the UI is gone.
-                logger.w(TAG, "No background location permission — fixes will stop with the UI")
-            }
-
-            locationTracker.locationUpdates(LocationConfig.DEFAULT)
+            locationTracker.locationUpdates(LocationConfig.TRAVEL)
                 .catch { error ->
                     if (error is SecurityException) {
+                        // The trip stays on; the app resumes it the next time it is opened.
                         trackingState.update(TrackingState.PermissionMissing)
-                        updateNotification(
-                            strings.getString(R.string.tracking_notification_permission_missing),
-                        )
+                        postNotice(strings.getString(R.string.travel_paused))
                         stopTrackingInternal()
                     } else {
                         logger.e(TAG, "Location stream failed", error)
@@ -236,10 +267,33 @@ class TrackingService : Service() {
         }
 
         val nowMs = System.currentTimeMillis()
-        val previous = session.bridgeableFix(nowMs)
+        if (TravelWindow.isExpired(nowMs, travelUntil)) {
+            finishExpiredTrip()
+            return
+        }
+
+        // A flight: both ends become points, the line between them a dashed arc, never a
+        // corridor across everything below the plane.
+        val last = session.lastFix
+        val flew = last != null && FlightDetector.isFlight(
+            from = last,
+            toLat = location.latitude,
+            toLng = location.longitude,
+            nowMs = nowMs,
+            anySpeed = BuildConfig.DEBUG,
+        )
+        if (last != null && flew) {
+            flightArcs.add(FlightArc(last.latitude, last.longitude, location.latitude, location.longitude, nowMs))
+            unlockArea.single(last.latitude, last.longitude, nowMs)
+            unlockArea.single(location.latitude, location.longitude, nowMs)
+            logger.i(TAG, "Flight detected")
+        }
+
+        val previous = if (flew) null else session.bridgeableFix(nowMs)
         val mode = modeClassifier.update(previous, location, nowMs)
-        val newlyUnlocked = unlockArea(location, previous, mode, nowMs)
+        val newlyUnlocked = if (flew) 0 else unlockArea(location, previous, mode, nowMs)
         lastAccepted = location
+        countDistance(previous, location, nowMs)
 
         val dwell = updateDwell(location, nowMs)
         session = TrackingSession(
@@ -248,7 +302,55 @@ class TrackingService : Service() {
         )
         trackingSession.save(session)
 
-        if (newlyUnlocked > 0) maybeUpdateUnlockedNotification()
+        if (newlyUnlocked > 0 || flew) maybeUpdateUnlockedNotification()
+    }
+
+    private fun countDistance(previous: TrackingSession.Fix?, location: DomainLocation, nowMs: Long) {
+        val midnight = startOfDay(nowMs)
+        if (midnight != dayStartMs) {
+            dayStartMs = midnight
+            todayMeters = 0.0
+        }
+        if (previous != null && previous.atMs >= midnight) {
+            todayMeters += TrailCorridor.distanceMeters(
+                previous.latitude, previous.longitude, location.latitude, location.longitude,
+            )
+        }
+    }
+
+    private fun startOfDay(nowMs: Long): Long =
+        java.util.Calendar.getInstance().apply {
+            timeInMillis = nowMs
+            set(java.util.Calendar.HOUR_OF_DAY, 0)
+            set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+
+    /** "Today: 2 towns · 14 km" — the only numbers worth a glance while travelling. */
+    private suspend fun refreshTravelNotification() {
+        val midnight = startOfDay(System.currentTimeMillis())
+        val cities = runCatching {
+            unlockedPlaces.observeAll().first().count {
+                it.source == UnlockedPlaceRepository.Source.Auto && it.unlockedAt >= midnight
+            }
+        }.getOrDefault(0)
+        val km = (todayMeters / 1_000.0).roundToInt()
+        val text = strings.resources.getQuantityString(R.plurals.travel_today_cities, cities, cities) +
+            " · " + strings.getString(R.string.travel_today_km, km)
+        updateNotification(text)
+    }
+
+    /** The trip's time is up: stop, forget the trip, and say so once, quietly. */
+    private suspend fun finishExpiredTrip() {
+        // Everything that writes first: stopping cancels the coroutine this runs in.
+        val days = trackingIntent.observeTravelDays().first() ?: TravelWindow.DEFAULT_DAYS
+        trackingIntent.set(false)
+        trackingIntent.setTravelUntil(null)
+        trackingSession.clear()
+        logger.i(TAG, "Trip ended by itself")
+        postNotice(strings.resources.getQuantityString(R.plurals.travel_ended, days, days))
+        stopTrackingInternal()
     }
 
     /**
@@ -305,6 +407,10 @@ class TrackingService : Service() {
             var reported = false
             while (isActive) {
                 delay(WATCHDOG_TICK_MS)
+                if (TravelWindow.isExpired(System.currentTimeMillis(), travelUntil)) {
+                    finishExpiredTrip()
+                    break
+                }
                 val silentFor = SystemClock.elapsedRealtime() - lastFixAtMs
                 if (silentFor >= LocationConfig.GPS_SILENCE_TIMEOUT_MS) {
                     // Once per silent episode. Re-subscribing every tick would be a storm, and
@@ -318,7 +424,7 @@ class TrackingService : Service() {
                     }
                 } else if (reported) {
                     reported = false
-                    updateNotification(strings.getString(R.string.tracking_notification_active))
+                    refreshTravelNotification()
                 }
             }
         }
@@ -328,7 +434,7 @@ class TrackingService : Service() {
     private fun restartLocationStream() {
         locationJob?.cancel()
         locationJob = serviceScope.launch {
-            locationTracker.locationUpdates(LocationConfig.DEFAULT)
+            locationTracker.locationUpdates(LocationConfig.TRAVEL)
                 .catch { error -> logger.e(TAG, "Location stream failed on resubscribe", error) }
                 .collect { location -> onFix(location) }
         }
@@ -364,11 +470,24 @@ class TrackingService : Service() {
         wakeLock = null
     }
 
-    private fun maybeUpdateUnlockedNotification() {
+    private suspend fun maybeUpdateUnlockedNotification() {
         val now = SystemClock.elapsedRealtime()
         if (now - lastNotificationAtMs < NOTIFICATION_THROTTLE_MS) return
         lastNotificationAtMs = now
-        updateNotification(strings.getString(R.string.tracking_notification_active))
+        refreshTravelNotification()
+    }
+
+    /** A one-off, dismissible message — the trip ended or paused. */
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun postNotice(text: String) {
+        if (!canPostNotifications()) return
+        runCatching {
+            TrackingNotification.ensureChannel(strings)
+            NotificationManagerCompat.from(this).notify(
+                TrackingNotification.NOTICE_ID,
+                TrackingNotification.buildNotice(strings, text),
+            )
+        }.onFailure { logger.w(TAG, "Could not post a notice: ${it.message}") }
     }
 
     /**
@@ -408,17 +527,6 @@ class TrackingService : Service() {
             this,
             Manifest.permission.ACCESS_FINE_LOCATION,
         ) == PackageManager.PERMISSION_GRANTED
-
-    /** Below Android 10 there is no such permission — while-in-use *is* background. */
-    private fun hasBackgroundLocationPermission(): Boolean =
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            true
-        } else {
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.ACCESS_BACKGROUND_LOCATION,
-            ) == PackageManager.PERMISSION_GRANTED
-        }
 
     companion object {
         const val ACTION_START = "com.tripex.pose.action.START_TRACKING"

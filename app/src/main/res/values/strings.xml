@@ -2,14 +2,26 @@
 <resources>
     <!-- A brand name: the same in every language, so never translated. -->
     <string name="app_name" translatable="false">Tripail</string>
-    <string name="tracking_channel_name">Odkrywanie świata</string>
-    <string name="tracking_channel_description">Powiadomienie aktywnego śledzenia lokalizacji</string>
-    <string name="tracking_notification_title">Odkrywasz świat</string>
-    <string name="tracking_notification_starting">Uruchamianie śledzenia…</string>
-    <!-- No counts here: the number available is the raw cell count, which is an
-         implementation detail. The "last fix at HH:mm" suffix arrives with M5.5. -->
+    <string name="tracking_channel_name">Podróż</string>
+    <string name="tracking_channel_description">Powiadomienie, gdy podróż jest włączona</string>
+    <string name="tracking_notification_title">Podróż trwa</string>
+    <string name="tracking_notification_starting">Włączam podróż…</string>
     <string name="tracking_notification_active">Odkrywanie w toku</string>
-    <string name="tracking_notification_stop">Zatrzymaj</string>
-    <string name="tracking_notification_permission_missing">Tracking zatrzymany — brak uprawnień</string>
+    <string name="tracking_notification_stop">Zakończ</string>
+    <string name="tracking_notification_permission_missing">Podróż wstrzymana — brak dostępu do lokalizacji</string>
     <string name="tracking_notification_no_signal">Brak sygnału GPS — szukam ponownie</string>
+    <plurals name="travel_today_cities">
+        <item quantity="one">Dziś: %d miasto</item>
+        <item quantity="few">Dziś: %d miasta</item>
+        <item quantity="many">Dziś: %d miast</item>
+        <item quantity="other">Dziś: %d miast</item>
+    </plurals>
+    <string name="travel_today_km">%d km</string>
+    <string name="travel_paused">Podróż wstrzymana. Otwórz Tripail, żeby wznowić.</string>
+    <plurals name="travel_ended">
+        <item quantity="one">Podróż zakończona po %d dniu.</item>
+        <item quantity="few">Podróż zakończona po %d dniach.</item>
+        <item quantity="many">Podróż zakończona po %d dniach.</item>
+        <item quantity="other">Podróż zakończona po %d dniach.</item>
+    </plurals>
 </resources>

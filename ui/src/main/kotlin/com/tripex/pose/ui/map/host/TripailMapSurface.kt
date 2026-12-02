@@ -81,9 +81,12 @@ private const val REVEAL_COVER_SOURCE = "reveal-cover"
 private const val REVEAL_COVER_FILL = "reveal-cover-fill"
 private const val DISCOVERED_SOURCE = "discovered-places"
 private const val DISCOVERED_DOTS = "discovered-dots"
+private const val FLIGHTS_SOURCE = "flights"
+private const val FLIGHTS_LINE = "flights-line"
+private const val FLIGHTS_MAX_ZOOM = 8f
 private val FOG_LAYERS = arrayOf(
     FOG_LIGHT_FILL, FOG_DENSE_FILL, FOG_FAR_FILL, FOG_SOFT, FOG_WASH, FOG_INK, FOG_DENSE_EDGE, FOG_FAR_EDGE,
-    DISCOVERED_DOTS, REVEAL_COVER_FILL,
+    DISCOVERED_DOTS, REVEAL_COVER_FILL, FLIGHTS_LINE,
 )
 
 /** A city opens over this long, fastest at the start (ease-out cubic), as in the prototype. */
@@ -339,6 +342,11 @@ internal fun TripailMapSurface(
         val loaded = style ?: return@LaunchedEffect
         loaded.getSourceAs<GeoJsonSource>(DISCOVERED_SOURCE)
             ?.setGeoJson(host.discoveredPlaces ?: EMPTY_FEATURES)
+    }
+
+    LaunchedEffect(style, host.flights) {
+        val loaded = style ?: return@LaunchedEffect
+        loaded.getSourceAs<GeoJsonSource>(FLIGHTS_SOURCE)?.setGeoJson(host.flights ?: EMPTY_FEATURES)
     }
 
     // A city opening up: the cover's hole grows every frame until the city is clear. Only the
@@ -623,7 +631,15 @@ private fun addFogLayers(style: Style, reveal: com.tripex.pose.ui.theme.RevealSt
             PropertyFactory.fillOpacity(reveal.denseOpacity),
             PropertyFactory.fillAntialias(true),
         ),
+        // A flight: a dashed ink line over the fog, only from far away.
+        LineLayer(FLIGHTS_LINE, FLIGHTS_SOURCE).withProperties(
+            PropertyFactory.lineColor(reveal.inkDay),
+            PropertyFactory.lineWidth(1.5f),
+            PropertyFactory.lineOpacity(0.8f),
+            PropertyFactory.lineDasharray(arrayOf(2f, 3f)),
+        ).also { it.maxZoom = FLIGHTS_MAX_ZOOM },
     )
+    style.addSource(GeoJsonSource(FLIGHTS_SOURCE, EMPTY_FEATURES))
     style.addSource(GeoJsonSource(DISCOVERED_SOURCE, EMPTY_FEATURES))
     style.addSource(GeoJsonSource(REVEAL_COVER_SOURCE, EMPTY_FEATURES))
     val firstSymbol = labelsStartId(style)
@@ -660,6 +676,7 @@ private fun applyFogPalette(
         (style.getLayer(id) as? LineLayer)?.setProperties(PropertyFactory.lineColor(paper))
     }
     (style.getLayer(FOG_INK) as? LineLayer)?.setProperties(PropertyFactory.lineColor(reveal.ink(night)))
+    (style.getLayer(FLIGHTS_LINE) as? LineLayer)?.setProperties(PropertyFactory.lineColor(reveal.ink(night)))
     (style.getLayer(FOG_WASH) as? LineLayer)?.setProperties(PropertyFactory.lineColor(reveal.inkWash(night)))
 }
 

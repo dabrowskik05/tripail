@@ -52,6 +52,8 @@ internal class UnlockedAreaRepositoryImpl @Inject constructor(
 
     override fun observeCount(): Flow<Int> = dao.observeCount()
 
+    override suspend fun homeCell(): Long? = withContext(ioDispatcher) { dao.mostVisitedRes7() }
+
     private fun entityOf(cell: Long, point: TrailPoint) = TrailPointEntity(
         cell9 = cell,
         latitude = point.latitude,

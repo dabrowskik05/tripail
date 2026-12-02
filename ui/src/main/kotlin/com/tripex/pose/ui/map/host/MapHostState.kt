@@ -30,6 +30,10 @@ class MapHostState {
     var discoveredPlaces: String? by mutableStateOf(null)
         internal set
 
+    /** Flights as GeoJSON lines, drawn dashed (E6). */
+    var flights: String? by mutableStateOf(null)
+        internal set
+
     /**
      * Cities being uncovered right now. Each is a ring of fog laid over the city whose hole grows
      * from the centre outwards (E5); the database already holds the city, so the real fog has

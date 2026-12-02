@@ -30,4 +30,10 @@ interface UnlockedAreaRepository {
     fun observeFar(): Flow<List<Long>>
 
     fun observeCount(): Flow<Int>
+
+    /**
+     * The coarse cell ([com.tripex.pose.domain.geo.H3Config.COARSE_RESOLUTION]) with the most
+     * trail points — where the player lives, roughly. `null` with no trail.
+     */
+    suspend fun homeCell(): Long? = null
 }

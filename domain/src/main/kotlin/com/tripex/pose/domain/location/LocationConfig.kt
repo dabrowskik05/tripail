@@ -11,6 +11,8 @@ data class LocationConfig(
     val maxAccuracyMeters: Float = MAX_ACCURACY_M,
     val maxAgeMs: Long = MAX_AGE_MS,
     val minJitterDistanceMeters: Float = MIN_JITTER_DISTANCE_M,
+    /** GPS rather than network positioning. Only a trip pays for it (E6). */
+    val highAccuracy: Boolean = false,
 ) {
     companion object {
         const val INTERVAL_MS: Long = 15_000L
@@ -39,5 +41,8 @@ data class LocationConfig(
         const val GPS_SILENCE_TIMEOUT_MS: Long = 2 * 60 * 1000L
 
         val DEFAULT: LocationConfig = LocationConfig()
+
+        /** A trip in progress: real GPS, so a walk is drawn where it happened. */
+        val TRAVEL: LocationConfig = LocationConfig(highAccuracy = true)
     }
 }

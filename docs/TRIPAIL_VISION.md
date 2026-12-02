@@ -233,7 +233,13 @@ Kolejność etapów prac mieszka w `TODO.md`. Ten plik mówi
 
 ---
 
-## 4a. Śledzenie w tle *(aktualizacja 2026-09-22)*
+## 4a. Śledzenie w tle *(aktualizacja 2026-12-02, E6 — zastępuje poniższy opis z 2026-09-22)*
+
+- Śledzenie **nie** działa zawsze. Jest **podróż** włączana ręcznie przyciskiem „Odkrywaj” → „Cała podróż”; sama wyłącza się po 7 dniach (do zmiany w ustawieniach). Do tego jednorazowe „Tylko tu”.
+- Bez `ACCESS_BACKGROUND_LOCATION`: podróż to usługa pierwszoplanowa uruchomiona z ekranu. Gdy system ją zatrzyma, powiadomienie mówi „Podróż wstrzymana”, a otwarcie apki ją wznawia.
+- Zgody dopiero przy kliknięciu, nigdy przy starcie.
+
+Stary opis:
 
 - **System śledzenia lokalizacji i auto-odblokowywania miast musi działać
   CAŁKOWICIE w tle.**

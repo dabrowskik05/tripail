@@ -20,4 +20,10 @@ interface LocationTracker {
      *   never throws.
      */
     suspend fun currentLocation(): DomainLocation?
+
+    /**
+     * A fresh, GPS-accurate fix for "discover where I am" (E6): the player pressed a button and is
+     * waiting, so it is worth the battery. `null` after 15 s without one.
+     */
+    suspend fun preciseLocation(): DomainLocation? = currentLocation()
 }

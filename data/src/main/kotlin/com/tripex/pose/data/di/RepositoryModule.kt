@@ -45,4 +45,10 @@ internal abstract class RepositoryModule {
     abstract fun bindUnlockedPlaceRepository(
         impl: UnlockedPlaceRepositoryImpl,
     ): UnlockedPlaceRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFlightArcRepository(
+        impl: com.tripex.pose.data.repository.FlightArcRepositoryImpl,
+    ): com.tripex.pose.domain.repository.FlightArcRepository
 }

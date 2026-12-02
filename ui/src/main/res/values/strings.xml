@@ -68,4 +68,32 @@
     <string name="area_back_cd">Wróć o poziom wyżej</string>
     <string name="area_pick_country">Dotknij kraju, by zobaczyć jego postęp</string>
     <string name="area_country_unknown">Tutaj nie ma kraju do wybrania</string>
+    <string name="discover_button">Odkrywaj</string>
+    <string name="discover_button_travel">Podróż trwa</string>
+    <string name="discover_busy">Szukam Cię…</string>
+    <string name="discover_here_title">Tylko tu</string>
+    <string name="discover_here_body">Odkryj miejsce, w którym jesteś. Bez śledzenia.</string>
+    <string name="discover_trip_title">Cała podróż</string>
+    <plurals name="discover_trip_body">
+        <item quantity="one">Odkrywa w tle, aż wyłączysz. Sama się wyłączy po %d dniu.</item>
+        <item quantity="few">Odkrywa w tle, aż wyłączysz. Sama się wyłączy po %d dniach.</item>
+        <item quantity="many">Odkrywa w tle, aż wyłączysz. Sama się wyłączy po %d dniach.</item>
+        <item quantity="other">Odkrywa w tle, aż wyłączysz. Sama się wyłączy po %d dniach.</item>
+    </plurals>
+    <string name="discover_trip_body_unlimited">Odkrywa w tle, aż wyłączysz.</string>
+    <string name="discover_stop_title">Zakończ podróż</string>
+    <string name="discover_stop_body">Mapa przestanie się odkrywać w tle.</string>
+    <string name="discover_area_done">Odkryto okolicę</string>
+    <string name="discover_no_position">Nie widzę Twojej pozycji. Spróbuj na zewnątrz.</string>
+    <string name="trip_hint_title">Wygląda na wyjazd. Włączyć podróż?</string>
+    <string name="trip_hint_accept">Włącz</string>
+    <string name="trip_hint_later">Nie teraz</string>
+    <string name="settings_travel">Podróż wyłącza się sama po</string>
+    <plurals name="settings_travel_days">
+        <item quantity="one">%d dniu</item>
+        <item quantity="few">%d dniach</item>
+        <item quantity="many">%d dniach</item>
+        <item quantity="other">%d dniach</item>
+    </plurals>
+    <string name="settings_travel_never">Bez limitu</string>
 </resources>

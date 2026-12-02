@@ -11,8 +11,11 @@ import androidx.room.RoomDatabase
         GeocodeCacheEntity::class,
         UnlockedPlaceEntity::class,
         TrailPointEntity::class,
+        FlightArcEntity::class,
+        CountryStampEntity::class,
+        PlaceNoteEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 internal abstract class TripexPoseDatabase : RoomDatabase() {
@@ -27,4 +30,6 @@ internal abstract class TripexPoseDatabase : RoomDatabase() {
     abstract fun unlockedPlaceDao(): UnlockedPlaceDao
 
     abstract fun trailPointDao(): TrailPointDao
+
+    abstract fun flightArcDao(): FlightArcDao
 }

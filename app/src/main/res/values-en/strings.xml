@@ -1,11 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tracking_channel_name">Exploring the world</string>
-    <string name="tracking_channel_description">Notification shown while location tracking is active</string>
-    <string name="tracking_notification_title">You are exploring</string>
-    <string name="tracking_notification_starting">Starting tracking…</string>
+    <string name="tracking_channel_name">Trip</string>
+    <string name="tracking_channel_description">Shown while a trip is on</string>
+    <string name="tracking_notification_title">Trip in progress</string>
+    <string name="tracking_notification_starting">Starting the trip…</string>
     <string name="tracking_notification_active">Exploring</string>
-    <string name="tracking_notification_stop">Stop</string>
-    <string name="tracking_notification_permission_missing">Tracking stopped — no permission</string>
+    <string name="tracking_notification_stop">End</string>
+    <string name="tracking_notification_permission_missing">Trip paused — no location access</string>
     <string name="tracking_notification_no_signal">No GPS signal — searching again</string>
+    <plurals name="travel_today_cities">
+        <item quantity="one">Today: %d town</item>
+        <item quantity="other">Today: %d towns</item>
+    </plurals>
+    <string name="travel_today_km">%d km</string>
+    <string name="travel_paused">Trip paused. Open Tripail to resume.</string>
+    <plurals name="travel_ended">
+        <item quantity="one">Trip ended after %d day.</item>
+        <item quantity="other">Trip ended after %d days.</item>
+    </plurals>
 </resources>

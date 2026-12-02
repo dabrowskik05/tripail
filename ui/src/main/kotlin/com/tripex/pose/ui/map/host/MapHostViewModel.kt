@@ -9,6 +9,8 @@ import com.tripex.pose.domain.geo.ContinentId
 import com.tripex.pose.domain.geo.atlas.AdminLevel
 import com.tripex.pose.domain.geo.atlas.BoundaryGeometrySource
 import com.tripex.pose.domain.geo.atlas.BoundaryTilesProvider
+import com.tripex.pose.domain.repository.FlightArc
+import com.tripex.pose.domain.repository.FlightArcRepository
 import com.tripex.pose.domain.repository.UnlockedPlaceRepository
 import com.tripex.pose.ui.continent.ContinentPalette
 import java.util.Locale
@@ -51,7 +53,21 @@ class MapHostViewModel @Inject constructor(
     unlockedPlaces: UnlockedPlaceRepository,
     private val boundaries: BoundaryGeometrySource,
     discoveryEvents: DiscoveryEvents,
+    flightArcs: FlightArcRepository,
 ) : ViewModel() {
+
+    /** Flights as gently bent lines, drawn dashed over the fog (E6). */
+    val flights: StateFlow<String?> = flightArcs.observeAll()
+        .map<List<FlightArc>, String?> { arcs ->
+            val features = arcs.joinToString(",") { arc ->
+                val coords = FlightPath.points(arc).joinToString(",") { (lng, lat) -> "[$lng,$lat]" }
+                """{"type":"Feature","properties":{},"geometry":{"type":"LineString","coordinates":[$coords]}}"""
+            }
+            """{"type":"FeatureCollection","features":[$features]}"""
+        }
+        .catch { emit(null) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Cities, regions and countries discovered right now — for the celebration (E5). */
     val discoveries: SharedFlow<DiscoveryEvent> = discoveryEvents.events

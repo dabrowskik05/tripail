@@ -16,7 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.tripex.pose.domain.location.TravelWindow
+import com.tripex.pose.ui.travel.TravelViewModel
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -40,18 +43,27 @@ fun SettingsRoute(
     chrome: AppChromeState,
     onBack: () -> Unit,
     viewModel: LanguageViewModel = hiltViewModel(),
+    travel: TravelViewModel = hiltViewModel(),
 ) {
     val language by viewModel.language.collectAsStateWithLifecycle()
+    val travelState by travel.state.collectAsStateWithLifecycle()
 
     RegisterChrome(chrome = chrome, title = stringResource(R.string.settings_title), onBack = onBack)
 
-    SettingsScreen(selected = language, onSelect = viewModel::select)
+    SettingsScreen(
+        selected = language,
+        onSelect = viewModel::select,
+        travelDays = travelState.travelDays,
+        onTravelDays = travel::setTravelDays,
+    )
 }
 
 @Composable
 private fun SettingsScreen(
     selected: AppLanguage,
     onSelect: (AppLanguage) -> Unit,
+    travelDays: Int? = TravelWindow.DEFAULT_DAYS,
+    onTravelDays: (Int?) -> Unit = {},
 ) {
     val cartoon = LocalCartoonStyle.current
 
@@ -72,9 +84,31 @@ private fun SettingsScreen(
             )
             for (language in AppLanguage.entries) {
                 LanguageRow(
-                    language = language,
+                    label = when (language) {
+                        AppLanguage.Polish -> "Polski"
+                        AppLanguage.English -> "English"
+                    },
                     isSelected = language == selected,
                     onSelect = { onSelect(language) },
+                )
+            }
+
+            // How long a trip runs before it switches itself off (E6).
+            Text(
+                text = stringResource(R.string.settings_travel),
+                style = MaterialTheme.typography.titleMedium,
+                color = cartoon.inkPrimary,
+                modifier = Modifier.padding(top = 20.dp, bottom = 12.dp),
+            )
+            for (days in TravelWindow.DAY_OPTIONS) {
+                LanguageRow(
+                    label = if (days == null) {
+                        stringResource(R.string.settings_travel_never)
+                    } else {
+                        pluralStringResource(R.plurals.settings_travel_days, days, days)
+                    },
+                    isSelected = days == travelDays,
+                    onSelect = { onTravelDays(days) },
                 )
             }
         }
@@ -83,7 +117,7 @@ private fun SettingsScreen(
 
 @Composable
 private fun LanguageRow(
-    language: AppLanguage,
+    label: String,
     isSelected: Boolean,
     onSelect: () -> Unit,
 ) {
@@ -105,10 +139,7 @@ private fun LanguageRow(
                 RadioButton(selected = isSelected, onClick = onSelect)
                 // Each language is named in itself: "Polski", not "Polish".
                 Text(
-                    text = when (language) {
-                        AppLanguage.Polish -> "Polski"
-                        AppLanguage.English -> "English"
-                    },
+                    text = label,
                     style = MaterialTheme.typography.bodyLarge,
                     color = cartoon.inkPrimary,
                 )

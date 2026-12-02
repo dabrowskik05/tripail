@@ -51,4 +51,8 @@ internal interface TrailPointDao {
 
     @Query("SELECT COUNT(DISTINCT cell9) FROM trail_point")
     fun observeCount(): Flow<Int>
+
+    /** "Home": the coarse cell with the most trail points (E6 trip hint). */
+    @Query("SELECT parentRes7 FROM trail_point GROUP BY parentRes7 ORDER BY COUNT(*) DESC LIMIT 1")
+    suspend fun mostVisitedRes7(): Long?
 }

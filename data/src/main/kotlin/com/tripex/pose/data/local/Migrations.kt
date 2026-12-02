@@ -149,8 +149,30 @@ internal object Migrations {
         }
     }
 
+    /**
+     * Every table the rest of the plan needs, in one step (E6): flights now, passport stamps (E8)
+     * and place notes (E10) later. Nothing existing is touched.
+     */
+    val MIGRATION_7_8 = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `flight_arc` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`fromLat` REAL NOT NULL, `fromLng` REAL NOT NULL, `toLat` REAL NOT NULL, " +
+                    "`toLng` REAL NOT NULL, `at` INTEGER NOT NULL)",
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `country_stamp` (`iso2` TEXT NOT NULL, " +
+                    "`firstAt` INTEGER NOT NULL, PRIMARY KEY(`iso2`))",
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `place_note` (`placeId` TEXT NOT NULL, `text` TEXT NOT NULL, " +
+                    "`updatedAt` INTEGER NOT NULL, PRIMARY KEY(`placeId`))",
+            )
+        }
+    }
+
     fun all(cellCenter: (Long) -> Pair<Double, Double>): Array<Migration> = arrayOf(
         MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
-        migration6To7(cellCenter),
+        migration6To7(cellCenter), MIGRATION_7_8,
     )
 }

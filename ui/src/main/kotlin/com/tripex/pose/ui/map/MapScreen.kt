@@ -19,7 +19,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tripex.pose.domain.location.TrackingState
 import com.tripex.pose.ui.R
-import com.tripex.pose.ui.map.components.BackgroundTrackingDialog
 import com.tripex.pose.ui.theme.TripailTheme
 
 /**
@@ -66,14 +65,6 @@ fun MapScreen(
             }
         }
 
-        state.backgroundPrompt?.let { prompt ->
-            BackgroundTrackingDialog(
-                prompt = prompt,
-                onConfirm = { onIntent(MapContract.Intent.BackgroundPromptConfirmed) },
-                onDismiss = { onIntent(MapContract.Intent.BackgroundPromptDismissed) },
-                onAutostart = { onIntent(MapContract.Intent.OpenAutostartSettings) },
-            )
-        }
     }
 }
 

@@ -54,6 +54,10 @@ internal object DatabaseModule {
         database.unlockedPlaceDao()
 
     @Provides
+    fun provideFlightArcDao(database: TripexPoseDatabase): com.tripex.pose.data.local.FlightArcDao =
+        database.flightArcDao()
+
+    @Provides
     fun provideGeocodeCacheDao(database: TripexPoseDatabase): GeocodeCacheDao =
         database.geocodeCacheDao()
 }

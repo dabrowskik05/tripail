@@ -14,6 +14,26 @@ internal object TrackingNotification {
     const val CHANNEL_ID = "tracking_channel"
     const val NOTIFICATION_ID = 1001
 
+    /** One-off messages: "trip ended", "trip paused". */
+    const val NOTICE_ID = 1002
+
+    /** A plain, dismissible message that opens the app. */
+    fun buildNotice(context: Context, text: String): Notification {
+        val openApp = PendingIntent.getActivity(
+            context,
+            2,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        return NotificationCompat.Builder(context, CHANNEL_ID)
+            .setContentTitle(context.getString(R.string.app_name))
+            .setContentText(text)
+            .setSmallIcon(R.drawable.ic_tracking_notification)
+            .setContentIntent(openApp)
+            .setAutoCancel(true)
+            .build()
+    }
+
     fun ensureChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val channel = NotificationChannel(

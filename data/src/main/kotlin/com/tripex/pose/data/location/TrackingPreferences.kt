@@ -7,7 +7,9 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import com.tripex.pose.domain.location.TravelWindow
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.tripex.pose.core.di.IoDispatcher
 import com.tripex.pose.core.logging.Logger
@@ -80,9 +82,68 @@ internal class TrackingIntentDataStore
                 .catch { emit(androidx.datastore.preferences.core.emptyPreferences()) }
                 .map { it[REQUESTED] == true }
 
+        override suspend fun travelUntil(): Long? =
+            withContext(ioDispatcher) {
+                runCatching { dataStore.data.first()[TRAVEL_UNTIL] }.getOrNull()?.takeIf { it > 0 }
+            }
+
+        override suspend fun setTravelUntil(untilMs: Long?) {
+            withContext(ioDispatcher) {
+                runCatching {
+                    dataStore.edit {
+                        if (untilMs == null) it.remove(TRAVEL_UNTIL) else it[TRAVEL_UNTIL] = untilMs
+                        it[TRIP_SET] = true
+                    }
+                }.onFailure { logger.w(TAG, "Could not persist travel end: ${it.message}") }
+            }
+        }
+
+        /** Stored as a number of days; 0 means "no limit". Missing = the default week. */
+        override fun observeTravelDays(): Flow<Int?> =
+            dataStore.data
+                .catch { emit(androidx.datastore.preferences.core.emptyPreferences()) }
+                .map { prefs ->
+                    when (val days = prefs[TRAVEL_DAYS]) {
+                        null -> TravelWindow.DEFAULT_DAYS
+                        0 -> null
+                        else -> days
+                    }
+                }
+
+        override suspend fun setTravelDays(days: Int?) {
+            withContext(ioDispatcher) {
+                runCatching { dataStore.edit { it[TRAVEL_DAYS] = days ?: 0 } }
+                    .onFailure { logger.w(TAG, "Could not persist travel days: ${it.message}") }
+            }
+        }
+
+        /**
+         * False for an "on" left behind by the old always-on tracking, which never set a trip
+         * end. Such an "on" is not a trip anybody asked for (E6).
+         */
+        override suspend fun isTripConfigured(): Boolean =
+            withContext(ioDispatcher) {
+                runCatching { dataStore.data.first()[TRIP_SET] == true }.getOrDefault(false)
+            }
+
+        override suspend fun tripHintShownAt(): Long =
+            withContext(ioDispatcher) {
+                runCatching { dataStore.data.first()[HINT_AT] }.getOrNull() ?: 0L
+            }
+
+        override suspend fun setTripHintShownAt(atMs: Long) {
+            withContext(ioDispatcher) {
+                runCatching { dataStore.edit { it[HINT_AT] = atMs } }
+            }
+        }
+
         private companion object {
             const val TAG = "TrackingIntent"
             val REQUESTED = booleanPreferencesKey("tracking_requested")
+            val TRAVEL_UNTIL = longPreferencesKey("travel_until")
+            val TRAVEL_DAYS = intPreferencesKey("travel_days")
+            val HINT_AT = longPreferencesKey("trip_hint_at")
+            val TRIP_SET = booleanPreferencesKey("trip_configured")
         }
     }
 
