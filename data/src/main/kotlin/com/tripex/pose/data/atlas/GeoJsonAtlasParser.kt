@@ -18,7 +18,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Parses overview atlas GeoJSON (`continents.geojson`) into domain shapes.
- * Coordinates are [lng, lat] — same convention as [com.tripex.pose.domain.geo.FogGeoJsonBuilder].
+ * Coordinates are [lng, lat] — same convention as [com.tripex.pose.domain.geo.FogComposer].
  */
 class GeoJsonAtlasParser(
     private val json: Json = Json { ignoreUnknownKeys = true },

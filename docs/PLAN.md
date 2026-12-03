@@ -33,7 +33,7 @@ Status etapów prowadź w tym pliku (`[ ]` → `[x]`).
 - adb: `$adb="$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"`. Pakiet: `com.tripex.pose`, start: `am start -n com.tripex.pose/.MainActivity`. Uprawnienia bez klikania: `pm grant com.tripex.pose android.permission.ACCESS_FINE_LOCATION` (+ `POST_NOTIFICATIONS`).
 - GPS: `adb emu geo fix <lng> <lat>` (**najpierw długość!**). Fused daje fix co 10–15 s, filtr odrzuca ruch < 20 m → wysyłaj 1 fix co ~5–10 s; prędkość liczona z realnego czasu (≥ 25 km/h = pojazd), więc „auto” = skoki ~300–500 m co 10 s, „pieszo” = ~60 m co 10 s. Trasy testowe krótkie (15–25 fixów).
 - Zrzuty: `build\dev\shot.ps1 <nazwa> <sekundy> [skala]` (poza gitem; po `clean` trzeba odtworzyć: screencap → pull → zmniejszenie 50%). Ekran 1080×2400, zrzut 540×1200 → współrzędne tapów ×2.
-- **Kasowanie plików z powłoki (`Remove-Item`, `del`, `git rm`) wisi** (IDE czeka na zgodę). Nie próbuj: nadpisz plik sensowną treścią albo zostaw i wypisz użytkownikowi listę „do ręcznego usunięcia”.
+- Kasowanie plików: `git rm <pliki>` działa (sprawdzone 2026-12-03). Wcześniej `Remove-Item`/`del` potrafiły wisieć na zgodzie IDE — wtedy wypisz użytkownikowi listę „do ręcznego usunięcia”.
 - Commit: tylko jawne ścieżki (`git add <pliki>`), nigdy `git add .` — `.claude/settings.local.json` i `PROMPT_FABLE.md` nie idą do repo.
 - Praca paczkami (decyzja użytkownika 2026-11-16): (1) E2+E3+E4, (2) E5+E6+E7, (3) E8+E9+E10, (4) E12. Cały kod paczki → **jeden** build+testy → poprawki → emulator → zrzuty tylko kluczowych ekranów → commit+push. Problem nie do rozwiązania w 2–3 próbach → wpis „do poprawy” w etapie i dalej.
 
@@ -117,47 +117,15 @@ Znane skutki: id miast zmieniły się z MapTiler na `osm:R123` → miasta odkryt
 **Wynik:** build + wszystkie testy OK. Kod skompilował się bez poprawek. Brakujące testy napisane od nowa (pliki z opisu niżej nie istniały na dysku): `TravelModeClassifierTest` (6), `UnlockAreaUseCaseTest` (10, atrapy w `FakeTrail.kt`), `ObserveFogGeoJsonUseCaseTest` (2), `UnlockedAreaRepositoryImplTest` (3), `Migration6To7Test` (2, Robolectric, bez `room-testing`). Test wydajności `FogComposer`: **50 000 punktów = 2,5 s** na JVM. Migracja 6→7 przeszła na emulatorze na prawdziwej bazie v6. Ślad pieszy (Warszawa) zapisany i narysowany jako gładki, okrągły korytarz; auto-odkrycie miasta po 5 min działa.
 **Do poprawy (E3):**
 - Trasa autem i test „ubij proces → kolejny fix” **niesprawdzone na emulatorze**: po zimnym starcie emulatora `adb emu geo fix` nie dociera do apki, bo apka prosi usługi Google o `BALANCED_POWER_ACCURACY` i dostaje pozycję z sieci, a nie z GPS. Wyłączenie lokalizacji sieciowej nie pomogło. Logikę pokrywają testy jednostkowe (zmiana trybu = nowy odcinek od starego punktu, restart = kontynuacja od zapamiętanego fixu). Do sprawdzenia na telefonie albo po wipe emulatora.
-- Martwy kod po E3 — **nie skasowany** (powłoka nie kasuje plików), lista w §4 „Do ręcznego usunięcia”. Metody `H3Converter.outline/revealAround/revealDisk/bridge` zostają, bo używają ich `H3UtilsTest` i `UnlockedHexDaoTest`; usunąć razem z tabelą `unlocked_hex` w kolejnej wersji bazy.
+- Martwy kod po E3 usunięty w porządkach 2026-12-03 (`RingSmoothing`, `FogGeoJsonBuilder`, `RevealUnion` + testy). Zostają do kolejnej wersji bazy (razem z tabelą `unlocked_hex`): `H3Converter.outline/revealAround/revealDisk/bridge` (używane w `H3UtilsTest`, `UnlockedHexDaoTest`), `UnlockedHexMapper` (+test; używa go `UnlockedHexDaoTest`), `UnlockedHexDao.insertAll`.
+- Niepewne, czy zrobione: usunięcie nieużywanego parametru `until` z `ObserveFogGeoJsonUseCase.build`; zapis w `docs/TRIPAIL_VISION.md` §2 „zapisujemy punkty zaokrąglone do ~150 m”.
 
-Stary nagłówek: E3. Kółka zamiast sześciokątów — kod NAPISANY 2026-11-16, niezacommitowany, ani razu nie skompilowany
-- Nowa tabela `trail_point` (Room migracja 6→7): `id`, `lat`, `lng` (kwantyzowane do ~150 m — np. środek komórki H3 res 9 albo siatka), `mode` (WALK/VEHICLE/UNKNOWN), `segmentId` (ciągłość trasy), `discoveredAt`. Dedup po skwantyzowanej pozycji+trybie.
-- Migracja danych: dla `unlocked_hex` weź distinct `parentRes9` → środki → `trail_point` (mode UNKNOWN, segmentId null). Starej tabeli **nie kasować** w tej samej migracji (bezpieczeństwo); usunąć w kolejnej wersji.
-- `UnlockAreaUseCase`: zapisuje punkt zamiast dysku komórek. `TrailCorridor` zostaje tylko do wykrywania luk (>20 km = nowy segment).
-- Rysowanie (`ObserveFogGeoJsonUseCase`): segment → `LineString` → JTS `BufferOp` z `BufferParameters` (round caps/joins, quadrantSegments ~8). Buforowanie w metrach: projekcja lokalna (equirectangular wokół środka segmentu) albo WebMercator z `domain/geo/projection` i korekta `cos(lat)`. Pojedyncze punkty → bufor punktu.
-- `RingSmoothing`, rysowanie z H3 outline — usunąć z pipeline'u.
-- Statystyki dalej przez H3: z `trail_point` liczyć komórki on-the-fly albo trzymać `parentRes7` w `trail_point`.
-- Wydajność: union tysięcy buforów — najpierw `LineString` per segment (mało geometrii), `DouglasPeuckerSimplifier` na wyniku (tolerancja ~20 m). Zmierzyć w teście na syntetycznym śladzie 50 000 punktów.
-- Testy: kształt okrągły (pole bufora punktu ≈ πr² ±2%), ciągłość segmentu, migracja.
-
-#### E3 — stan i co dokończyć
-**Model: Opus** — trzeba debugować nieskompilowaną geometrię JTS i migrację bazy, gdzie błąd = utrata danych użytkownika.
-**Co jest (wszystko niezacommitowane):**
-- `domain/geo/TrailPoint.kt` — `TravelMode {WALK, VEHICLE, UNKNOWN, LEGACY}`, `TrailPoint`, `SEGMENT_LEGACY=0`, `SEGMENT_SINGLE=-1` (punkty z segmentem ≤ 0 nigdy nie są łączone w linię).
-- `domain/repository/UnlockedAreaRepository.kt` — `addPoint/addPoints/isKnown/observePoints` zamiast `unlock(hexes)`; `observeTrail/observeFar/observeCount` zostają (statystyki H3 bez zmian).
-- `domain/usecase/UnlockAreaUseCase.kt` — teraz `@Singleton` ze stanem (segment, ostatnia komórka). Znany teren nie jest zapisywany drugi raz, ale punkt wejścia/wyjścia na znany teren jest (żeby korytarze się stykały). Zmiana trybu = nowy segment. `single()` i `import()` dla E6/E9.
-- `domain/location/TravelModeClassifier.kt` — prędkość ≥ 25 km/h → VEHICLE od razu; powrót do WALK po 3 wolnych fixach (≤ 10 km/h).
-- `domain/geo/FogComposer.kt` — cała geometria mgły (patrz E4).
-- `domain/usecase/ObserveFogGeoJsonUseCase.kt` — zwraca `Flow<FogLayers>`; `snapshot()` przygotowane pod „Moją historię” (E10).
-- `data/local/TrailPointEntity.kt` (encja + `TrailPointDao`), `TripexPoseDatabase` v7, `Migrations.migration6To7(cellCenter)` + `Migrations.all(...)`, `DatabaseModule` (wstrzykuje `H3Converter`), `UnlockedAreaRepositoryImpl` na nowym DAO.
-- `app/service/TrackingService.kt` — `modeClassifier` + `unlockArea(location, previous, mode, nowMs)`.
-- Testy: nowe `FogComposerTest`, `UnlockAreaUseCaseTest`, `UnlockedAreaRepositoryImplTest`; atrapy poprawione w `ObserveAreaCoverageUseCaseTest`, `ObserveUnlockedCountUseCaseTest`.
-
-**Do zrobienia, w tej kolejności:**
-1. Build + testy (w tle!). Spodziewane błędy kompilacji do sprawdzenia w pierwszej kolejności: sygnatura `OverlayNGRobust.union(Collection)` (JTS 1.20; awaryjnie `UnaryUnionOp.union(list)`), `Area.ofRing`, `factory.createMultiPointFromCoords`, dostęp zagnieżdżonej klasy `Roughener` do prywatnych stałych companion (jeśli błąd → stałe `internal`/przenieść do `Roughener`), `Expression.stop(Float, Float)` i `withFilter` w `TripailMapSurface`, pozostałe użycia `Migrations.ALL` i `fogGeoJson` (grep).
-2. `ObserveFogGeoJsonUseCase.build(input, until)` — usunąć nieużywany parametr `until`.
-3. `FogComposerTest`: jeśli pada `ringCount`/`firstRing` (regexy na JSON-ie) — popraw **test**, nie osłabiaj kodu. Test wydajności (50 000 punktów < 30 s na JVM): zapisz realny wynik tutaj. Jeśli > 10 s → najpierw zmniejsz `quad` i zwiększ `simplifyM` dla `light`/`far`.
-4. Plik `ObserveFogGeoJsonUseCaseTest.kt` zawiera testy `TravelModeClassifier` (starego nie dało się skasować). Utwórz `domain/src/test/.../location/TravelModeClassifierTest.kt` z tą treścią, a w starym pliku napisz prawdziwy test use case’u (atrapy repozytoriów + `BoundaryGeometrySource` zwracający błąd): punkt + miasto → `clear` niepuste; pusta baza → `emptyWorld()`.
-5. Test migracji 6→7 (Robolectric, wzór: istniejące testy DAO w `data/src/test`): baza v6 z 3 wierszami `unlocked_hex` o 2 różnych `parentRes9` → po migracji 2 wiersze `trail_point`, `mode='LEGACY'`, `segmentId=0`, `unlocked_hex` nietknięte.
-6. `data/schemas/.../7.json` wygeneruje się przy buildzie — dodać do commita.
-7. Martwy kod po E3 (usunąć tylko jeśli grep nie znajdzie innych użyć; kasowanie plików — patrz 0.2a): `RingSmoothing` (+test), `FogGeoJsonBuilder` (+test), `RevealUnion` (+test), `H3Converter.outline/revealAround/revealDisk/bridge`, `UnlockedHexMapper` (+test), `UnlockedHexDao.insertAll`. Tabela `unlocked_hex` i encja **zostają** (usunięcie w kolejnej wersji bazy).
-8. `docs/TRIPAIL_VISION.md` §2: „Nie zapisujemy surowego śladu” → „zapisujemy punkty zaokrąglone do ~150 m”.
-
-**Pułapki:**
+**Model: Opus** — geometria JTS i migracja bazy, gdzie błąd = utrata danych użytkownika.
+**Decyzje:**
+- Ślad = tabela `trail_point` (punkty zaokrąglone do komórki H3 res 9, `mode`, `segmentId`); `unlocked_hex` zostaje nietknięta do kolejnej wersji bazy.
 - `UnlockAreaUseCase` trzyma stan w pamięci; po ubiciu procesu pierwszy fix startuje nowy segment od `bridgeFrom` (pozycja z `TrackingSession`) — nie usuwać tego argumentu.
-- `observePoints()` emituje całą tabelę przy każdym fixie. Do ~50 tys. wierszy OK (kompozytor cache’uje gotowe segmenty po `segmentId+mode`); nie optymalizować teraz.
-- Punkty LEGACY (stare heksy) rysowane promieniem 230 m jako chmura — celowo, bo stare dane już pokrywają cały pas 1 km; promień 1 km pogrubiłby stare ślady dwukrotnie.
-
-**Jak sprawdzić (emulator):** tryb pieszy: 15 fixów co 10 s po ~60 m w Warszawie (start 52.2297, 21.0122, na wschód) → jeden gładki korytarz szerokości ~2 km z okrągłymi końcami, zero sześciokątów. Tryb auto: 15 fixów co 10 s po ~400 m → węższy pas (~1 km) + szeroka lekka mgła. Ubij proces (`am force-stop`), uruchom, wyślij kolejny fix 300 m dalej → korytarz ciągły, bez przerwy.
+- `observePoints()` emituje całą tabelę przy każdym fixie — do ~50 tys. wierszy OK (kompozytor cache’uje segmenty), nie optymalizowane.
+- Punkty LEGACY (stare heksy) rysowane promieniem 230 m — celowo, stare dane już pokrywają pas 1 km.
 
 ### [x] E4. Nowa mgła w apce — **zrobione 2026-11-16** (paczka 1)
 **Wynik:** mgła 3-stanowa działa na emulatorze w dzień i w nocy; tapnięcia w kraj/region/miasto działają przy `AREA_FILL_OPACITY 0.04`; zaznaczony region czytelny (gruba biała granica); przejście czysto ↔ lekka mgła bez linii; brzeg postrzępiony, nie „zębaty”; wyszukiwarka Photon + „Odkryj” (Florencja) działa — to zamyka niesprawdzony punkt z E2. Zrzuty: `build/shots/{a-brzeg-z-bliska,c-kraj-z-daleka,d-noc,e-wyszukiwarka-miasto}.png` (poza gitem).
@@ -168,63 +136,23 @@ Stary nagłówek: E3. Kółka zamiast sześciokątów — kod NAPISANY 2026-11-1
 - Noc: pas lekkiej mgły (granat 0.2) i miękka smuga przy granicy „czysto” są w nocy wyraźniejsze niż w dzień; złoty tusz na zewnętrznej granicy prawie niewidoczny. Rozważyć `lightOpacity` nocą ~0.12 i grubszy/jaśniejszy tusz.
 - Noc: podpis „Dotknij kraju, by zobaczyć jego postęp” — granatowy tekst na granatowej mgle, nieczytelny (kolor tekstu nie zależy od trybu nocnego).
 - Bez porównania „obok siebie” z `prototype/fog.html` (brak przeglądarki w tej sesji); porównane z parametrami z §3 — zgodne poza ziarnem.
-- Poza zakresem E3/E4, zauważone przy okazji: (1) w wynikach wyszukiwarki pojawia się słowo **„Gmina”** (zakazane w UI wg §0.1) — mapowanie typu miejsca z Photona; (2) puste białe prostokąty tarcz drogowych (polityka etykiet podmienia `text-field` także w warstwach z numerami dróg); (3) apka prosi o lokalizację `BALANCED_POWER_ACCURACY` — w trybie podróży (E6) potrzebny `HIGH_ACCURACY`.
+- Puste białe prostokąty tarcz drogowych (polityka etykiet podmienia `text-field` także w warstwach z numerami dróg). („Gmina” w UI — poprawione w E5; `HIGH_ACCURACY` w podróży — E6.) W wynikach wyszukiwarki dalej widać słowo „powiat” (nazwy z OSM, np. „powiat łowicki”) — do E12.
 
-Stary nagłówek: E4. Nowa mgła w apce — kod NAPISANY 2026-11-16 razem z E3, nieskompilowany
-- Parametry z E1.
-- 3 stany: dwa źródła GeoJSON — `fog-dense` (świat − bufor lekki) i `fog-light` (bufor lekki − bufor czysty); albo jedno źródło z property `level`. Union obu w `RevealUnion`.
-- Miasta: `czysto` całe. Regiony: `czysto` (ręczne odkrycie).
-- Pieszo czyściej: bufor czysty liczony tylko z segmentów WALK; VEHICLE dostaje węższy czysty + szeroki lekki (wartości z E1).
-- Brzeg tuszem: kilka LineLayerów z `line-blur` (już używany w `addBoundaryLayers` — wzorzec).
-- Tekstura: `fill-pattern` (bitmapa w `ui/res/drawable`, generowana proceduralnie raz).
-- Łatanie dziur: w `FogGeoJsonBuilder` pomijać wewnętrzne pierścienie o polu < próg (prototyp: 8 km²). **Tylko małe dziury** — objechanie dużego obszaru dookoła NIE może go odkryć (użytkownik to wprost zastrzegł). Próg stały w km², nie zależny od wielkości otaczającego kształtu.
-- Kolor kontynentu w mgle: delikatny odcień papieru nad danym kontynentem (np. 5–10% domieszki koloru z VISION §4), nigdy na odkrytym terenie.
-- „Miękkie z daleka": `HeatmapLayer` z punktów śladu widoczna przy zoom < ~7, czysta geometria przy większym zoomie (crossfade przez `*-opacity` interpolowane po zoomie).
-- **Shader AGSL** (płynące chmury, Android 13+) — osobny podetap, tylko jeśli użytkownik zechce po zobaczeniu A+B. Wymaga MapView w `TextureView` mode + Compose overlay z `RuntimeShader` i przekazaniem pozycji ekranowych dziur. Ryzykowny — najpierw spike.
+- Niepewne, czy zrobione: usunięcie nieużywanej stałej `BACKGROUND_LAYER` i aktualizacja KDoc nad `TripailMapSurface` („parchment wash”); zapis w `docs/TRIPAIL_VISION.md` §3 (mgła 3-stanowa, kolor kontynentu jako podpis).
 
-#### E4 — stan i co dokończyć
-**Model: Opus** — ocena wyglądu na zrzutach względem prototypu i strojenie warstw MapLibre wymaga osądu, nie tylko wykonania listy.
-**Co jest:**
-- `FogComposer.compose(points, circles, regions)` → `FogLayers(dense, light, clear)` (trzy stringi GeoJSON). `dense` ma cechy z `lod: near|far`. Promienie: pieszo 1000 m, auto 500 m, lekka mgła 6 km, „far” 25 km; miasto: +3 km lekkiej; łatanie dziur < 8 km² (stały próg). Buforowanie w metrach (lokalna projekcja na odcinek ≤ 0,6° szer. geogr.).
-- Postrzępiony brzeg = stałe pole szumu zależne tylko od pozycji (±120 m na granicy „czysto”, dodatkowo ±600 m na zewnętrznej) — dwie warstwy dzielące granicę rwą się identycznie. Budżet: > 40 tys. wierzchołków → rzadsze zagęszczanie, > 120 tys. → bez zagęszczania.
-- `ui/theme/FogStyle.kt` — `RevealStyle` z kolorami dnia/nocy z §3.
-- `ui/map/host/TripailMapSurface.kt` — `addFogLayers` (8 warstw + `night-shade`), `applyFogPalette` (dzień/noc + 10% koloru kontynentu, ziarno 128×128 generowane w `grainBitmap`), parametr `night` (na razie = systemowy tryb ciemny, w `TripailApp`). `MapHostState.fog`, `MapHostViewModel.fogGeoJson: StateFlow<FogLayers>`.
-- Osłabione farbowanie terenów: `AREA_FILL_OPACITY 0.04`, `SELECTED_FILL_OPACITY 0.14`, `DIMMED_FILL_OPACITY 0.3`, `REST_OF_COUNTRY_OPACITY 0.12`, `LIFT_SHADOW_OPACITY 0.12`; usunięte barwienie tła/wody.
-
-**Decyzje podjęte zamiast pytań:**
-- „Miękkie z daleka” = drugi, szeroki kształt (`lod=far`, 25 km) przenikający z prawdziwym między zoomem 5.6 a 7 — **zamiast** `HeatmapLayer` (heatmapa umie tylko dokładać kolor, nie zdejmować mgły).
-- Odcień kontynentu = domieszka 10% do koloru papieru na piętrach danego kontynentu (zero geometrii), nie osobny kształt nad lądem.
+**Model: Opus** — ocena wyglądu na zrzutach i strojenie warstw MapLibre wymaga osądu.
+**Decyzje (c.d.):**
+- „Miękkie z daleka” = drugi, szeroki kształt (`lod=far`, 25 km) przenikający z prawdziwym między zoomem 5.6 a 7 — zamiast `HeatmapLayer` (heatmapa umie tylko dokładać kolor, nie zdejmować mgły).
+- Odcień kontynentu = domieszka 10% do koloru papieru na piętrach danego kontynentu, nie osobny kształt nad lądem.
+- Łatanie dziur tylko < 8 km² (stały próg) — objechanie dużego obszaru dookoła go nie odkrywa.
 - Shader AGSL → E13.
-
-**Do zrobienia / sprawdzić na emulatorze:**
-1. **Tapnięcia** w kraj/region/miasto po obniżeniu `AREA_FILL_OPACITY` do 0.04 (stary komentarz twierdzi, że 0.02 psuło `queryRenderedFeatures`). Jeśli nie działają: `fillOpacity = 1` + kolor z alfą ~0.03 (`Color.argb(8, r, g, b)`), a nie powrót do 0.22.
-2. Ziarno: ma być drobne (1 px urządzenia). Jeśli widać duże/rozmyte plamy — bitmapa dostała złą gęstość: ustaw `bitmap.density = resources.displayMetrics.densityDpi` przed `addImage`.
-3. Czy `fill-pattern` + krycie interpolowane po zoomie działa razem (warstwy `fog-dense-fill`, `fog-far-fill`). Jeśli wzór gasi krycie → zostaw stałe krycie i steruj `minZoom/maxZoom` warstw (twarde przełączenie przy 6.3).
-4. Przenikanie far/near przy zoomie 5.6–7: nie może „mrugać” ani odsłaniać całej mapy w połowie przejścia.
-5. Porównanie z prototypem: ten sam kadr (Toskania, zoom ~8.2; miasto Florencja 43.7696, 11.2558 r=5.5 km przez wyszukiwarkę + ślad) obok `prototype/fog.html`. Kryteria: odkryte jaśniejsze/żywsze niż mgła; **brak widocznej linii** między „czysto” a lekką mgłą; tusz tylko na zewnętrznej granicy; brzeg nierówny, ale nie „zębaty”.
-6. Noc: `adb shell cmd uimode night yes` → mgła granatowa `#1C2038`, brzeg złoty, odkryte tylko lekko przyciemnione.
-7. Linie mgły rysują też ramkę świata (±180°/±85°) — jeśli widać ją na piętrze Świat, ukryć warstwy mgły na tym piętrze (i tak robi to E7).
-8. Sprzątanie: nieużywane `FOG_LAYERS` (przyda się w E7 do chowania mgły) i `BACKGROUND_LAYER`; komentarz KDoc nad `TripailMapSurface` („parchment wash”) zaktualizować.
-9. Wygląd zaznaczenia kraju/regionu po osłabieniu wypełnień: zaznaczony kraj ma być czytelny głównie przez **grubą białą granicę** + lekkie przyciemnienie reszty; jeśli nieczytelne → `DIMMED_FILL_OPACITY` do 0.4, nie podnosić `SELECTED_FILL_OPACITY` (zamalowuje odkryty teren).
-10. `docs/TRIPAIL_VISION.md` §3: mgła 3-stanowa, kolor kontynentu jako podpis.
-
-**Zrzuty paczki 1:** (a) korytarz pieszy z bliska (zoom ~11), (b) pas z auta + lekka mgła (zoom ~9), (c) kraj z daleka (zoom ~5) — „płachty”, (d) noc, (e) wyszukiwarka + odkryte miasto.
 
 ### [x] E5. Miasta — **zrobione 2026-12-02** (paczka 2)
 **Wynik:** build + wszystkie testy OK za pierwszym razem. Reguła „w środku” (≤ 0.5·R) w `AutoUnlockCityUseCase`; postój 400 m / 3 min (+ `debug.tripail.dwell_s`); `DiscoveryEvents` (zdarzenie przed zapisem + 120 ms); pokrywka `reveal-cover` (1.8 s, ease-out cubic) w `TripailMapSurface`; `CelebrationQueue` + `DiscoveryCelebration` (nazwa Serif 40 sp, 40 kropli) + `DiscoverySound` (AudioTrack, cisza przy wyciszonym telefonie); kropki `discovered-dots` (kolor kontynentu z `featureAt`); „To pomyłka — zakryj” (`UnlockedPlaceRepository.forget`, DAO `deleteAnySource`). „Gmina” → „Miejscowość” w UI.
-**Do poprawy (E5):** zdarzenie `CountryEntered` zdefiniowane, ale nikt go jeszcze nie wysyła (pieczątki = E8). Scenariusze GPS A/B (Łowicz, A2) niesprawdzone na emulatorze — patrz problem z `geo fix` w E3; logika pokryta testami.
-- `AutoUnlockCityUseCase`: warunek „wewnątrz": dystans od środka miasta (z geokodera) < 0.5 × promień miasta **i** dwell ≥ ~3–5 min (`DwellDetector` — rozważyć mniejszy `DWELL_RADIUS_M` dla miast). Obwodnica (tylko krawędź) → nic.
-- Animacja odkrycia: event z service → UI (Flow `RecentlyUnlocked`). Promień rośnie 0 → R od punktu wjazdu (~2 s), potem nazwa miasta na środku (~1.5 s), opcjonalnie dźwięk (krótki, z przełącznikiem w ustawieniach). Fajerwerki „atramentowe" — `SymbolLayer`/Compose overlay; zapytać o styl.
-- Ikonki miast: `SymbolLayer` na miastach z warstwy `place` stylu (OpenMapTiles `class=city|town`), dwa warianty ikony: szara (nieodkryte — `within` nie działa na dziurach, więc liczyć w domenie listę odkrytych id i filtrować przez `["in", id, …]`) i kolorowa.
-- Wieżyczki: punkty widokowe tylko „znane" — OSM `tourism=viewpoint` **z tagiem `wikidata`/`wikipedia`** (Overpass API lub zbudować paczkę offline w `tools/atlas`). Dotarcie (< 300 m) → większe kółko (np. 5 km). Ikonka wieżyczki.
+**Do poprawy (E5):** zdarzenie `CountryEntered` zdefiniowane, ale nikt go jeszcze nie wysyła (pieczątki = E8). Scenariusze GPS niesprawdzone na emulatorze (problem z `geo fix` w E3; logika pokryta testami): `adb shell setprop debug.tripail.dwell_s 20`, potem A — postój 40 s w centrum Łowicza (52.1070, 19.9450) → miasto z animacją; B — postój na A2 (52.03, 19.90 → 20.05) → żadnego miasta.
 
-#### E5 — instrukcja wykonawcza
 **Model: Opus** — wyścig zdarzenie↔zapis do bazy, animacja na warstwach mapy i reguła „w środku” łatwo się psują po cichu.
-**Pliki:**
-- zmienić: `domain/usecase/AutoUnlockCityUseCase.kt`, `domain/location/DwellDetector.kt`, `app/service/TrackingService.kt` (`updateDwell`), `ui/map/host/TripailMapSurface.kt`, `ui/TripailApp.kt`, `ui/map/components/PlaceDetailSheet.kt`, `domain/usecase/ToggleRevealUseCase.kt`.
-- utworzyć: `domain/discovery/DiscoveryEvents.kt` (`@Singleton`, `MutableSharedFlow<DiscoveryEvent>(extraBufferCapacity = 8)`; `sealed interface DiscoveryEvent { CityDiscovered(name, lat, lng, radiusMeters); CountryEntered(iso2, name) }`), `ui/celebration/CelebrationQueue.kt`, `ui/celebration/DiscoveryCelebration.kt`, `ui/celebration/DiscoverySound.kt`.
-
-**Decyzje techniczne:**
+**Decyzje:**
 - **Warunek „w środku”:** `place = reverseGeocode(fix)`; `R = RevealRadiusPolicy` (ten sam promień, którym miasto zostanie odkryte); odkrywamy tylko gdy `distance(fix, place.center) ≤ 0.5·R`. Inaczej `Result.NothingHere` **bez** oznaczania postoju jako zużytego na stałe — kolejny postój bliżej centrum ma zadziałać.
 - **Postój:** `DWELL_RADIUS_M` 1200 → 400, `DWELL_MILLIS` 5 min → 3 min. Do testów: w `TrackingService`, tylko gdy `BuildConfig.DEBUG`, czytaj `debug.tripail.dwell_s` (`adb shell setprop debug.tripail.dwell_s 20`) i przekaż do `DwellDetector.update(..., dwellMillis)` (nowy parametr z wartością domyślną).
 - **Animacja bez przeliczania mgły co klatkę:** baza odkrywa miasto od razu, a UI na 1.8 s nakłada „pokrywkę”: źródło `reveal-cover` = pierścień (zewn. okrąg R·1.03, dziura = rosnący okrąg `r = R·(1-(1-t)³)`), `FillLayer` w kolorze i ziarnie mgły, krycie 0.95, **tuż nad warstwami mgły, pod etykietami**. `setGeoJson` co klatkę (`withFrameNanos`) — geometria ma ~100 punktów, to tanie. Na końcu puste źródło. Rośnie od środka miasta (od punktu wjazdu wymagałoby różnicy kształtów — pomijamy).
@@ -237,19 +165,10 @@ Stary nagłówek: E4. Nowa mgła w apce — kod NAPISANY 2026-11-16 razem z E3, 
 - **Wieżyczki** → E13.
 - **„Cofnij”:** w `PlaceDetailSheet` dla miast `AUTO` przycisk tekstowy „To pomyłka — zakryj” (z potwierdzeniem); `ToggleRevealUseCase` ma przestać odmawiać dla `Source.Auto`. Ślad GPS dalej nieusuwalny.
 
-**Pułapki:** Photon reverse potrafi zwrócić dzielnicę/ulicę — istniejący filtr `SETTLEMENT_KINDS` zostaje. Mała wieś: R ≥ 1 km (bbox + 1 km), więc 0.5·R ≥ 500 m — OK. `AutoUnlockCityUseCaseTest` ma atrapę geokodera — dopisać przypadki, nie przepisywać.
-
-**Testy:** `AutoUnlockCityUseCaseTest`: fix w centrum → `Unlocked`; fix na 0.8·R → `NothingHere`; drugi postój w centrum po odmowie → `Unlocked`. `DwellDetectorTest`: nowe progi + parametr czasu. `CelebrationQueueTest`: kraj wyprzedza miasto; czwarte zdarzenie odrzucone.
-
-**GPS (z `setprop debug.tripail.dwell_s 20`):**
-- A — przez miasto: Łowicz. Dojazd z zachodu po ~400 m co 10 s do centrum (52.1070, 19.9450), 4 fixy w promieniu 100 m przez 40 s → miasto odsłania się animacją; zrzut w ~0.8 s animacji i po niej.
-- B — obwodnicą: A2 na południe od Łowicza/Strykowa (ok. 52.03, 19.90 → 52.03, 20.05), z „postojem” 40 s na autostradzie → **żadnego miasta**, tylko wąski pas.
-- Zrzuty: animacja w połowie, nazwa na środku, mapa po (kropka miasta), wariant B.
-
 ### [x] E6. Tryb podróży — **zrobione 2026-12-02** (paczka 2)
 **Wynik:** build + testy OK. Brak zgód i auto-startu przy uruchomieniu (sprawdzone na emulatorze). Przycisk „Odkrywaj” / „• Podróż trwa” + arkusz („Tylko tu”, „Cała podróż” / „Zakończ podróż”), zgody dopiero przy kliknięciu (`TravelControls`). Podróż: GPS `HIGH_ACCURACY` (`LocationConfig.TRAVEL`), samo-wyłączenie (`TravelWindow`, ustawienia 1/3/7/14/bez limitu), powiadomienie „Dziś: N miast · X km”, „Podróż wstrzymana” przy odmowie systemu. Loty (`FlightDetector`, `flight_arc`, przerywany łuk `flights-line`). Migracja 7→8 (flight_arc, country_stamp, place_note) zgodna z `8.json`, przeszła na emulatorze na bazie v7. Podpowiedź wyjazdu (`SuggestTripUseCase`, karta). Z manifestu usunięte `ACCESS_BACKGROUND_LOCATION` i `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; okna zgód w tle zdjęte z `MapViewModel`/`MapScreen`.
 **Ważne:** stara wersja zostawiała `tracking_requested=true` — bez poprawki po aktualizacji każdemu włączałaby się nieskończona podróż. Klucz `trip_configured` + `isTripActive()`: takie „włączone” jest wyłączane.
-**Do poprawy (E6):** scenariusz „przesuń z ostatnich → 5 fixów → ślad urósł” i lot Warszawa→Rzym tylko w testach jednostkowych. Do ręcznego usunięcia: `ui/map/components/BackgroundTrackingDialog.kt` (nieużywany).
+**Do poprawy (E6):** scenariusz „przesuń z ostatnich → 5 fixów → ślad urósł” i lot Warszawa→Rzym tylko w testach jednostkowych. (`BackgroundTrackingDialog.kt` usunięty w porządkach 2026-12-03.)
 - `TrackingIntentRepository` już trzyma intencję — dodać `travelUntil: Long?` (auto-wyłączenie; wybór 1/3/7/14 dni / bez limitu).
 - UI: duży przycisk na mapie (nazwa robocza, **zapytać** o nazwę). Notyfikacja foreground tylko gdy aktywny; kanał `IMPORTANCE_LOW`, treść „dziś: N miast, X km".
 - „Odkryj, gdzie jestem": jednorazowy `getCurrentLocation` (Fused, high accuracy) → jeden punkt śladu + sprawdzenie miasta (bez dwell — użytkownik świadomie kliknął; zapytać, czy to ma odkrywać całe miasto).
@@ -284,7 +203,7 @@ Stary nagłówek: E4. Nowa mgła w apce — kod NAPISANY 2026-11-16 razem z E3, 
 ### [x] E7. Mapa jak winda — **zrobione 2026-12-02** (paczka 2)
 **Wynik:** build + testy OK. Piętro Świat na MapLibre (`WorldRoute`, `applyWorldFloor`: morze `world-ocean`, kraje w kolorach kontynentów + `world-seam`, zero etykiet/mgły/granic). Tap w kontynent = od razu wjazd z przelotem (Europa wypełnia ekran — stały prostokąt bez Svalbardu/Islandii). Start na kraju (`ResolveStartLevelUseCase`: fix z sesji → ślad → miasta; stos World→Continent→Country), ekran startowy zdejmowany ze stosu, Wstecz na Świecie = wyjście. Zoom: Świat/Kontynent zablokowane (`lockFloor`), Kraj/Region swobodnie (min = kadr − 0.3); szczypanie = winda (`FloorGesture`). Ostatnie 3 miejsca jako chipy w pustej lupce (`RecentPlacesStore`). Sprawdzone na emulatorze: Świat, tap Europa, start na Polsce, Wstecz ×2, lupka „Italia” + chip „Włochy”.
 **Naprawione po drodze:** ustawienie granicy kamery (`setLatLngBoundsForCameraTarget`) w trakcie lotu przerywało lot → granica jest teraz nakładana po wylądowaniu.
-**Do poprawy (E7):** szczypanie do sprawdzenia ręcznie na telefonie (adb nie wysyła gestów dwoma palcami). Po Wstecz z kraju kontynent pokazuje się cały, ale przy pierwszym wejściu kamera po ~2.4 s zjeżdża na gracza (stare zachowanie V3.3.6) i piętro blokuje się na tym zoomie. „Ostatnie” zapamiętują miejsca z lupki i miasta z mapy; kraj/region kliknięty na mapie — jeszcze nie. Do ręcznego usunięcia: `ui/continent/ContinentMapScreen.kt`, `ui/continent/components/ContinentMenuCanvas.kt`, `ui/continent/components/WorldPan.kt`, testy `WorldPanTest.kt`, `WorldFitTest.kt` (nic ich już nie woła poza tymi testami).
+**Do poprawy (E7):** szczypanie do sprawdzenia ręcznie na telefonie (adb nie wysyła gestów dwoma palcami). Po Wstecz z kraju kontynent pokazuje się cały, ale przy pierwszym wejściu kamera po ~2.4 s zjeżdża na gracza (stare zachowanie V3.3.6) i piętro blokuje się na tym zoomie. „Ostatnie” zapamiętują miejsca z lupki i miasta z mapy; kraj/region kliknięty na mapie — jeszcze nie. (Stare menu kontynentów — `ContinentMapScreen`, `ContinentMapViewModel`, `ContinentMapContract`, `ContinentMenuCanvas`, `WorldPan` + testy — usunięte w porządkach 2026-12-03.)
 - Usunąć `ContinentMenuCanvas`, `WorldPan`, suwak; poziom „Świat" na MapLibre: styl uproszczony (kontynenty jako fill z `continents.geojson` w kolorach z VISION §4, bez etykiet), `minZoom=maxZoom` per piętro, gesty zoomu wyłączone poza ostatnim piętrem.
 - Przejścia: `flyTo` z kadrowaniem jak dziś (`ContinentFocusPolicy`, kadrowanie głównego lądu kraju).
 - Skoki: sąsiednie kraje klikalne na piętrze Kraj (przelot w bok); lupka z dowolnego piętra; 3 chipy „ostatnie"; pinch-out = piętro wyżej (`OnScaleListener`).
@@ -556,8 +475,8 @@ Prototyp: `prototype/fog.html` (lokalnie, wykluczony z gita; serwer: `.claude/la
 - Bez zgody na lokalizację w tle; podróż działa jako usługa pierwszoplanowa uruchamiana z ekranu.
 - % = „okolice” na H3 res 5 (regiony res 6); pieczątka tylko za fizyczną obecność lub import, nie za ręczne „Odkryj”.
 - Noc „automatycznie” = tryb ciemny systemu. Ekran startowy bez przycisku „Wejdź”.
-- **Do ręcznego usunięcia przez użytkownika** (powłoka nie może kasować): dopisywać tu ścieżki martwych plików.
-  - Po E3 (nieużywane w kodzie produkcyjnym; usunąć parami z testami): `domain/src/main/kotlin/com/tripex/pose/domain/geo/RingSmoothing.kt` + `domain/src/test/.../geo/RingSmoothingTest.kt`; `domain/.../geo/FogGeoJsonBuilder.kt` + `FogGeoJsonBuilderTest.kt`; `domain/.../geo/RevealUnion.kt` + `RevealUnionTest.kt`; `data/src/main/kotlin/com/tripex/pose/data/mapper/UnlockedHexMapper.kt` + `data/src/test/.../mapper/UnlockedHexMapperTest.kt` (uwaga: `UnlockedHexDaoTest` używa `toUnlockedHexEntity` — usunąć go razem z tabelą `unlocked_hex`).
+- **Do ręcznego usunięcia** (porządki 2026-12-03: reszta listy skasowana przez `git rm`):
+  - `data/src/main/kotlin/com/tripex/pose/data/mapper/UnlockedHexMapper.kt` + `data/src/test/.../mapper/UnlockedHexMapperTest.kt` — **zostają**, bo `toUnlockedHexEntity` używa `UnlockedHexDaoTest` (test tabeli `unlocked_hex`, która zostaje do kolejnej wersji bazy). Usunąć razem z tabelą.
 
 ### Stare pytania (rozstrzygnięte powyżej)
 - Nazwa przycisku trybu podróży.
