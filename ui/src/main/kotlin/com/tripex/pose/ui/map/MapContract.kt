@@ -36,8 +36,6 @@ object MapContract {
     }
 
     sealed interface Effect {
-        data object RequestLocationPermissions : Effect
-        data object RequestNotificationPermission : Effect
         data object OpenAppSettings : Effect
     }
 }
