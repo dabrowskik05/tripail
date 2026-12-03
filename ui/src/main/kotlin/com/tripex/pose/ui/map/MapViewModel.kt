@@ -3,7 +3,6 @@ package com.tripex.pose.ui.map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tripex.pose.domain.location.TrackingController
-import com.tripex.pose.domain.location.TrackingSetupRepository
 import com.tripex.pose.domain.location.TrackingState
 import com.tripex.pose.domain.location.TrackingStateHolder
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,7 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The explore level: permissions, tracking status and the background-tracking prompts.
+ * The explore level: permissions and tracking status.
  *
  * Search, suggestions and the place panel moved out to `SearchViewModel` (V3.2.2) — they belong
  * to the whole app now, not to this one screen.
@@ -27,7 +26,6 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class MapViewModel @Inject constructor(
     private val trackingController: TrackingController,
-    private val trackingSetup: TrackingSetupRepository,
     trackingStateHolder: TrackingStateHolder,
 ) : ViewModel() {
 
@@ -62,42 +60,6 @@ class MapViewModel @Inject constructor(
 
             MapContract.Intent.OpenSettingsRequested ->
                 viewModelScope.launch { _effects.send(MapContract.Effect.OpenAppSettings) }
-
-            MapContract.Intent.BackgroundPromptConfirmed -> {
-                val prompt = local.value.backgroundPrompt
-                local.update { it.copy(backgroundPrompt = null) }
-                viewModelScope.launch {
-                    when (prompt) {
-                        MapContract.BackgroundPrompt.LocationAlways ->
-                            _effects.send(MapContract.Effect.RequestBackgroundLocation)
-
-                        MapContract.BackgroundPrompt.Reliability -> {
-                            trackingSetup.markReliabilityPromptSeen()
-                            _effects.send(MapContract.Effect.OpenBatteryOptimizationSettings)
-                        }
-
-                        null -> Unit
-                    }
-                }
-            }
-
-            MapContract.Intent.BackgroundPromptDismissed -> {
-                val prompt = local.value.backgroundPrompt
-                local.update { it.copy(backgroundPrompt = null) }
-                // Declining still counts as having seen it. Re-asking on every start is how a
-                // useful prompt becomes background noise.
-                if (prompt == MapContract.BackgroundPrompt.Reliability) {
-                    viewModelScope.launch { trackingSetup.markReliabilityPromptSeen() }
-                }
-            }
-
-            MapContract.Intent.OpenAutostartSettings -> {
-                local.update { it.copy(backgroundPrompt = null) }
-                viewModelScope.launch {
-                    trackingSetup.markReliabilityPromptSeen()
-                    _effects.send(MapContract.Effect.OpenAutostartSettings)
-                }
-            }
         }
     }
 

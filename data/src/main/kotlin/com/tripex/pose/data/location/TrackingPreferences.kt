@@ -17,7 +17,6 @@ import com.tripex.pose.domain.location.DwellDetector
 import com.tripex.pose.domain.location.TrackingIntentRepository
 import com.tripex.pose.domain.location.TrackingSession
 import com.tripex.pose.domain.location.TrackingSessionRepository
-import com.tripex.pose.domain.location.TrackingSetupRepository
 import javax.inject.Inject
 import javax.inject.Qualifier
 import javax.inject.Singleton
@@ -260,43 +259,5 @@ internal class TrackingSessionDataStore
             val DWELL_LNG = doublePreferencesKey("dwell_anchor_lng")
             val DWELL_SINCE = longPreferencesKey("dwell_since")
             val DWELL_REPORTED = booleanPreferencesKey("dwell_reported")
-        }
-    }
-
-/**
- * One flag, one purpose: has the player already seen the reliability screen (V3.7.5).
- *
- * A failed read reports `false`, which shows the prompt one extra time. The opposite default
- * would silently skip the screen that keeps tracking alive on aggressive ROMs — of the two ways
- * to be wrong, an extra screen is the cheap one.
- */
-@Singleton
-internal class TrackingSetupDataStore
-    @Inject
-    constructor(
-        @TrackingPrefs private val dataStore: DataStore<Preferences>,
-        @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-        private val logger: Logger,
-    ) : TrackingSetupRepository {
-
-        override suspend fun hasSeenReliabilityPrompt(): Boolean =
-            withContext(ioDispatcher) {
-                runCatching { dataStore.data.first()[SEEN] == true }
-                    .getOrElse {
-                        logger.w(TAG, "Could not read setup flag: ${it.message}")
-                        false
-                    }
-            }
-
-        override suspend fun markReliabilityPromptSeen() {
-            withContext(ioDispatcher) {
-                runCatching { dataStore.edit { it[SEEN] = true } }
-                    .onFailure { logger.w(TAG, "Could not persist setup flag: ${it.message}") }
-            }
-        }
-
-        private companion object {
-            const val TAG = "TrackingSetup"
-            val SEEN = booleanPreferencesKey("seen_reliability_prompt")
         }
     }

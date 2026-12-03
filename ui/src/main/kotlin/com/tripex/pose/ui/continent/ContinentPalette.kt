@@ -18,15 +18,6 @@ internal object ContinentPalette {
     /** How much darker an outline is than its fill. */
     private const val OUTLINE_DARKEN = 0.22f
 
-    /** How much darker a coastline's inner shadow is than its fill. */
-    private const val COAST_SHADOW_DARKEN = 0.3f
-
-    /** Darkest a dimmed (unselected) continent gets at full dim. */
-    private const val DIM_DARKEN = 0.42f
-
-    /** Dimmed continents also lose saturation so the selected one keeps the eye. */
-    private const val DIM_DESATURATE = 0.35f
-
     private val fills: Map<ContinentId, Color> = mapOf(
         ContinentId.NorthAmerica to Color(0xFF4A8B80),
         ContinentId.SouthAmerica to Color(0xFF85C25F),
@@ -59,24 +50,6 @@ internal object ContinentPalette {
 
     @StringRes
     fun label(id: ContinentId): Int = labels.getValue(id)
-
-    /** Inner shadow along the coast, giving the land a slightly raised feel. */
-    fun coastShadow(id: ContinentId): Color = fill(id).darken(COAST_SHADOW_DARKEN)
-
-    /**
-     * Fill of an unselected continent while another one is picked: a darker, less saturated
-     * version of its own colour, so the map stays readable instead of turning into grey mush.
-     */
-    fun dimmedFill(id: ContinentId, fraction: Float): Color {
-        val base = fill(id)
-        if (fraction <= 0f) return base
-        val target = base.darken(DIM_DARKEN).desaturate(DIM_DESATURATE)
-        return lerp(base, target, fraction.coerceIn(0f, 1f))
-    }
-
-    /** Border colour: a darker shade of the continent itself, never black or grey. */
-    fun dimmedOutline(id: ContinentId, fraction: Float): Color =
-        dimmedFill(id, fraction).darken(OUTLINE_DARKEN)
 
 
     /**
@@ -117,11 +90,6 @@ internal object ContinentPalette {
     private const val SELECTED_SHIFT = 0.2f
 
     private fun Color.lighten(fraction: Float): Color = lerp(this, Color.White, fraction)
-
-    /** Stable per-continent phase so the idle bounce does not move in lockstep. */
-    fun bounceDelayMillis(id: ContinentId): Int = id.ordinal * BOUNCE_STEP_MILLIS
-
-    private const val BOUNCE_STEP_MILLIS = 400
 
     private fun Color.darken(fraction: Float): Color = lerp(this, Color.Black, fraction)
 

@@ -1,8 +1,6 @@
 package com.tripex.pose.ui.map
 
 import android.Manifest
-import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -54,27 +52,8 @@ fun MapRoute(
             MapContract.Intent.PermissionsUpdated(
                 fineGranted = fine,
                 coarseOnly = !fine && coarse,
-                backgroundGranted = context.hasBackgroundLocation(),
             ),
         )
-    }
-
-    /**
-     * Background location is asked for on its own, after fine location (V3.7.4). Android 11+ no
-     * longer offers "Allow all the time" in the runtime dialog at all, and even on 10 the request
-     * is refused outright if it arrives bundled with the foreground one. A denial here therefore
-     * falls through to the app's settings page, which is the only place the choice still lives.
-     */
-    val backgroundPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        if (!granted) {
-            context.startActivity(
-                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                    data = Uri.fromParts("package", context.packageName, null)
-                },
-            )
-        }
     }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -94,7 +73,6 @@ fun MapRoute(
             MapContract.Intent.PermissionsUpdated(
                 fineGranted = fineGranted,
                 coarseOnly = !fineGranted && coarseGranted,
-                backgroundGranted = context.hasBackgroundLocation(),
             ),
         )
     }
@@ -115,16 +93,6 @@ fun MapRoute(
                         notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
                 }
-                MapContract.Effect.RequestBackgroundLocation -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        backgroundPermissionLauncher.launch(
-                            Manifest.permission.ACCESS_BACKGROUND_LOCATION,
-                        )
-                    }
-                }
-                MapContract.Effect.OpenBatteryOptimizationSettings ->
-                    context.openBatteryOptimizationSettings()
-                MapContract.Effect.OpenAutostartSettings -> context.openAutostartSettings()
                 MapContract.Effect.OpenAppSettings -> {
                     context.startActivity(
                         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
@@ -137,61 +105,4 @@ fun MapRoute(
     }
 
     MapScreen(state = state, onIntent = viewModel::onIntent)
-}
-
-/** Below Android 10 while-in-use *is* background, so there is nothing to grant. */
-private fun Context.hasBackgroundLocation(): Boolean =
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-        true
-    } else {
-        ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.ACCESS_BACKGROUND_LOCATION,
-        ) == PackageManager.PERMISSION_GRANTED
-    }
-
-/**
- * Sends the player to the battery-optimisation list.
- *
- * Deliberately *not* `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, which pops a one-tap dialog:
- * that intent is the one Play flags hardest, and some OEM ROMs refuse it outright. The settings
- * list is one tap further away and always resolves.
- */
-private fun Context.openBatteryOptimizationSettings() {
-    val intents = listOf(
-        Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
-        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-            data = Uri.fromParts("package", packageName, null)
-        },
-    )
-    startFirstResolvable(intents)
-}
-
-/**
- * The OEM autostart lists, which is where Xiaomi, Huawei and friends actually decide whether a
- * service may live. None of these are public API, so every one of them is a guess that may not
- * resolve — hence the plain app-settings fallback at the end.
- */
-private fun Context.openAutostartSettings() {
-    val candidates = listOf(
-        "com.miui.securitycenter" to "com.miui.permcenter.autostart.AutoStartManagementActivity",
-        "com.huawei.systemmanager" to "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
-        "com.coloros.safecenter" to "com.coloros.safecenter.permission.startup.StartupAppListActivity",
-        "com.letv.android.letvsafe" to "com.letv.android.letvsafe.AutobootManageActivity",
-    ).map { (pkg, cls) -> Intent().setComponent(ComponentName(pkg, cls)) }
-
-    startFirstResolvable(
-        candidates + Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-            data = Uri.fromParts("package", packageName, null)
-        },
-    )
-}
-
-private fun Context.startFirstResolvable(intents: List<Intent>) {
-    for (intent in intents) {
-        val launched = runCatching {
-            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }.isSuccess
-        if (launched) return
-    }
 }

@@ -118,7 +118,6 @@ Znane skutki: id miast zmieniły się z MapTiler na `osm:R123` → miasta odkryt
 **Do poprawy (E3):**
 - Trasa autem i test „ubij proces → kolejny fix” **niesprawdzone na emulatorze**: po zimnym starcie emulatora `adb emu geo fix` nie dociera do apki, bo apka prosi usługi Google o `BALANCED_POWER_ACCURACY` i dostaje pozycję z sieci, a nie z GPS. Wyłączenie lokalizacji sieciowej nie pomogło. Logikę pokrywają testy jednostkowe (zmiana trybu = nowy odcinek od starego punktu, restart = kontynuacja od zapamiętanego fixu). Do sprawdzenia na telefonie albo po wipe emulatora.
 - Martwy kod po E3 usunięty w porządkach 2026-12-03 (`RingSmoothing`, `FogGeoJsonBuilder`, `RevealUnion` + testy). Zostają do kolejnej wersji bazy (razem z tabelą `unlocked_hex`): `H3Converter.outline/revealAround/revealDisk/bridge` (używane w `H3UtilsTest`, `UnlockedHexDaoTest`), `UnlockedHexMapper` (+test; używa go `UnlockedHexDaoTest`), `UnlockedHexDao.insertAll`.
-- Niepewne, czy zrobione: usunięcie nieużywanego parametru `until` z `ObserveFogGeoJsonUseCase.build`; zapis w `docs/TRIPAIL_VISION.md` §2 „zapisujemy punkty zaokrąglone do ~150 m”.
 
 **Model: Opus** — geometria JTS i migracja bazy, gdzie błąd = utrata danych użytkownika.
 **Decyzje:**
@@ -138,7 +137,6 @@ Znane skutki: id miast zmieniły się z MapTiler na `osm:R123` → miasta odkryt
 - Bez porównania „obok siebie” z `prototype/fog.html` (brak przeglądarki w tej sesji); porównane z parametrami z §3 — zgodne poza ziarnem.
 - Puste białe prostokąty tarcz drogowych (polityka etykiet podmienia `text-field` także w warstwach z numerami dróg). („Gmina” w UI — poprawione w E5; `HIGH_ACCURACY` w podróży — E6.) W wynikach wyszukiwarki dalej widać słowo „powiat” (nazwy z OSM, np. „powiat łowicki”) — do E12.
 
-- Niepewne, czy zrobione: usunięcie nieużywanej stałej `BACKGROUND_LAYER` i aktualizacja KDoc nad `TripailMapSurface` („parchment wash”); zapis w `docs/TRIPAIL_VISION.md` §3 (mgła 3-stanowa, kolor kontynentu jako podpis).
 
 **Model: Opus** — ocena wyglądu na zrzutach i strojenie warstw MapLibre wymaga osądu.
 **Decyzje (c.d.):**

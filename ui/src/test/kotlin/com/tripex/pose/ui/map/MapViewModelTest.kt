@@ -2,7 +2,6 @@ package com.tripex.pose.ui.map
 
 import app.cash.turbine.test
 import com.tripex.pose.domain.location.TrackingController
-import com.tripex.pose.domain.location.TrackingSetupRepository
 import com.tripex.pose.domain.location.TrackingState
 import com.tripex.pose.domain.location.TrackingStateHolder
 import io.mockk.mockk
@@ -16,7 +15,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
@@ -30,7 +28,6 @@ class MapViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val trackingController = mockk<TrackingController>(relaxed = true)
     private val trackingStateHolder = TrackingStateHolder()
-    private val trackingSetup = FakeTrackingSetup()
 
     @Before
     fun setUp() = Dispatchers.setMain(testDispatcher)
@@ -102,37 +99,8 @@ class MapViewModelTest {
         }
     }
 
-    @Test
-    fun `no background prompt is ever raised`() = runTest(testDispatcher) {
-        val viewModel = createViewModel()
-
-        viewModel.state.test {
-            skipItems(1)
-            viewModel.onIntent(
-                MapContract.Intent.PermissionsUpdated(
-                    fineGranted = true,
-                    coarseOnly = false,
-                    backgroundGranted = true,
-                ),
-            )
-            advanceUntilIdle()
-
-            assertNull(expectMostRecentItem().backgroundPrompt)
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
     private fun createViewModel() = MapViewModel(
         trackingController = trackingController,
-        trackingSetup = trackingSetup,
         trackingStateHolder = trackingStateHolder,
     )
-
-    private class FakeTrackingSetup(var seen: Boolean = false) : TrackingSetupRepository {
-        override suspend fun hasSeenReliabilityPrompt(): Boolean = seen
-
-        override suspend fun markReliabilityPromptSeen() {
-            seen = true
-        }
-    }
 }

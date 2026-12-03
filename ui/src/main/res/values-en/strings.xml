@@ -4,14 +4,6 @@
     <string name="status_precise_location_required">Precise location is required — turn it on in app settings.</string>
     <string name="status_permission_missing">No location permission.</string>
     <string name="status_location_disabled">Location is turned off on this device.</string>
-    <string name="background_permission_title">Tracking with the app closed</string>
-    <string name="background_permission_body">To keep uncovering the map while your phone is in your pocket, Tripail needs location access set to “Allow all the time”. Without it, tracking stops when you close the app.</string>
-    <string name="background_permission_confirm">Set to “Always”</string>
-    <string name="background_reliability_title">So nothing interrupts your trip</string>
-    <string name="background_reliability_body">Battery saving can shut tracking down while the screen is locked. Turn off battery optimisation for Tripail and your whole route gets recorded.</string>
-    <string name="background_reliability_confirm">Turn off optimisation</string>
-    <string name="background_reliability_autostart">Autostart settings (Xiaomi, Samsung, Huawei)</string>
-    <string name="background_prompt_later">Later</string>
     <string name="status_tracking_active">Tracking is on — the fog lifts as you go.</string>
     <string name="search_placeholder">e.g. Warsaw</string>
     <string name="search_not_found">No place found</string>
@@ -50,8 +42,6 @@
     <string name="dialog_close">Close</string>
     <string name="continent_world_title">Your world</string>
     <string name="continent_hint">Tap a continent to see how much you have explored</string>
-    <string name="continent_atlas_unavailable">Could not load the world map. You can go back and try again.</string>
-    <string name="continent_coverage">Explored: %1$d%%</string>
     <string name="continent_north_america">North America</string>
     <string name="continent_south_america">South America</string>
     <string name="continent_europe">Europe</string>
@@ -59,8 +49,6 @@
     <string name="continent_asia">Asia</string>
     <string name="continent_oceania">Australia and Oceania</string>
     <string name="continent_antarctica">Antarctica</string>
-    <string name="continent_select">Select</string>
-    <string name="continent_pan_cd">Move the world east or west</string>
     <string name="area_coverage">Explored: %1$d%%</string>
     <string name="area_region_unlock">Reveal</string>
     <string name="area_region_unlocking">Revealing…</string>

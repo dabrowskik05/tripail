@@ -4,14 +4,6 @@
     <string name="status_precise_location_required">Wymagana dokładna lokalizacja — włącz Precise w ustawieniach aplikacji.</string>
     <string name="status_permission_missing">Brak uprawnień do lokalizacji.</string>
     <string name="status_location_disabled">Lokalizacja jest wyłączona w systemie.</string>
-    <string name="background_permission_title">Śledzenie przy zamkniętej aplikacji</string>
-    <string name="background_permission_body">Żeby mapa odkrywała się w trasie, gdy telefon leży w kieszeni, Tripail potrzebuje dostępu do lokalizacji „zawsze”. Bez tego śledzenie zatrzyma się po zamknięciu aplikacji.</string>
-    <string name="background_permission_confirm">Ustaw „Zawsze”</string>
-    <string name="background_reliability_title">Żeby nic nie przerwało trasy</string>
-    <string name="background_reliability_body">Systemowe oszczędzanie baterii potrafi wyłączyć śledzenie przy zablokowanym ekranie. Wyłącz optymalizację baterii dla Tripail, a trasa nagra się w całości.</string>
-    <string name="background_reliability_confirm">Wyłącz optymalizację</string>
-    <string name="background_reliability_autostart">Ustawienia autostartu (Xiaomi, Samsung, Huawei)</string>
-    <string name="background_prompt_later">Później</string>
     <string name="status_tracking_active">Śledzenie aktywne — mgła odsłania się wraz z trasą.</string>
     <string name="search_placeholder">np. Warszawa</string>
     <string name="search_not_found">Nie znaleziono miejsca</string>
@@ -50,8 +42,6 @@
     <string name="dialog_close">Zamknij</string>
     <string name="continent_world_title">Twój świat</string>
     <string name="continent_hint">Dotknij kontynentu, by zobaczyć postęp odkrycia</string>
-    <string name="continent_atlas_unavailable">Nie udało się wczytać mapy świata. Możesz wrócić i spróbować ponownie.</string>
-    <string name="continent_coverage">Odkryte: %1$d%%</string>
     <string name="continent_north_america">Ameryka Północna</string>
     <string name="continent_south_america">Ameryka Południowa</string>
     <string name="continent_europe">Europa</string>
@@ -59,8 +49,6 @@
     <string name="continent_asia">Azja</string>
     <string name="continent_oceania">Australia i Oceania</string>
     <string name="continent_antarctica">Antarktyda</string>
-    <string name="continent_select">Wybierz</string>
-    <string name="continent_pan_cd">Przesuń świat na wschód lub zachód</string>
     <string name="area_coverage">Odkryte: %1$d%%</string>
     <string name="area_region_unlock">Odkryj</string>
     <string name="area_region_unlocking">Odkrywam…</string>

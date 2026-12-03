@@ -10,11 +10,9 @@ import com.tripex.pose.data.location.TrackingDataStoreFactory
 import com.tripex.pose.data.location.TrackingIntentDataStore
 import com.tripex.pose.data.location.TrackingPrefs
 import com.tripex.pose.data.location.TrackingSessionDataStore
-import com.tripex.pose.data.location.TrackingSetupDataStore
 import com.tripex.pose.domain.location.LocationTracker
 import com.tripex.pose.domain.location.TrackingIntentRepository
 import com.tripex.pose.domain.location.TrackingSessionRepository
-import com.tripex.pose.domain.location.TrackingSetupRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -59,10 +57,4 @@ internal abstract class LocationModule {
     abstract fun bindTrackingSessionRepository(
         impl: TrackingSessionDataStore,
     ): TrackingSessionRepository
-
-    @Binds
-    @Singleton
-    abstract fun bindTrackingSetupRepository(
-        impl: TrackingSetupDataStore,
-    ): TrackingSetupRepository
 }
