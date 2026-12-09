@@ -17,7 +17,7 @@
     <string name="search_open_cd">Szukaj miejsca</string>
     <string name="search_close_cd">Zamknij wyszukiwanie</string>
     <string name="map_settings_cd">Ustawienia</string>
-    <string name="map_community_cd">Społeczność</string>
+    <string name="map_passport_cd">Paszport</string>
     <string name="place_kind_country">Państwo</string>
     <string name="place_kind_region">Region</string>
     <string name="place_kind_city">Miasto</string>
@@ -37,9 +37,8 @@
     <string name="place_undo_keep">Zostaw</string>
     <string name="settings_title">Ustawienia</string>
     <string name="settings_language">Język</string>
-    <string name="community_title">Społeczność</string>
-    <string name="community_coming_soon">Już wkrótce — rankingi i wspólne odkrycia.</string>
-    <string name="dialog_close">Zamknij</string>
+    <string name="passport_title">Paszport</string>
+    <string name="passport_empty">Tu pojawią się pieczątki z krajów, które odwiedzisz.</string>
     <string name="continent_world_title">Twój świat</string>
     <string name="continent_hint">Dotknij kontynentu, by zobaczyć postęp odkrycia</string>
     <string name="continent_north_america">Ameryka Północna</string>
@@ -49,7 +48,20 @@
     <string name="continent_asia">Azja</string>
     <string name="continent_oceania">Australia i Oceania</string>
     <string name="continent_antarctica">Antarktyda</string>
-    <string name="area_coverage">Odkryte: %1$d%%</string>
+    <plurals name="stats_cities">
+        <item quantity="one">%d miasto</item>
+        <item quantity="few">%d miasta</item>
+        <item quantity="many">%d miast</item>
+        <item quantity="other">%d miasta</item>
+    </plurals>
+    <plurals name="stats_countries">
+        <item quantity="one">%d kraj</item>
+        <item quantity="few">%d kraje</item>
+        <item quantity="many">%d krajów</item>
+        <item quantity="other">%d kraju</item>
+    </plurals>
+    <string name="stats_areas">%1$d%% okolic</string>
+    <string name="stats_areas_regions">%1$d%% okolic · regiony %2$d/%3$d</string>
     <string name="area_region_unlock">Odkryj</string>
     <string name="area_region_unlocking">Odkrywam…</string>
     <string name="area_region_cover">Zakryj region</string>

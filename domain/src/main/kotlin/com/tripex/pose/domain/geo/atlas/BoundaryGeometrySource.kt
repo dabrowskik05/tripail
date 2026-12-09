@@ -52,4 +52,10 @@ interface BoundaryGeometrySource {
         lat: Double,
         lng: Double,
     ): BoundaryFeature?
+
+    /**
+     * Ids of every region (ADM1) of a country — the denominator of "regions 5/16" (E8).
+     * Empty when the country has none or the bundle is not ready.
+     */
+    suspend fun regionIds(countryIso2: String): List<String> = emptyList()
 }

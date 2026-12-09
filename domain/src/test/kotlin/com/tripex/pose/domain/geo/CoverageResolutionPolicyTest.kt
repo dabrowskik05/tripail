@@ -1,58 +1,72 @@
 package com.tripex.pose.domain.geo
 
+import com.tripex.pose.domain.geo.CoverageResolutionPolicy.Kind
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CoverageResolutionPolicyTest {
 
     @Test
-    fun `small countries use the finest coverage resolution`() {
-        // Poland ~312 000 km² sits just above the threshold; Portugal ~92 000 km² below it.
-        assertEquals(CoverageResolutionPolicy.RESOLUTION_SMALL, CoverageResolutionPolicy.resolutionFor(92_000.0))
-        assertEquals(CoverageResolutionPolicy.RESOLUTION_SMALL, CoverageResolutionPolicy.resolutionFor(249_999.0))
+    fun `ordinary countries are measured in areas of about 250 km2`() {
+        // Poland ~312 000 km², Czechia ~79 000, Slovenia ~20 000 (80 cells) — all resolution 5.
+        for (area in listOf(312_000.0, 79_000.0, 20_000.0, 9_985_000.0)) {
+            assertEquals("area $area", CoverageResolutionPolicy.RESOLUTION_AREA, resolutionFor(Kind.Country, area))
+        }
     }
 
     @Test
-    fun `mid-sized countries drop one level`() {
-        assertEquals(CoverageResolutionPolicy.RESOLUTION_LARGE, CoverageResolutionPolicy.resolutionFor(250_000.0))
-        assertEquals(CoverageResolutionPolicy.RESOLUTION_LARGE, CoverageResolutionPolicy.resolutionFor(1_999_999.0))
+    fun `a country with fewer than forty areas is measured finer`() {
+        // Luxembourg ~2 600 km² would be ~10 cells at resolution 5; Malta ~316 km² even fewer.
+        assertEquals(CoverageResolutionPolicy.RESOLUTION_FINE, resolutionFor(Kind.Country, 2_600.0))
+        assertEquals(CoverageResolutionPolicy.RESOLUTION_FINE, resolutionFor(Kind.Country, 316.0))
+        assertEquals(CoverageResolutionPolicy.RESOLUTION_FINE, resolutionFor(Kind.Country, 10_000.0))
     }
 
     @Test
-    fun `the largest countries drop two levels`() {
-        // Canada ~9 985 000 km² is still measured as a country.
-        assertEquals(CoverageResolutionPolicy.RESOLUTION_HUGE, CoverageResolutionPolicy.resolutionFor(2_000_000.0))
-        assertEquals(CoverageResolutionPolicy.RESOLUTION_HUGE, CoverageResolutionPolicy.resolutionFor(9_985_000.0))
+    fun `regions are always measured finer`() {
+        assertEquals(CoverageResolutionPolicy.RESOLUTION_FINE, resolutionFor(Kind.Region, 35_500.0))
+        assertEquals(CoverageResolutionPolicy.RESOLUTION_FINE, resolutionFor(Kind.Region, 200.0))
     }
 
     @Test
-    fun `continents drop one level further`() {
-        // Russia ~17 100 000 km² and Asia ~44 000 000 km² both land in the continent tier.
-        assertEquals(
-            CoverageResolutionPolicy.RESOLUTION_CONTINENT,
-            CoverageResolutionPolicy.resolutionFor(17_100_000.0),
-        )
-        assertEquals(
-            CoverageResolutionPolicy.RESOLUTION_CONTINENT,
-            CoverageResolutionPolicy.resolutionFor(44_000_000.0),
-        )
+    fun `continents keep their coarse resolution`() {
+        assertEquals(CoverageResolutionPolicy.RESOLUTION_CONTINENT, resolutionFor(Kind.Continent, 44_000_000.0))
     }
 
     @Test
-    fun `resolution never rises as the area grows`() {
-        val areas = generateSequence(1_000.0) { it * 1.7 }.takeWhile { it < 50_000_000.0 }.toList()
+    fun `a huge area steps coarser instead of blowing the denominator`() {
+        // Russia at resolution 5 would be ~68 000 cells.
+        val russia = resolutionFor(Kind.Country, 17_100_000.0)
+        assertEquals(CoverageResolutionPolicy.RESOLUTION_CONTINENT, russia)
+        // A 3 million km² region at resolution 6 would be ~83 000 cells.
+        assertEquals(CoverageResolutionPolicy.RESOLUTION_AREA, resolutionFor(Kind.Region, 3_100_000.0))
+    }
 
-        val resolutions = areas.map { CoverageResolutionPolicy.resolutionFor(it) }
-
-        assertTrue(
-            "resolution must be monotonically non-increasing: $resolutions",
-            resolutions.zipWithNext().all { (a, b) -> b <= a },
-        )
+    @Test
+    fun `no area ever needs more cells than the ceiling`() {
+        val areas = generateSequence(500.0) { it * 1.5 }.takeWhile { it < 50_000_000.0 }.toList()
+        for (kind in Kind.entries) {
+            for (area in areas) {
+                val resolution = resolutionFor(kind, area)
+                val cells = area / CoverageResolutionPolicy.cellAreaKm2(resolution)
+                assertTrue("$kind $area km² → $cells cells", cells <= CoverageResolutionPolicy.MAX_DENOMINATOR_CELLS)
+            }
+        }
     }
 
     @Test
     fun `degenerate areas still yield a usable resolution`() {
-        assertEquals(CoverageResolutionPolicy.RESOLUTION_SMALL, CoverageResolutionPolicy.resolutionFor(0.0))
+        assertEquals(CoverageResolutionPolicy.RESOLUTION_FINE, resolutionFor(Kind.Country, 0.0))
     }
+
+    @Test
+    fun `refining stops at the trail resolution`() {
+        assertEquals(7, CoverageResolutionPolicy.refined(6))
+        assertEquals(H3Config.TRAIL_RESOLUTION, CoverageResolutionPolicy.refined(8))
+        assertNull(CoverageResolutionPolicy.refined(H3Config.TRAIL_RESOLUTION))
+    }
+
+    private fun resolutionFor(kind: Kind, area: Double) = CoverageResolutionPolicy.resolutionFor(kind, area)
 }

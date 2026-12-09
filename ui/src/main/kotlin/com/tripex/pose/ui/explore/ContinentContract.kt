@@ -2,6 +2,7 @@ package com.tripex.pose.ui.explore
 
 import com.tripex.pose.domain.geo.ContinentId
 import com.tripex.pose.domain.geo.GeoBounds
+import com.tripex.pose.domain.usecase.CollectionStats
 
 object ContinentContract {
 
@@ -9,6 +10,8 @@ object ContinentContract {
         val continentId: ContinentId? = null,
         val map: BoundaryMapState = BoundaryMapState(),
         val isResolving: Boolean = false,
+        /** "4 countries" — the stamps in the passport that lie on this continent (E8). */
+        val stats: CollectionStats = CollectionStats(),
     )
 
     sealed interface Intent {

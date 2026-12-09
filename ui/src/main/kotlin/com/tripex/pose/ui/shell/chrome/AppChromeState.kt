@@ -27,10 +27,6 @@ class AppChromeState {
     var isSearchOpen: Boolean by mutableStateOf(false)
         private set
 
-    /** The community teaser. Lives here because its button is in the shared bar. */
-    var isCommunityOpen: Boolean by mutableStateOf(false)
-        private set
-
     private var levelBack: (() -> Unit)? by mutableStateOf(null)
 
     fun setLevel(title: String, onBack: () -> Unit) {
@@ -52,14 +48,6 @@ class AppChromeState {
         isSearchOpen = false
     }
 
-    fun openCommunity() {
-        isCommunityOpen = true
-    }
-
-    fun closeCommunity() {
-        isCommunityOpen = false
-    }
-
     /**
      * The one back implementation (V3.2.3).
      *
@@ -75,14 +63,13 @@ class AppChromeState {
     ) {
         val action = BackResolver.resolve(
             BackResolver.Context(
-                isSearchOpen = isSearchOpen || isCommunityOpen,
+                isSearchOpen = isSearchOpen,
                 isPanelOpen = panelOpen,
                 hasSelection = hasSelection,
             ),
         )
         when (action) {
-            // Whatever overlay is up, the innermost one closes first.
-            BackResolver.Action.CloseSearch -> if (isCommunityOpen) closeCommunity() else closeSearch()
+            BackResolver.Action.CloseSearch -> closeSearch()
             BackResolver.Action.ClosePanel -> onClosePanel()
             BackResolver.Action.ClearSelection -> onClearSelection()
             BackResolver.Action.NavigateUp -> levelBack?.invoke()

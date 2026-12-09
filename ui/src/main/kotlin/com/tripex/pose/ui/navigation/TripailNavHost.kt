@@ -30,6 +30,7 @@ import com.tripex.pose.ui.explore.RegionRoute
 import com.tripex.pose.ui.loading.TripLoadingScreen
 import com.tripex.pose.ui.map.MapRoute
 import com.tripex.pose.ui.map.host.MapHostState
+import com.tripex.pose.ui.passport.PassportRoute
 import com.tripex.pose.ui.settings.LanguageRoute
 import com.tripex.pose.ui.settings.SettingsRoute
 import com.tripex.pose.ui.shell.AppShellContract
@@ -188,6 +189,10 @@ fun TripailNavHost(
 
         composable<Settings> {
             SettingsRoute(chrome = chrome, onBack = { navController.popBackStack() })
+        }
+
+        composable<Passport> {
+            PassportRoute(chrome = chrome, onBack = { navController.popBackStack() })
         }
     }
 }

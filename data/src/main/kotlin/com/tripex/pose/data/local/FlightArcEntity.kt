@@ -3,6 +3,7 @@ package com.tripex.pose.data.local
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
@@ -33,6 +34,16 @@ internal data class CountryStampEntity(
     @PrimaryKey val iso2: String,
     val firstAt: Long,
 )
+
+@Dao
+internal interface CountryStampDao {
+    /** `-1` when the country already has its stamp: the first date is never overwritten. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(stamp: CountryStampEntity): Long
+
+    @Query("SELECT * FROM country_stamp ORDER BY firstAt")
+    fun observeAll(): Flow<List<CountryStampEntity>>
+}
 
 /** The player's own note on a place (E10; table created in v8). */
 @Entity(tableName = "place_note")

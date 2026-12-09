@@ -51,4 +51,10 @@ internal abstract class RepositoryModule {
     abstract fun bindFlightArcRepository(
         impl: com.tripex.pose.data.repository.FlightArcRepositoryImpl,
     ): com.tripex.pose.domain.repository.FlightArcRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCountryStampRepository(
+        impl: com.tripex.pose.data.repository.CountryStampRepositoryImpl,
+    ): com.tripex.pose.domain.repository.CountryStampRepository
 }

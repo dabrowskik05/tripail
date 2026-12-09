@@ -55,7 +55,6 @@ import com.tripex.pose.ui.celebration.DiscoveryCelebration
 import com.tripex.pose.domain.usecase.RevealTarget
 import com.tripex.pose.ui.components.PanelMotion
 import com.tripex.pose.ui.continent.ContinentPalette
-import com.tripex.pose.ui.map.components.CommunityDialog
 import com.tripex.pose.ui.map.host.BottomPanel
 import com.tripex.pose.ui.map.host.MapAttribution
 import com.tripex.pose.ui.map.host.MapAttributionHeight
@@ -67,6 +66,7 @@ import com.tripex.pose.ui.map.components.SearchSuggestions
 import com.tripex.pose.ui.navigation.Continent
 import com.tripex.pose.ui.navigation.Country
 import com.tripex.pose.ui.navigation.MapView
+import com.tripex.pose.ui.navigation.Passport
 import com.tripex.pose.ui.navigation.Region
 import com.tripex.pose.ui.navigation.Settings
 import com.tripex.pose.ui.navigation.TripailNavHost
@@ -89,7 +89,7 @@ import kotlinx.coroutines.flow.collectLatest
  * transition and behave identically on every level:
  *
  * - the **map surface**, so the camera survives moving between levels,
- * - the **top bar**, so back, search, settings and community never move or change shape,
+ * - the **top bar**, so back, search, settings and the passport never move or change shape,
  * - **search** and the place panel, because the magnifier is in that bar everywhere and a result
  *   behaves the same wherever it was typed.
  *
@@ -314,7 +314,8 @@ private fun TripailContent(language: AppLanguage) {
                     },
                 )
 
-                if (!chrome.isSearchOpen) {
+                // Not on the passport: the buttons would sit on top of its right-hand column.
+                if (!chrome.isSearchOpen && backStackEntry?.destination?.hasRoute<Passport>() != true) {
                     TripailSideActions(
                         // A toggle: pressed on the settings screen it closes it, instead of
                         // stacking another copy that needs its own Back.
@@ -325,7 +326,14 @@ private fun TripailContent(language: AppLanguage) {
                                 navController.navigate(Settings) { launchSingleTop = true }
                             }
                         },
-                        onCommunityClick = { chrome.openCommunity() },
+                        // Same toggle as the cog: pressed on the passport it closes it.
+                        onPassportClick = {
+                            if (backStackEntry?.destination?.hasRoute<Passport>() == true) {
+                                navController.popBackStack()
+                            } else {
+                                navController.navigate(Passport) { launchSingleTop = true }
+                            }
+                        },
                         modifier = Modifier
                             .align(Alignment.End)
                             .padding(top = 12.dp),
@@ -433,10 +441,6 @@ private fun TripailContent(language: AppLanguage) {
             }
         }
 
-        // The bar's community button only flips this flag; without a reader it did nothing.
-        if (chrome.isCommunityOpen) {
-            CommunityDialog(onDismiss = { chrome.closeCommunity() })
-        }
     }
 }
 

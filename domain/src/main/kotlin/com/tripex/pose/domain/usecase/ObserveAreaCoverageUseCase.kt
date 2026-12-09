@@ -42,7 +42,7 @@ import kotlinx.coroutines.sync.withLock
  *
  * The numerator reads [UnlockedAreaRepository.observeFar], which already returns distinct
  * resolution-7 parents, and lifts them to the coverage resolution. Coverage resolutions are
- * always 7 or coarser (see [CoverageResolutionPolicy]), so lifting is always well defined, and
+ * normally 7 or coarser (see [CoverageResolutionPolicy]), so lifting is always well defined, and
  * the alternative — expanding area cells down to resolution 7 for an `IN` clause — would mean
  * millions of parameters for a country the size of Russia.
  *
@@ -93,7 +93,7 @@ class ObserveAreaCoverageUseCase
                 // Always derived from the geometry, never from the cached row: rows written before
                 // multi-piece areas were measured correctly can hold a resolution (8, 10…) that
                 // the numerator cannot be lifted to.
-                val measured = measure(area, rings, resolutionFor(rings))
+                val measured = measure(area, rings, resolutionFor(area, rings))
                 if (measured == null) {
                     emit(AreaCoverage.Unavailable)
                     return@flow
@@ -122,6 +122,11 @@ class ObserveAreaCoverageUseCase
                             }
                         }
                         for (place in places) {
+                            // A circle of a few kilometres holds no cell centre at resolution 5, so the
+                            // polyfill alone would count a discovered town as nothing: its centre
+                            // always counts, the polyfill adds the rest for the big ones.
+                            val centre = h3.parentOf(h3.cellAt(place.latitude, place.longitude), resolution)
+                            if (areaCells.contains(centre)) discovered += centre
                             val ring = GeoCircle.ring(place.latitude, place.longitude, place.radiusMeters)
                             discovered += h3.cellsForPolygon(listOf(ring), resolution)
                                 .filterTo(HashSet()) { areaCells.contains(it) }
@@ -182,8 +187,14 @@ class ObserveAreaCoverageUseCase
         }
 
         /** Land area, not the box around it — France's box spans Guiana and Réunion. */
-        private fun resolutionFor(rings: List<Ring>): Int =
-            CoverageResolutionPolicy.resolutionFor(GeometryOps.areaKm2(rings))
+        private fun resolutionFor(area: AreaKey, rings: List<Ring>): Int {
+            val kind = when (area) {
+                is AreaKey.Continent -> CoverageResolutionPolicy.Kind.Continent
+                is AreaKey.Region -> CoverageResolutionPolicy.Kind.Region
+                else -> CoverageResolutionPolicy.Kind.Country
+            }
+            return CoverageResolutionPolicy.resolutionFor(kind, GeometryOps.areaKm2(rings))
+        }
 
         /**
          * Walked ground at a level that can be lifted to [resolution]: a parent can only be

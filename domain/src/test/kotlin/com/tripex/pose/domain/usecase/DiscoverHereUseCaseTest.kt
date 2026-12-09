@@ -5,6 +5,10 @@ import com.tripex.pose.domain.geo.GeoBounds
 import com.tripex.pose.domain.geo.Place
 import com.tripex.pose.domain.geo.PlaceKind
 import com.tripex.pose.domain.geo.RevealRadiusPolicy
+import com.tripex.pose.domain.geo.atlas.AdminLevel
+import com.tripex.pose.domain.geo.atlas.BoundaryFeature
+import com.tripex.pose.domain.geo.atlas.BoundaryGeometrySource
+import com.tripex.pose.domain.geo.atlas.Ring
 import com.tripex.pose.domain.location.DomainLocation
 import com.tripex.pose.domain.location.LocationConfig
 import com.tripex.pose.domain.location.LocationTracker
@@ -46,6 +50,14 @@ class DiscoverHereUseCaseTest {
             events = DiscoveryEvents(),
             defaultDispatcher = dispatcher,
         ),
+        // No bundle in this test: the passport stays empty, which is what "at sea" looks like.
+        stampCountry = StampCountryUseCase(
+            boundaries = NoBundle,
+            stamps = FakeStamps(),
+            h3 = FakeGridH3(),
+            events = DiscoveryEvents(),
+            language = FakeAppLanguageRepository(),
+        ),
     )
 
     private fun fixAt(lat: Double, lng: Double) = DomainLocation(
@@ -82,6 +94,15 @@ class DiscoverHereUseCaseTest {
 
         assertTrue(result.exceptionOrNull() is DiscoverHereUseCase.NoFixException)
         assertTrue(trail.points.isEmpty())
+    }
+
+    private object NoBundle : BoundaryGeometrySource {
+        override suspend fun rings(level: AdminLevel, id: String): Result<List<Ring>> =
+            Result.failure(IllegalStateException())
+
+        override suspend fun feature(level: AdminLevel, id: String): BoundaryFeature? = null
+
+        override suspend fun featureAt(level: AdminLevel, lat: Double, lng: Double): BoundaryFeature? = null
     }
 
     private class Tracker(private val fix: DomainLocation?) : LocationTracker {

@@ -34,6 +34,7 @@ import com.tripex.pose.domain.repository.FlightArc
 import com.tripex.pose.domain.repository.FlightArcRepository
 import com.tripex.pose.domain.repository.UnlockedPlaceRepository
 import com.tripex.pose.domain.usecase.AutoUnlockCityUseCase
+import com.tripex.pose.domain.usecase.StampCountryUseCase
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 import com.tripex.pose.domain.usecase.UnlockAreaUseCase
@@ -85,6 +86,7 @@ class TrackingService : Service() {
     @Inject lateinit var appLanguage: AppLanguageApplier
     @Inject lateinit var flightArcs: FlightArcRepository
     @Inject lateinit var unlockedPlaces: UnlockedPlaceRepository
+    @Inject lateinit var stampCountry: StampCountryUseCase
     @Inject @field:DefaultDispatcher lateinit var defaultDispatcher: CoroutineDispatcher
 
     private val serviceScope by lazy { CoroutineScope(SupervisorJob() + defaultDispatcher) }
@@ -289,6 +291,8 @@ class TrackingService : Service() {
             logger.i(TAG, "Flight detected")
         }
 
+        stampCountryQuietly(location, nowMs)
+
         val previous = if (flew) null else session.bridgeableFix(nowMs)
         val mode = modeClassifier.update(previous, location, nowMs)
         val newlyUnlocked = if (flew) 0 else unlockArea(location, previous, mode, nowMs)
@@ -303,6 +307,21 @@ class TrackingService : Service() {
         trackingSession.save(session)
 
         if (newlyUnlocked > 0 || flew) maybeUpdateUnlockedNotification()
+    }
+
+    /**
+     * The passport stamp for the country the fix is in (E8). A failed lookup must never reach the
+     * collector: an exception out of `onFix` ends the whole location subscription, and the trip
+     * would stop recording without a word.
+     */
+    private suspend fun stampCountryQuietly(location: DomainLocation, nowMs: Long) {
+        try {
+            stampCountry(location.latitude, location.longitude, nowMs)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            logger.w(TAG, "Passport lookup failed: ${failure.message}")
+        }
     }
 
     private fun countDistance(previous: TrackingSession.Fix?, location: DomainLocation, nowMs: Long) {

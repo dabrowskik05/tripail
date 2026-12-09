@@ -55,6 +55,7 @@ fun RegionRoute(
             flag = shown.flag,
             title = shown.name,
             coverage = shown.coverage,
+            stats = shown.stats,
             actionLabel = stringResource(
                 when {
                     shown.isUnlocking -> R.string.area_region_unlocking

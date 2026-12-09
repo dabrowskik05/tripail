@@ -58,6 +58,11 @@ fun CountryRoute(
         panel = state,
         panelKey = { it.iso2 },
     ) { shown ->
-        AreaStatsPanel(flag = shown.flag, title = shown.name, coverage = shown.coverage)
+        AreaStatsPanel(
+            flag = shown.flag,
+            title = shown.name,
+            coverage = shown.coverage,
+            stats = shown.stats,
+        )
     }
 }

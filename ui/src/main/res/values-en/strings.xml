@@ -17,7 +17,7 @@
     <string name="search_open_cd">Search for a place</string>
     <string name="search_close_cd">Close search</string>
     <string name="map_settings_cd">Settings</string>
-    <string name="map_community_cd">Community</string>
+    <string name="map_passport_cd">Passport</string>
     <string name="place_kind_country">Country</string>
     <string name="place_kind_region">Region</string>
     <string name="place_kind_city">City</string>
@@ -37,9 +37,8 @@
     <string name="place_undo_keep">Keep it</string>
     <string name="settings_title">Settings</string>
     <string name="settings_language">Language</string>
-    <string name="community_title">Community</string>
-    <string name="community_coming_soon">Coming soon — leaderboards and shared discoveries.</string>
-    <string name="dialog_close">Close</string>
+    <string name="passport_title">Passport</string>
+    <string name="passport_empty">Stamps from the countries you visit will appear here.</string>
     <string name="continent_world_title">Your world</string>
     <string name="continent_hint">Tap a continent to see how much you have explored</string>
     <string name="continent_north_america">North America</string>
@@ -49,7 +48,16 @@
     <string name="continent_asia">Asia</string>
     <string name="continent_oceania">Australia and Oceania</string>
     <string name="continent_antarctica">Antarctica</string>
-    <string name="area_coverage">Explored: %1$d%%</string>
+    <plurals name="stats_cities">
+        <item quantity="one">%d city</item>
+        <item quantity="other">%d cities</item>
+    </plurals>
+    <plurals name="stats_countries">
+        <item quantity="one">%d country</item>
+        <item quantity="other">%d countries</item>
+    </plurals>
+    <string name="stats_areas">%1$d%% of areas</string>
+    <string name="stats_areas_regions">%1$d%% of areas · regions %2$d/%3$d</string>
     <string name="area_region_unlock">Reveal</string>
     <string name="area_region_unlocking">Revealing…</string>
     <string name="area_region_cover">Cover the region</string>

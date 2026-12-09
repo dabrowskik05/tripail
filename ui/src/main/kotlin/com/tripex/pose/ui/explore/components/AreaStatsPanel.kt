@@ -2,6 +2,7 @@ package com.tripex.pose.ui.explore.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,22 +19,37 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.tripex.pose.domain.geo.AreaCoverage
+import com.tripex.pose.domain.usecase.CollectionStats
 import com.tripex.pose.ui.R
 import com.tripex.pose.ui.components.ChunkyButton
 import com.tripex.pose.ui.theme.LocalCartoonStyle
 import com.tripex.pose.ui.theme.TripailTheme
 
 private val PanelShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-private val ProgressHeight = 10.dp
+private val ProgressHeight = 6.dp
 private const val PERCENT = 100f
+private const val DETAIL_ALPHA = 0.75f
 
 /**
- * Bottom card describing the selected area.
+ * Bottom card describing the selected area (E8): one big number, a thin bar, one small line.
+ *
+ * ```
+ * 🇵🇱 Polska
+ * 12 miast
+ * ━━━━━━━━━━━━
+ * 34% okolic · regiony 5/16
+ * ```
+ *
+ * The number is a count you can be proud of and never a fraction of anything, so it cannot be
+ * "behind". The fraction lives in the bar and the small line, as a share of *neighbourhoods*.
+ * [CollectionStats.regionsTotal] of `0` leaves the regions out; no data is shown as zeros and an
+ * empty bar, never as an apology.
  *
  * ### Two things it no longer does
  *
@@ -51,6 +67,7 @@ internal fun AreaStatsPanel(
     flag: String,
     title: String,
     coverage: AreaCoverage,
+    stats: CollectionStats,
     modifier: Modifier = Modifier,
     /**
      * Optional reveal / cover action.
@@ -64,20 +81,8 @@ internal fun AreaStatsPanel(
 ) {
     val cartoon = LocalCartoonStyle.current
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = PanelShape,
-        color = cartoon.paperBg,
-        shadowElevation = 12.dp,
-    ) {
-        Column(
-            // The Surface itself runs to the bottom edge so the strip under the system bar keeps
-            // the panel's colour; only the content is lifted above the bar.
-            modifier = Modifier
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+    PanelCard(modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -91,7 +96,11 @@ internal fun AreaStatsPanel(
                 )
             }
 
-            CoverageRow(coverage.fractionOrZero)
+            CollectionBlock(
+                headline = pluralStringResource(R.plurals.stats_cities, stats.cities, stats.cities),
+                fraction = coverage.fractionOrZero,
+                stats = stats,
+            )
 
             if (actionLabel != null) {
                 ChunkyButton(
@@ -104,28 +113,79 @@ internal fun AreaStatsPanel(
     }
 }
 
+/**
+ * The paper card every bottom panel of the map levels stands on.
+ *
+ * The Surface itself runs to the bottom edge so the strip under the system bar keeps the
+ * panel's colour; only the content is lifted above the bar.
+ */
 @Composable
-private fun CoverageRow(fraction: Float) {
+internal fun PanelCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val cartoon = LocalCartoonStyle.current
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = PanelShape,
+        color = cartoon.paperBg,
+        shadowElevation = 12.dp,
+    ) {
+        Box(
+            modifier = Modifier
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+        ) { content() }
+    }
+}
+
+/**
+ * The headline, the bar under it and the small line below that. Shared by the country, region
+ * and continent cards so they cannot drift apart.
+ */
+@Composable
+internal fun CollectionBlock(
+    headline: String,
+    fraction: Float?,
+    stats: CollectionStats,
+    modifier: Modifier = Modifier,
+) {
+    val cartoon = LocalCartoonStyle.current
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            text = stringResource(R.string.area_coverage, (fraction * PERCENT).toInt()),
-            style = MaterialTheme.typography.bodyLarge,
+            text = headline,
+            style = MaterialTheme.typography.headlineMedium,
             color = cartoon.inkPrimary,
         )
-        LinearProgressIndicator(
-            progress = { fraction },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(ProgressHeight)
-                .clip(RoundedCornerShape(ProgressHeight / 2))
-                .background(cartoon.inkPrimary.copy(alpha = 0.12f)),
-            color = cartoon.accentPink,
-            trackColor = androidx.compose.ui.graphics.Color.Transparent,
-            gapSize = 0.dp,
-            drawStopIndicator = {},
-        )
+        if (fraction != null) {
+            ProgressBar(fraction)
+            // Anything discovered shows as at least 1%: "0%" next to a city would read as a bug.
+            val percent = (fraction * PERCENT).toInt().coerceAtLeast(if (fraction > 0f) 1 else 0)
+            Text(
+                text = if (stats.regionsTotal > 0) {
+                    stringResource(R.string.stats_areas_regions, percent, stats.regionsVisited, stats.regionsTotal)
+                } else {
+                    stringResource(R.string.stats_areas, percent)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = cartoon.inkPrimary.copy(alpha = DETAIL_ALPHA),
+            )
+        }
     }
+}
+
+@Composable
+private fun ProgressBar(fraction: Float) {
+    val cartoon = LocalCartoonStyle.current
+    LinearProgressIndicator(
+        progress = { fraction },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(ProgressHeight)
+            .clip(RoundedCornerShape(ProgressHeight / 2))
+            .background(cartoon.inkPrimary.copy(alpha = 0.12f)),
+        color = cartoon.accentPink,
+        trackColor = androidx.compose.ui.graphics.Color.Transparent,
+        gapSize = 0.dp,
+        drawStopIndicator = {},
+    )
 }
 
 @Preview(showBackground = true)
@@ -136,11 +196,12 @@ private fun AreaStatsPanelPreview() {
             flag = "🇵🇱",
             title = "Polska",
             coverage = AreaCoverage.Known(
-                fraction = 0.17f,
-                resolution = 7,
-                areaCells = 4_200,
-                discoveredCells = 714,
+                fraction = 0.34f,
+                resolution = 5,
+                areaCells = 1_240,
+                discoveredCells = 420,
             ),
+            stats = CollectionStats(cities = 12, regionsVisited = 5, regionsTotal = 16),
         )
     }
 }
@@ -149,19 +210,28 @@ private fun AreaStatsPanelPreview() {
 @Composable
 private fun AreaStatsPanelEmptyPreview() {
     TripailTheme {
-        AreaStatsPanel(flag = "🇱🇺", title = "Luksemburg", coverage = AreaCoverage.Unavailable)
+        AreaStatsPanel(
+            flag = "🇱🇺",
+            title = "Luksemburg",
+            coverage = AreaCoverage.Unavailable,
+            stats = CollectionStats(),
+        )
     }
 }
 
 /** Centers a short note inside the panel width — used for the region hint. */
 @Composable
-internal fun PanelHint(text: String, modifier: Modifier = Modifier) {
+internal fun PanelHint(
+    text: String,
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign = TextAlign.Center,
+) {
     val cartoon = LocalCartoonStyle.current
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = cartoon.inkPrimary,
-        textAlign = TextAlign.Center,
+        textAlign = textAlign,
         modifier = modifier.fillMaxWidth(),
     )
 }

@@ -12,7 +12,9 @@ import com.tripex.pose.domain.geo.atlas.BoundaryGeometrySource
 import com.tripex.pose.domain.geo.projection.GeometryOps
 import com.tripex.pose.domain.repository.UnlockedRegionRepository
 import com.tripex.pose.domain.settings.AppLanguageRepository
+import com.tripex.pose.domain.usecase.CollectionStats
 import com.tripex.pose.domain.usecase.ObserveAreaCoverageUseCase
+import com.tripex.pose.domain.usecase.ObserveCollectionStatsUseCase
 import com.tripex.pose.domain.usecase.UnlockRegionUseCase
 import com.tripex.pose.ui.navigation.Region
 import com.tripex.pose.ui.navigation.bounds
@@ -42,6 +44,7 @@ class RegionViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val boundaries: BoundaryGeometrySource,
     private val observeAreaCoverage: ObserveAreaCoverageUseCase,
+    private val observeCollectionStats: ObserveCollectionStatsUseCase,
     private val unlockRegion: UnlockRegionUseCase,
     private val unlockedRegions: UnlockedRegionRepository,
     private val appLanguage: AppLanguageRepository,
@@ -68,6 +71,7 @@ class RegionViewModel @Inject constructor(
     val effects = _effects.receiveAsFlow()
 
     private var coverageJob: Job? = null
+    private var statsJob: Job? = null
 
     init {
         observeCoverage(route.regionId)
@@ -167,6 +171,7 @@ class RegionViewModel @Inject constructor(
                 name = AreaLabels.region(regionId, tap.name),
                 bounds = null,
                 coverage = AreaCoverage.Unavailable,
+                stats = CollectionStats(),
                 map = it.map.copy(selectedId = regionId),
             )
         }
@@ -179,6 +184,12 @@ class RegionViewModel @Inject constructor(
         coverageJob = viewModelScope.launch {
             observeAreaCoverage(AreaKey.Region(regionId)).collectLatest { coverage ->
                 _state.update { if (it.regionId == regionId) it.copy(coverage = coverage) else it }
+            }
+        }
+        statsJob?.cancel()
+        statsJob = viewModelScope.launch {
+            observeCollectionStats(AreaKey.Region(regionId)).collectLatest { stats ->
+                _state.update { if (it.regionId == regionId) it.copy(stats = stats) else it }
             }
         }
     }

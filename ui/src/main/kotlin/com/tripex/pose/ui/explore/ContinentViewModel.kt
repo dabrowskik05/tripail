@@ -9,6 +9,8 @@ import com.tripex.pose.domain.geo.ContinentBounds
 import com.tripex.pose.domain.geo.ContinentFocusPolicy
 import com.tripex.pose.domain.geo.ContinentId
 import com.tripex.pose.domain.geo.atlas.AdminLevel
+import com.tripex.pose.domain.geo.atlas.AreaKey
+import com.tripex.pose.domain.usecase.ObserveCollectionStatsUseCase
 import com.tripex.pose.domain.geo.atlas.BoundaryGeometrySource
 import com.tripex.pose.domain.geo.projection.GeometryOps
 import com.tripex.pose.domain.location.LocationTracker
@@ -45,6 +47,7 @@ class ContinentViewModel @Inject constructor(
     private val boundaries: BoundaryGeometrySource,
     private val trackingSession: TrackingSessionRepository,
     private val locationTracker: LocationTracker,
+    private val observeCollectionStats: ObserveCollectionStatsUseCase,
     private val logger: Logger,
 ) : ViewModel() {
 
@@ -66,6 +69,13 @@ class ContinentViewModel @Inject constructor(
     val effects = _effects.receiveAsFlow()
 
     init {
+        continentId?.let { id ->
+            viewModelScope.launch {
+                observeCollectionStats(AreaKey.Continent(id)).collect { stats ->
+                    _state.update { it.copy(stats = stats) }
+                }
+            }
+        }
         val bounds = continentId?.let { ContinentBounds.region(it).bounds }
         if (bounds != null) {
             viewModelScope.launch {

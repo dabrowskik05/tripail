@@ -96,6 +96,36 @@ class PmTilesBoundaryReader
             }
         }
 
+        /**
+         * Every region of a country, by its base id (the bundle numbers each island of a region
+         * separately, so the same region turns up several times — see
+         * [BoundaryFields.baseRegionId]). Read from the overview zoom, where every region still
+         * has at least its main landmass.
+         */
+        override suspend fun regionIds(countryIso2: String): List<String> =
+            withContext(ioDispatcher) {
+                val path = tilesProvider.localFilePath() ?: return@withContext emptyList()
+                runCatching {
+                    PmTilesArchive(File(path)).use { archive ->
+                        val zoom = SEARCH_ZOOM.coerceIn(archive.header.minZoom, archive.header.maxZoom)
+                        val ids = LinkedHashSet<String>()
+                        for (tile in allTiles(zoom)) {
+                            val bytes = archive.getTile(tile.z, tile.x, tile.y) ?: continue
+                            val layer = MvtDecoder.decode(bytes, tile.z, tile.x, tile.y)
+                                .firstOrNull { it.name == BoundaryFields.LAYER_ADM1 }
+                                ?: continue
+                            for (feature in layer.features) {
+                                val country = feature.properties[BoundaryFields.ADM1_COUNTRY]
+                                if (!country.equals(countryIso2, ignoreCase = true)) continue
+                                feature.properties[BoundaryFields.ADM1_ID]
+                                    ?.let { ids += BoundaryFields.baseRegionId(it) }
+                            }
+                        }
+                        ids.toList()
+                    }
+                }.getOrDefault(emptyList())
+            }
+
         private fun MvtDecoder.Feature.toBoundaryFeature(
             level: AdminLevel,
             id: String,

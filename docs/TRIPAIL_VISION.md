@@ -82,7 +82,10 @@ Stary opis:
     miast),
   - zaznaczenie regionu (np. mazowieckiego) **nie odbiera możliwości** kliknięcia
     w inny kraj obok (np. Czechy).
-- UI: panel z flagą kraju i statystyką odblokowania.
+- UI: panel z flagą kraju *(aktualizacja 2026-12-09, E8)*: duże „12 miast” (bez
+  mianownika), cienki pasek i mały tekst „34% okolic · regiony 5/16”. „Okolica”
+  to komórka ~250 km² (regiony i małe kraje: ~36 km²), nigdy kilometry kwadratowe.
+  Karta regionu: „3 miasta” + pasek; karta kontynentu: „4 kraje”.
 
 ### Poziom 4: Wybrany region / miasto
 - **Kamera stoi.** Kliknięcie regionu albo miasta nie wywołuje żadnego
@@ -215,7 +218,8 @@ Stary opis:
   (Świat, Kontynent, Kraj) ten sam pasek górny:
   - lewa strona: `[Ikona Wstecz]` oraz `[Nazwa obecnego zakresu (np. Polska)]`,
   - prawa strona: `[Ikona Szukaj (Lupka)]`, `[Ikona Ustawienia (Śrubka)]`,
-    `[Ikona Społeczność (Osoba)]`.
+    `[Ikona Paszport (Osoba)]` *(aktualizacja 2026-12-09: społeczność przeniesiona
+    do „na później”; ikona osoby otwiera paszport z pieczątkami krajów)*.
   - Wyszukiwarka otwiera się dopiero po kliknięciu Lupki, a w trybie
     wyszukiwania ma własny powrót.
   - Nie ma przycisków „Odkrywaj mapę".

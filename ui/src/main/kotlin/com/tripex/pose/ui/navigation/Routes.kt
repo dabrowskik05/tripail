@@ -25,6 +25,10 @@ data object Loading
 @Serializable
 data object Settings
 
+/** The passport: one stamp per country the player has been to (E8). */
+@Serializable
+data object Passport
+
 @Serializable
 data object World
 

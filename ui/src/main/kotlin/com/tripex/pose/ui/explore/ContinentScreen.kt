@@ -1,7 +1,7 @@
 package com.tripex.pose.ui.explore
 
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -9,7 +9,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,6 +19,8 @@ import com.tripex.pose.domain.geo.ContinentBounds
 import com.tripex.pose.domain.geo.GeoBounds
 import com.tripex.pose.ui.R
 import com.tripex.pose.ui.continent.ContinentPalette
+import com.tripex.pose.ui.explore.components.CollectionBlock
+import com.tripex.pose.ui.explore.components.PanelCard
 import com.tripex.pose.ui.explore.components.PanelHint
 import com.tripex.pose.ui.map.host.MapHostState
 import com.tripex.pose.ui.map.host.MapLevel
@@ -64,15 +68,20 @@ fun ContinentRoute(
         title = state.continentId?.let { stringResource(ContinentPalette.label(it)) }.orEmpty(),
         onBack = onBack,
         onTap = { viewModel.onIntent(ContinentContract.Intent.CountryTapped(it)) },
-        panel = Unit,
-        panelKey = { it },
-    ) {
-        PanelHint(
-            text = stringResource(R.string.area_pick_country),
-            modifier = Modifier
-                .navigationBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 28.dp),
-        )
+        panel = state.stats,
+        // One card for the whole level: the number changes under it, the card does not swap.
+        panelKey = { state.continentId },
+    ) { stats ->
+        PanelCard {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                CollectionBlock(
+                    headline = pluralStringResource(R.plurals.stats_countries, stats.countries, stats.countries),
+                    fraction = null,
+                    stats = stats,
+                )
+                PanelHint(text = stringResource(R.string.area_pick_country), textAlign = TextAlign.Start)
+            }
+        }
         SnackbarHost(hostState = snackbarHostState)
     }
 }

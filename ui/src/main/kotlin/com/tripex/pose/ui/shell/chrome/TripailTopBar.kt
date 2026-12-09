@@ -49,7 +49,7 @@ private val ActionSpacing = 12.dp
  * The one top bar, identical on every level of the map (V3.2.1).
  *
  * Back on the left, the name of the scope centred, search on the right. Settings and community
- * moved out into [TripailSideActions] underneath: with five controls in one row a long name
+ * moved out into [TripailSideActions] underneath (the second one is the passport since E8): with five controls in one row a long name
  * ("Ameryka Północna", even "Your world") was cut to an ellipsis. The layout does not change
  * between the world, a continent, a country or a region — a control that moves between screens
  * is a control the player has to find again each time.
@@ -124,7 +124,7 @@ internal fun TripailTopBar(
 }
 
 /**
- * Settings and community, stacked under the magnifier at the right edge.
+ * Settings and the passport, stacked under the magnifier at the right edge.
  *
  * Deliberately at the top: the bottom of the screen changes from level to level — the continent
  * slider and its "Choose" button, the stats panel, the place sheet, the map attribution — and
@@ -133,7 +133,7 @@ internal fun TripailTopBar(
 @Composable
 internal fun TripailSideActions(
     onSettingsClick: () -> Unit,
-    onCommunityClick: () -> Unit,
+    onPassportClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(ActionSpacing)) {
@@ -144,8 +144,8 @@ internal fun TripailSideActions(
         )
         BarAction(
             icon = Icons.Filled.Person,
-            description = stringResource(R.string.map_community_cd),
-            onClick = onCommunityClick,
+            description = stringResource(R.string.map_passport_cd),
+            onClick = onPassportClick,
         )
     }
 }

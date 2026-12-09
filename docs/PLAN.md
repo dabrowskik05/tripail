@@ -158,8 +158,18 @@ Znane skutki: id miast zmieniły się z MapTiler na `osm:R123` → miasta odkryt
 - Globus → E13.
 **Do sprawdzenia na telefonie:** §2b T5. **Błędy:** §2b P5, P6.
 
-### [ ] E8. Statystyki + paszport
+### [x] E8. Statystyki + paszport — **zrobione 2026-12-09** (paczka 3)
 Cel: liczniki-kolekcje (miasta, regiony, kraje) i % „okolic” zamiast % powierzchni, paszport z pieczątkami krajów, wibracja przy mieście i kraju. Zakres = instrukcja niżej.
+**Wynik:** build + wszystkie testy OK. Karta kraju „12 miast · pasek · 34% okolic · regiony 5/16”, karta regionu „3 miasta” + pasek, karta kontynentu „4 kraje” (liczniki dopełniają się progresywnie — `ObserveCollectionStatsUseCase` emituje po każdej paczce 24 zapytań o kafle). Paszport (ikona osoby, bez przycisków bocznych na tym ekranie), pieczątka wjeżdża przy wejściu do nowego kraju (sprawdzone na emulatorze: PL przez „Tylko tu”, CZ przez podróż, Ostrawa). Wibracja (`Haptics`) przy mieście i kraju, `VIBRATE` w manifeście `:ui`. `CommunityDialog` + `isCommunityOpen` usunięte.
+**Syntetyczny ślad (wymóg planu):** Kraków→Gdańsk + Wrocław→Lublin (~870 km) = **5,1% okolic Polski** na rozdzielczości 5 (`AreaShareTest`, zgrubny obrys Polski) — ≥ 5%, więc zostajemy przy res 5 (bez schodzenia na res 4).
+**Odstępstwa od instrukcji (decyzje):**
+- `StampCountryUseCase` sprawdza kraj przy zmianie komórki **res 9** (nie 5): komórka res 5 ma ~16 km, więc Cieszyn i Český Těšín (900 m) siedzą w jednej i przejście granicy nigdy by nie zostało zauważone. Koszt dalej mały (jedno zapytanie na ~350 m).
+- Regiony w paczce są „rozbite” na wyspy (`adm1_code#N`) — liczniki porównują `BoundaryFields.baseRegionId` (bez sufiksu), `BoundaryGeometrySource.regionIds` zwraca bazowe id.
+- Miasto → kraj/region przez `featureAt` (zapamiętane per miasto), nie przez `rings` + `pointInPolygon` — jedna ścieżka dla kraju, regionu i komórek.
+- Środek odkrytego miasta zawsze liczy się do „okolic” (koło kilkukilometrowe nie zawiera środka komórki res 5, więc samo wypełnienie dałoby 0).
+- Pasek pokazuje min. 1%, gdy cokolwiek odkryto (0% obok miasta wyglądało jak błąd).
+- Karta kontynentu stoi teraz na papierowej karcie (`PanelCard`), nie na samej mapie.
+**Uwaga na testy:** współrzędne z instrukcji (Cieszyn → Czeski Cieszyn) **nie dają pieczątki CZ**: uproszczone granice Natural Earth (z 12% uproszczeniem) przesuwają granicę o kilka km, a Czeski Cieszyn wypada po polskiej stronie. Do testu CZ użyj Ostrawy (49.8209, 18.2625). Emulator: fused GPS odświeża się co 10–15 s — fixy co ~6 s, nie szybciej.
 
 #### E8 — instrukcja wykonawcza
 **Model: Sonnet** — dobrze opisane, dość odrębne kawałki (liczniki, ekran paszportu, pieczątki na Canvas); Opus tylko, jeśli liczby „okolic” wyjdą dziwnie.

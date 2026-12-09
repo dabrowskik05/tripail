@@ -12,7 +12,9 @@ import com.tripex.pose.domain.geo.atlas.AreaKey
 import com.tripex.pose.domain.geo.atlas.BoundaryGeometrySource
 import com.tripex.pose.domain.geo.projection.GeometryOps
 import com.tripex.pose.domain.settings.AppLanguageRepository
+import com.tripex.pose.domain.usecase.CollectionStats
 import com.tripex.pose.domain.usecase.ObserveAreaCoverageUseCase
+import com.tripex.pose.domain.usecase.ObserveCollectionStatsUseCase
 import com.tripex.pose.ui.navigation.Country
 import com.tripex.pose.ui.navigation.bounds
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -48,6 +50,7 @@ class CountryViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val boundaries: BoundaryGeometrySource,
     private val observeAreaCoverage: ObserveAreaCoverageUseCase,
+    private val observeCollectionStats: ObserveCollectionStatsUseCase,
     private val appLanguage: AppLanguageRepository,
     private val logger: Logger,
 ) : ViewModel() {
@@ -72,6 +75,7 @@ class CountryViewModel @Inject constructor(
     val effects = _effects.receiveAsFlow()
 
     private var coverageJob: Job? = null
+    private var statsJob: Job? = null
 
     init {
         observeCoverage(route.iso2)
@@ -118,6 +122,7 @@ class CountryViewModel @Inject constructor(
                 flag = CountryFlag.of(iso2),
                 bounds = null,
                 coverage = AreaCoverage.Unavailable,
+                stats = CollectionStats(),
                 map = it.map.copy(selectedId = iso2),
             )
         }
@@ -160,6 +165,12 @@ class CountryViewModel @Inject constructor(
         coverageJob = viewModelScope.launch {
             observeAreaCoverage(AreaKey.Country(iso2)).collectLatest { coverage ->
                 _state.update { if (it.iso2 == iso2) it.copy(coverage = coverage) else it }
+            }
+        }
+        statsJob?.cancel()
+        statsJob = viewModelScope.launch {
+            observeCollectionStats(AreaKey.Country(iso2)).collectLatest { stats ->
+                _state.update { if (it.iso2 == iso2) it.copy(stats = stats) else it }
             }
         }
     }

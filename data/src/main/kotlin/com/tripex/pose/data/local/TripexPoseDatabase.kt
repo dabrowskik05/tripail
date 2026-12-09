@@ -32,4 +32,6 @@ internal abstract class TripexPoseDatabase : RoomDatabase() {
     abstract fun trailPointDao(): TrailPointDao
 
     abstract fun flightArcDao(): FlightArcDao
+
+    abstract fun countryStampDao(): CountryStampDao
 }

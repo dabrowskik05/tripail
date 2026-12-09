@@ -3,6 +3,7 @@ package com.tripex.pose.ui.explore
 import com.tripex.pose.domain.geo.AreaCoverage
 import com.tripex.pose.domain.geo.GeoBounds
 import com.tripex.pose.domain.geo.atlas.AreaKey
+import com.tripex.pose.domain.usecase.CollectionStats
 
 object RegionContract {
 
@@ -13,6 +14,7 @@ object RegionContract {
         val flag: String = CountryFlag.FALLBACK,
         val bounds: GeoBounds? = null,
         val coverage: AreaCoverage = AreaCoverage.Unavailable,
+        val stats: CollectionStats = CollectionStats(),
         val isUnlocking: Boolean = false,
         val isUnlocked: Boolean = false,
         val map: BoundaryMapState = BoundaryMapState(),

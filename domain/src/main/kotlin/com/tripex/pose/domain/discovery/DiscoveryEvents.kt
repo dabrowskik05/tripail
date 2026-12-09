@@ -15,7 +15,17 @@ sealed interface DiscoveryEvent {
         val radiusMeters: Double,
     ) : DiscoveryEvent
 
-    data class CountryEntered(val iso2: String, val name: String) : DiscoveryEvent
+    /**
+     * The player stepped over a border for the first time (E8) — a stamp goes into the passport.
+     *
+     * @param continentId colour of the stamp's ink; `null` when the bundle does not say.
+     */
+    data class CountryEntered(
+        val iso2: String,
+        val name: String,
+        val continentId: String? = null,
+        val atMs: Long = System.currentTimeMillis(),
+    ) : DiscoveryEvent
 }
 
 /**
