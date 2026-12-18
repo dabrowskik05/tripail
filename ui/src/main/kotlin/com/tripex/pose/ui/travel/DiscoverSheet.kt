@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -43,6 +44,7 @@ internal fun DiscoverSheet(
     onJustHere: () -> Unit,
     onStartTravel: () -> Unit,
     onStopTravel: () -> Unit,
+    onNearby: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val cartoon = LocalCartoonStyle.current
@@ -92,6 +94,13 @@ internal fun DiscoverSheet(
                     },
                 )
             }
+            // A link, not a third big choice: what is worth seeing that the map has not shown yet.
+            TextButton(onClick = {
+                onDismiss()
+                onNearby()
+            }) {
+                Text(stringResource(R.string.nearby_title), color = cartoon.inkPrimary)
+            }
         }
     }
 }
@@ -106,7 +115,8 @@ private fun SheetRow(
     val cartoon = LocalCartoonStyle.current
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = Color.White.copy(alpha = 0.6f),
+        // A tint of the ink, not white: white rows would glare on the navy sheet at night.
+        color = cartoon.inkPrimary.copy(alpha = 0.06f),
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)

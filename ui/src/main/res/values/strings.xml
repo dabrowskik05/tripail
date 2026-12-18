@@ -96,6 +96,18 @@
         <item quantity="other">%d dniach</item>
     </plurals>
     <string name="settings_travel_never">Bez limitu</string>
+    <plurals name="settings_travel_chip">
+        <item quantity="one">%d dzień</item>
+        <item quantity="few">%d dni</item>
+        <item quantity="many">%d dni</item>
+        <item quantity="other">%d dnia</item>
+    </plurals>
+    <string name="settings_map_look">Wygląd mapy</string>
+    <string name="settings_night_auto">Automatycznie</string>
+    <string name="settings_night_off">Dzień</string>
+    <string name="settings_night_on">Noc</string>
+    <string name="settings_sound">Dźwięk</string>
+    <string name="settings_vibration">Wibracja</string>
     <string name="settings_import_photos">Uzupełnij ze zdjęć</string>
     <string name="settings_import_google">Wczytaj z Google</string>
     <string name="import_title">Wczytaj podróże</string>
@@ -131,4 +143,17 @@
     <string name="import_stopped">Przerwano. To, co już wczytano, zostaje.</string>
     <string name="import_card_title">Masz już za sobą podróże? Wczytaj je ze zdjęć.</string>
     <string name="import_card_accept">Wczytaj</string>
+    <string name="history_play">Moja historia</string>
+    <string name="nearby_title">W okolicy</string>
+    <string name="nearby_see_here">Co tu zobaczyć</string>
+    <string name="nearby_more">Więcej</string>
+    <string name="nearby_empty">Nic ciekawego w pobliżu.</string>
+    <string name="nearby_offline">Brak internetu — spróbuj później.</string>
+    <string name="nearby_distance_m">%d m stąd</string>
+    <string name="nearby_distance_km">%d km stąd</string>
+    <string name="note_add">Dopisz, co tu było fajne</string>
+    <string name="note_title">Twoja notatka</string>
+    <string name="note_hint">Kilka słów dla siebie</string>
+    <string name="note_share">Udostępnij</string>
+    <string name="note_share_text">%1$s — moje notatki:\n%2$s</string>
 </resources>

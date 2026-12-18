@@ -84,9 +84,16 @@ private const val DISCOVERED_DOTS = "discovered-dots"
 private const val FLIGHTS_SOURCE = "flights"
 private const val FLIGHTS_LINE = "flights-line"
 private const val FLIGHTS_MAX_ZOOM = 8f
+
+/** Warm lights over discovered towns, only by night (E10). */
+private const val LANTERN_SOURCE = "lanterns"
+private const val LANTERN_GLOW = "lantern-glow"
+private const val LANTERN_CORE = "lantern-core"
+private const val LANTERN_GLOW_OPACITY = 0.8f
+private const val LANTERN_CORE_OPACITY = 0.95f
 private val FOG_LAYERS = arrayOf(
     FOG_LIGHT_FILL, FOG_DENSE_FILL, FOG_FAR_FILL, FOG_SOFT, FOG_WASH, FOG_INK, FOG_DENSE_EDGE, FOG_FAR_EDGE,
-    DISCOVERED_DOTS, REVEAL_COVER_FILL, FLIGHTS_LINE,
+    LANTERN_GLOW, LANTERN_CORE, DISCOVERED_DOTS, REVEAL_COVER_FILL, FLIGHTS_LINE,
 )
 
 /** The World floor (E7): plain sea under seven coloured continents, nothing else. */
@@ -343,9 +350,10 @@ internal fun TripailMapSurface(
     }
 
     // Discovering ground rewrites only the wash geometry.
-    LaunchedEffect(style, host.fog) {
+    LaunchedEffect(style, host.fog, host.fogOverride) {
         val loaded = style ?: return@LaunchedEffect
-        val fog = host.fog ?: return@LaunchedEffect
+        // "My story" draws its own frames of the fog instead of the live one (E10).
+        val fog = host.fogOverride ?: host.fog ?: return@LaunchedEffect
         loaded.getSourceAs<GeoJsonSource>(FOG_DENSE_SOURCE)?.setGeoJson(fog.dense)
         loaded.getSourceAs<GeoJsonSource>(FOG_LIGHT_SOURCE)?.setGeoJson(fog.light)
         loaded.getSourceAs<GeoJsonSource>(FOG_CLEAR_SOURCE)?.setGeoJson(fog.clear)
@@ -356,6 +364,11 @@ internal fun TripailMapSurface(
         val loaded = style ?: return@LaunchedEffect
         loaded.getSourceAs<GeoJsonSource>(DISCOVERED_SOURCE)
             ?.setGeoJson(host.discoveredPlaces ?: EMPTY_FEATURES)
+    }
+
+    LaunchedEffect(style, host.lanterns) {
+        val loaded = style ?: return@LaunchedEffect
+        loaded.getSourceAs<GeoJsonSource>(LANTERN_SOURCE)?.setGeoJson(host.lanterns ?: EMPTY_FEATURES)
     }
 
     LaunchedEffect(style, host.flights) {
@@ -672,6 +685,27 @@ private fun addFogLayers(style: Style, reveal: com.tripex.pose.ui.theme.RevealSt
             PropertyFactory.lineWidth(byZoom(2f to 4f, 6f to 14f)),
             PropertyFactory.lineBlur(byZoom(2f to 4f, 6f to 14f)),
         ),
+        // Lanterns: a soft glow whose size follows the town's, and a warm bright core. Both
+        // start invisible; the night palette switches them on.
+        CircleLayer(LANTERN_GLOW, LANTERN_SOURCE).withProperties(
+            PropertyFactory.circleColor("#FFB84D"),
+            PropertyFactory.circleBlur(1f),
+            PropertyFactory.circleOpacity(0f),
+            PropertyFactory.circleRadius(
+                Expression.interpolate(
+                    Expression.exponential(2f),
+                    Expression.zoom(),
+                    Expression.stop(6f, Expression.product(Expression.get("r"), Expression.literal(4f))),
+                    Expression.stop(12f, Expression.product(Expression.get("r"), Expression.literal(256f))),
+                ),
+            ),
+        ),
+        CircleLayer(LANTERN_CORE, LANTERN_SOURCE).withProperties(
+            PropertyFactory.circleColor("#FFE3A3"),
+            PropertyFactory.circleBlur(0.6f),
+            PropertyFactory.circleOpacity(0f),
+            PropertyFactory.circleRadius(byZoom(6f to 4f, 12f to 12f)),
+        ),
         // A discovered city: a small dot in its continent's colour, ringed in white.
         CircleLayer(DISCOVERED_DOTS, DISCOVERED_SOURCE).withProperties(
             PropertyFactory.circleRadius(5f),
@@ -695,6 +729,7 @@ private fun addFogLayers(style: Style, reveal: com.tripex.pose.ui.theme.RevealSt
     )
     style.addSource(GeoJsonSource(FLIGHTS_SOURCE, EMPTY_FEATURES))
     style.addSource(GeoJsonSource(DISCOVERED_SOURCE, EMPTY_FEATURES))
+    style.addSource(GeoJsonSource(LANTERN_SOURCE, EMPTY_FEATURES))
     style.addSource(GeoJsonSource(REVEAL_COVER_SOURCE, EMPTY_FEATURES))
     val firstSymbol = labelsStartId(style)
     for (layer in layers) {
@@ -729,9 +764,28 @@ private fun applyFogPalette(
     for (id in arrayOf(FOG_SOFT, FOG_DENSE_EDGE, FOG_FAR_EDGE)) {
         (style.getLayer(id) as? LineLayer)?.setProperties(PropertyFactory.lineColor(paper))
     }
-    (style.getLayer(FOG_INK) as? LineLayer)?.setProperties(PropertyFactory.lineColor(reveal.ink(night)))
+    // P1: against the navy the veil and the soft band read far stronger than by day, and the
+    // gold edge of the fog all but disappeared. A fainter veil, a thicker brighter edge.
+    val veil = reveal.lightOpacity(night)
+    (style.getLayer(FOG_LIGHT_FILL) as? FillLayer)
+        ?.setProperties(PropertyFactory.fillOpacity(lodOpacity(veil, near = true)))
+    (style.getLayer(FOG_SOFT) as? LineLayer)
+        ?.setProperties(PropertyFactory.lineOpacity(lodOpacity(veil, near = true)))
+    (style.getLayer(FOG_INK) as? LineLayer)?.setProperties(
+        PropertyFactory.lineColor(reveal.ink(night)),
+        PropertyFactory.lineOpacity(lodOpacity(if (night) 0.95f else 0.6f, near = true)),
+        PropertyFactory.lineWidth(if (night) byZoom(6f to 1.3f, 12f to 2.8f) else byZoom(6f to 0.6f, 12f to 1.4f)),
+    )
     (style.getLayer(FLIGHTS_LINE) as? LineLayer)?.setProperties(PropertyFactory.lineColor(reveal.ink(night)))
-    (style.getLayer(FOG_WASH) as? LineLayer)?.setProperties(PropertyFactory.lineColor(reveal.inkWash(night)))
+    (style.getLayer(FOG_WASH) as? LineLayer)?.setProperties(
+        PropertyFactory.lineColor(reveal.inkWash(night)),
+        PropertyFactory.lineOpacity(lodOpacity(if (night) 0.45f else 0.25f, near = true)),
+    )
+    // Lanterns are a night thing: by day the layers exist but draw nothing.
+    (style.getLayer(LANTERN_GLOW) as? CircleLayer)
+        ?.setProperties(PropertyFactory.circleOpacity(if (night) LANTERN_GLOW_OPACITY else 0f))
+    (style.getLayer(LANTERN_CORE) as? CircleLayer)
+        ?.setProperties(PropertyFactory.circleOpacity(if (night) LANTERN_CORE_OPACITY else 0f))
 }
 
 /**

@@ -65,7 +65,14 @@ import com.tripex.pose.ui.map.components.PlaceDetailSheet
 import com.tripex.pose.ui.map.components.SearchSuggestions
 import com.tripex.pose.ui.navigation.Continent
 import com.tripex.pose.ui.navigation.Country
+import com.tripex.pose.ui.history.HistoryOverlay
+import com.tripex.pose.ui.history.HistoryPlaybackViewModel
 import com.tripex.pose.ui.importer.ImportHintCard
+import com.tripex.pose.ui.nearby.NearbyRequest
+import com.tripex.pose.ui.nearby.NearbySheet
+import com.tripex.pose.ui.nearby.NearbyViewModel
+import com.tripex.pose.ui.map.components.PlaceNoteViewModel
+import androidx.compose.ui.res.stringResource
 import com.tripex.pose.ui.importer.ImportHintViewModel
 import com.tripex.pose.ui.navigation.Import
 import com.tripex.pose.ui.navigation.MapView
@@ -82,7 +89,15 @@ import com.tripex.pose.ui.settings.ProvideAppLanguage
 import com.tripex.pose.ui.shell.chrome.AppChromeState
 import com.tripex.pose.ui.shell.chrome.TripailSideActions
 import com.tripex.pose.ui.shell.chrome.TripailTopBar
+import com.tripex.pose.ui.theme.CartoonStyle
 import com.tripex.pose.ui.theme.LocalCartoonStyle
+import com.tripex.pose.ui.theme.night
+import com.tripex.pose.domain.settings.NightMode
+import com.tripex.pose.ui.celebration.DiscoverySound
+import com.tripex.pose.ui.celebration.Haptics
+import com.tripex.pose.ui.settings.AppSettingsViewModel
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import kotlinx.coroutines.flow.collectLatest
 
 /**
@@ -110,7 +125,24 @@ fun TripailApp() {
     // place before the first string is resolved, or the first frame renders in the other one
     // and corrects itself visibly (V3.5.6).
     ProvideAppLanguage(language) {
-        TripailContent(language = language)
+        // Day or night for the whole app: the cards, the map's fog and the lanterns all follow
+        // this one value (E10). "Automatic" is the phone's own dark mode.
+        val settingsViewModel: AppSettingsViewModel = hiltViewModel()
+        val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
+        val night = when (settings.nightMode) {
+            NightMode.AUTO -> isSystemInDarkTheme()
+            NightMode.ON -> true
+            NightMode.OFF -> false
+        }
+        SideEffect {
+            DiscoverySound.enabled = settings.sound
+            Haptics.enabled = settings.vibration
+        }
+        CompositionLocalProvider(
+            LocalCartoonStyle provides if (night) CartoonStyle().night() else CartoonStyle(),
+        ) {
+            TripailContent(language = language, night = night)
+        }
     }
 }
 
@@ -121,7 +153,7 @@ fun TripailApp() {
  * and a composable cannot provide a local to itself.
  */
 @Composable
-private fun TripailContent(language: AppLanguage) {
+private fun TripailContent(language: AppLanguage, night: Boolean) {
     val hostViewModel: MapHostViewModel = hiltViewModel()
     val searchViewModel: SearchViewModel = hiltViewModel()
     val mapHost = remember { MapHostState() }
@@ -139,6 +171,8 @@ private fun TripailContent(language: AppLanguage) {
 
     val discoveredPlaces by hostViewModel.discoveredPlaces.collectAsStateWithLifecycle()
     LaunchedEffect(discoveredPlaces) { mapHost.discoveredPlaces = discoveredPlaces }
+    val lanterns by hostViewModel.lanterns.collectAsStateWithLifecycle()
+    LaunchedEffect(lanterns) { mapHost.lanterns = lanterns }
     val flights by hostViewModel.flights.collectAsStateWithLifecycle()
     LaunchedEffect(flights) { mapHost.flights = flights }
 
@@ -161,6 +195,21 @@ private fun TripailContent(language: AppLanguage) {
         }
     }
 
+    // "My story": while it plays, the map draws its frames instead of the live fog (E10).
+    val playbackViewModel: HistoryPlaybackViewModel = hiltViewModel()
+    val playbackFrame by playbackViewModel.frame.collectAsStateWithLifecycle()
+    LaunchedEffect(playbackFrame) { mapHost.fogOverride = playbackFrame?.fog }
+    LaunchedEffect(playbackViewModel) {
+        playbackViewModel.camera.collect { mapHost.flyTo(it, animate = true) }
+    }
+
+    // "Nearby / what to see" and the note on a town (E10).
+    val nearbyViewModel: NearbyViewModel = hiltViewModel()
+    val nearbyState by nearbyViewModel.state.collectAsStateWithLifecycle()
+    var nearbyRequest by remember { mutableStateOf<NearbyRequest?>(null) }
+    val noteViewModel: PlaceNoteViewModel = hiltViewModel()
+    val note by noteViewModel.text.collectAsStateWithLifecycle()
+
     // Discoveries while the app is on screen: the map's cover starts at once, the name and the
     // burst wait their turn. In the background nobody collects, so nothing piles up (E5).
     val celebrations = remember { CelebrationQueue() }
@@ -175,7 +224,6 @@ private fun TripailContent(language: AppLanguage) {
             }
         }
     }
-    val night = isSystemInDarkTheme()
 
     LaunchedEffect(searchViewModel) {
         searchViewModel.effects.collectLatest { effect ->
@@ -282,7 +330,12 @@ private fun TripailContent(language: AppLanguage) {
                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             }
         }
-        TripailNavHost(navController = navController, mapHost = mapHost, chrome = chrome)
+        TripailNavHost(
+            navController = navController,
+            mapHost = mapHost,
+            chrome = chrome,
+            onPlayHistory = playbackViewModel::play,
+        )
 
         // Registered after the NavHost on purpose: the most recently added callback wins, and
         // with it first the NavHost's own back handling took the gesture — so the system gesture
@@ -290,7 +343,7 @@ private fun TripailContent(language: AppLanguage) {
         BackHandler(enabled = chrome.isVisible, onBack = onBack)
 
         AnimatedVisibility(
-            visible = chrome.isVisible,
+            visible = chrome.isVisible && playbackFrame == null,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier.align(Alignment.TopCenter),
@@ -368,14 +421,27 @@ private fun TripailContent(language: AppLanguage) {
         // before it staying lit behind the city's sheet.
         val placeCountry = selection?.takeIf { it.target is RevealTarget.Circle }?.countryIso2
         LaunchedEffect(placeCountry) { mapHost.focusPlaceCountry(placeCountry) }
+        LaunchedEffect(selection?.target) {
+            (selection?.target as? RevealTarget.Circle)?.let { noteViewModel.open(it.place) }
+        }
         val bottomPanel: BottomPanel? = when {
-            selection != null -> BottomPanel(key = Triple(selection.label, selection.latitude, selection.longitude)) {
+            // Only on the map: the place sheet used to stay on top of the settings and the passport.
+            playbackFrame != null -> null
+            selection != null && showsMap -> BottomPanel(key = Triple(selection.label, selection.latitude, selection.longitude)) {
                 PlaceDetailSheet(
                     selection = selection,
                     isApplying = searchState.isApplying,
                     onReveal = { searchViewModel.onIntent(SearchContract.Intent.Reveal) },
                     onCover = { searchViewModel.onIntent(SearchContract.Intent.Cover) },
                     onUndoMistake = { searchViewModel.onIntent(SearchContract.Intent.UndoMistake) },
+                    onSights = {
+                        val request = NearbyRequest.Town(selection.label, selection.latitude, selection.longitude)
+                        nearbyRequest = request
+                        nearbyViewModel.load(request)
+                    },
+                    note = note,
+                    onNoteChange = noteViewModel::edit,
+                    onNoteSaved = noteViewModel::save,
                 )
             }
             showsMap && mapHost.isReady -> mapHost.levelPanel
@@ -430,13 +496,17 @@ private fun TripailContent(language: AppLanguage) {
             // Rides on top of the bottom card, so it moves with it.
             TravelControls(
                 state = travelState,
-                showButton = mapUp && !chrome.isSearchOpen &&
+                showButton = mapUp && !chrome.isSearchOpen && playbackFrame == null &&
                     backStackEntry?.destination?.hasRoute<World>() != true,
                 onJustHere = travelViewModel::discoverHere,
                 onStartTravel = travelViewModel::startTravel,
                 onStopTravel = travelViewModel::stopTravel,
                 onDismissHint = travelViewModel::dismissTripHint,
                 onMessageShown = travelViewModel::clearMessage,
+                onOpenNearby = {
+                    nearbyRequest = NearbyRequest.Player
+                    nearbyViewModel.load(NearbyRequest.Player)
+                },
             )
             AnimatedContent(
                 targetState = bottomPanel,
@@ -446,6 +516,35 @@ private fun TripailContent(language: AppLanguage) {
                 label = "bottom-panel",
                 modifier = Modifier.fillMaxWidth(),
             ) { panel -> panel?.content?.invoke() }
+        }
+
+        // The story: the month written large, and a touch anywhere ends it.
+        playbackFrame?.let { frame ->
+            HistoryOverlay(label = frame.label, onStop = playbackViewModel::stop)
+        }
+
+        nearbyRequest?.let { request ->
+            NearbySheet(
+                title = when (request) {
+                    NearbyRequest.Player -> stringResource(R.string.nearby_title)
+                    is NearbyRequest.Town -> request.name
+                },
+                state = nearbyState,
+                onPick = { item ->
+                    nearbyRequest = null
+                    // The player chose where to look, so the camera may fly there.
+                    mapHost.flyTo(
+                        GeoBounds(
+                            north = item.place.latitude + NEARBY_SPAN_DEG,
+                            south = item.place.latitude - NEARBY_SPAN_DEG,
+                            east = item.place.longitude + NEARBY_SPAN_DEG,
+                            west = item.place.longitude - NEARBY_SPAN_DEG,
+                        ),
+                        animate = true,
+                    )
+                },
+                onDismiss = { nearbyRequest = null },
+            )
         }
 
         // Above the cards, below the dialogs; takes no touches.
@@ -468,6 +567,9 @@ private fun TripailContent(language: AppLanguage) {
 }
 
 private const val MAP_FADE_MILLIS = 320
+
+/** A picked sight is framed a few streets across. */
+private const val NEARBY_SPAN_DEG = 0.02
 
 /** "Just here" frames a few streets around the player. */
 private const val HERE_SPAN_DEG = 0.03

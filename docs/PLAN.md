@@ -232,8 +232,20 @@ Cel: wczytanie dawnych podróży — ze zdjęć (opcja główna) i z eksportu Os
 
 **Emulator:** `adb push` pliku testowego `Timeline.json` do `/sdcard/Download/`, przejście przez systemowy wybór pliku, zrzut wyniku i mapy. **Zdjęć z GPS nie da się wiarygodnie przygotować na emulatorze** — zaznacz w podsumowaniu „import ze zdjęć: tylko testy jednostkowe, do sprawdzenia na telefonie”. Prawdziwego eksportu Google też nie mamy — napisać to użytkownikowi wprost.
 
-### [ ] E10. Dodatki
+### [x] E10. Dodatki — **zrobione 2026-12-18** (paczka 3)
 Cel: tryb nocny z lampionami, jeden panel „W okolicy / co tu zobaczyć”, notatki do miejsc, „Moja historia” (▶), ekran ustawień. Zakres = instrukcja niżej. **Przy okazji poprawki z §2b: P1, P2, P6.**
+**Wynik:** build + testy OK (`ObserveNearbyUseCaseTest`, `WikipediaResponseDecodingTest`, `PlaceNoteDaoTest`, `AppSettingsDataStoreTest`). Sprawdzone na emulatorze: noc (granatowe karty, kremowy tekst, złoty pasek), ustawienia (5 pozycji + dwa wiersze importu), „W okolicy” dla Warszawy na prawdziwej Wikipedii (3 pozycje z miniaturami + „Więcej”), „Moja historia” (miesiąc zmienia się do dziś, dotknięcie kończy). Pieczatka Polski ma datę 03.2024 z importu (data przesunięta na wcześniejszą).
+**Decyzje / odstępstwa:**
+- „Dni auto-wyłączenia” zostają w `TrackingIntentRepository` (tam były od E6) — `AppSettingsRepository` ma tylko dźwięk, wibrację i tryb nocny.
+- Ustawienia: chipy zamiast list radio (młodsze, wszystko na jednym ekranie). Wiersze importu pod kreską.
+- Noc = `CartoonStyle.night()` (karta `#1C2038`, tekst `#F3EBDD`, złoty akcent); cała apka bierze `night` z jednego miejsca (`TripailApp`), także mgła i lampiony. P1: nocą welon `lightOpacityNight` 0.12, złoty brzeg grubszy i jasniejszy. P2: podpis kontynentu stoi teraz na karcie (`PanelCard`), nie na mgle.
+- Lampiony: poświata nocna kolor `#FFB84D`, krycie podniesione z 0.55 do **0.8** (z bliska ledwo widać — plan to przewidywał), jądro `#FFE3A3`. Z daleka (zoom ~5) dobrze widoczne; z bliska subtelne.
+- „W okolicy”: filtr jednostek administracyjnych po początku opisu („Village in…”, „County in…”, diecezje, gminy). Sprawdzone zapytaniem w 3 miejscach: Kraków i Siena dobre; wieś pod Łowiczem zwracała powiat/gminę/diecezę z opisem (stary filtr „bez zdjęcia i bez opisu” ich nie łapał) — stąd dodatkowy filtr. Miniatury ładowane bez Coil (`URL` + `LruCache` 24).
+- Wikipedia ma własnego klienta HTTP z `User-Agent: Tripail/2.0 (Android)`; współdzielony klient Photona podpisuje się adresem kontaktowym i tam nic z tego nie wycieka.
+- „Moja historia”: klatka wybierana według **zegara**, nie licznika (wolna klatka = pominięte kolejne, „krok > 200 ms” rozwiązuje się samo); jeden `FogComposer` na całe odtwarzanie (`ObserveFogGeoJsonUseCase.snapshot(input, until, composer)`); w trakcie chowa się pasek i dolna karta. Przycisk ▶ jest w Paszporcie (tylko gdy są pieczatki).
+- P6: kraj i region kliknięty na mapie trafiają do „Ostatnich” (`rememberCountry/rememberRegion`). Region zapamiętany ze środkiem ramki — przy wklęsłym regionie środek może wypaść poza nim i chip nie otworzy go po kliknięciu (kraj działa zawsze, bo ma kod).
+- Naprawione przy okazji: karta miasta zostawała nad ekranem Ustawień/Paszportu — panel miejsca jest teraz tylko na mapie.
+- **Nie sprawdzone:** notatka (zapis przy utracie fokusu) tylko testem DAO; udostępnianie notatki; wibracja i dźwięk w ustawieniach (przełączniki wpięte w `Haptics.enabled`/`DiscoverySound.enabled`, bez sprawdzenia na telefonie).
 
 #### E10 — instrukcja wykonawcza (zakres po zmianach 7 i 12)
 **Model: Sonnet** — kilka małych, niezależnych funkcji; wyjątek: „Moja historia” (wydajność kompozytora) — jeśli się tnie, oddać Opusowi.

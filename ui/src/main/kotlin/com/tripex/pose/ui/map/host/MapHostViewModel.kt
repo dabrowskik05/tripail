@@ -96,6 +96,23 @@ class MapHostViewModel @Inject constructor(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /**
+     * Night lanterns: one point per discovered town, with `r` = its radius in km / 40, which is
+     * what the glow's size is scaled from (E10).
+     */
+    val lanterns: StateFlow<String?> = unlockedPlaces.observeAll()
+        .map<List<UnlockedPlaceRepository.UnlockedPlace>, String?> { places ->
+            val features = places.joinToString(",") { place ->
+                val r = String.format(Locale.ROOT, "%.4f", place.radiusMeters / METERS_PER_KM / LANTERN_KM_PER_UNIT)
+                """{"type":"Feature","properties":{"r":$r},"geometry":""" +
+                    """{"type":"Point","coordinates":[${place.longitude},${place.latitude}]}}"""
+            }
+            """{"type":"FeatureCollection","features":[$features]}"""
+        }
+        .catch { emit(null) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     val styleUri: String = mapStyleProvider.styleUri()
 
     private val _boundarySourceUri = MutableStateFlow(tilesProvider.styleSourceUri())
@@ -126,6 +143,8 @@ class MapHostViewModel @Inject constructor(
 
     private companion object {
         val DEFAULT_DOT = androidx.compose.ui.graphics.Color(0xFF4A8B80)
+        const val METERS_PER_KM = 1_000.0
+        const val LANTERN_KM_PER_UNIT = 40.0
         const val STOP_TIMEOUT_MS = 5_000L
         const val RETRY_MS = 15_000L
     }

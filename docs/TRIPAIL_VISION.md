@@ -230,6 +230,19 @@ Stary opis:
   i angielskiego obejmuje UI **oraz dane MapTilera** — dynamiczna zmiana tagów
   `name:pl` / `name:en`. Wybór dostępny przy pierwszym uruchomieniu i w
   Ustawieniach. Kafle granic niosą `name_pl` z Natural Earth dla ADM0 i ADM1.
+- **Noc, ustawienia, „W okolicy”, notatki, „Moja historia”** *(aktualizacja 2026-12-18, E10 i E9)*:
+  - Ustawienia to pięć rzeczy: język, wygląd mapy (automatycznie / dzień / noc), dźwięk,
+    wibracja, po ilu dniach podróż sama się wyłącza; pod kreską wczytywanie podróży (zdjęcia,
+    plik Google). Nie ma przełącznika „tryb spokojny” — spokój jest domyślny.
+  - Noc zmienia też karty i paski (granat, kremowy tekst, złoty akcent) oraz zapala
+    lampiony nad odkrytymi miastami.
+  - Jeden panel „W okolicy / co tu zobaczyć”: najwyżej 3 miejsca, „Więcej” rozwija do 10.
+    Dane z Wikipedii, nic o graczu nie jest wysyłane.
+  - Notatka do odkrytego miasta (tylko na telefonie, można ją udostępnić tekstem).
+  - „Moja historia” (▶ w Paszporcie): mapa odtwarza się od pierwszego odkrycia do dziś w ok. 12 s;
+    dotknięcie kończy.
+  - Wczytywanie dawnych podróży: ze zdjęć (opcja główna) i z eksportu Osi czasu Google; zostaje
+    na telefonie; zdjęcia dopiero po kliknięciu „Ze zdjęć”.
 - **Pasek postępu zawsze** *(aktualizacja 2026-09-22)*: panel postępu nigdy nie
   pokazuje komunikatu o braku danych. Brakujące dane dają **0 %** i normalny
   pasek postępu.

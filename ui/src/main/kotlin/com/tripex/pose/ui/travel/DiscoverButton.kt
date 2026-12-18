@@ -59,6 +59,7 @@ internal fun TravelControls(
     onStopTravel: () -> Unit,
     onDismissHint: () -> Unit,
     onMessageShown: () -> Unit,
+    onOpenNearby: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -143,6 +144,8 @@ internal fun TravelControls(
             onJustHere = { withLocation(onJustHere) },
             onStartTravel = { startTrip() },
             onStopTravel = onStopTravel,
+            // "Nearby" needs the player's position, so it asks for location like the other two.
+            onNearby = { withLocation(onOpenNearby) },
             onDismiss = { sheetOpen = false },
         )
     }

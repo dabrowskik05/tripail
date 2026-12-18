@@ -35,6 +35,12 @@ internal abstract class SettingsModule {
 
     @Binds
     @Singleton
+    abstract fun bindAppSettings(
+        impl: com.tripex.pose.data.settings.AppSettingsDataStore,
+    ): com.tripex.pose.domain.settings.AppSettingsRepository
+
+    @Binds
+    @Singleton
     abstract fun bindRecentPlaces(
         impl: com.tripex.pose.data.settings.RecentPlacesStore,
     ): com.tripex.pose.domain.settings.RecentPlacesRepository

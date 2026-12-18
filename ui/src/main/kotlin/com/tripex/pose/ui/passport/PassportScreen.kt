@@ -9,7 +9,11 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,18 +55,20 @@ private val CHROME_CLEARANCE = 88.dp
 internal fun PassportRoute(
     chrome: AppChromeState,
     onBack: () -> Unit,
+    onPlayHistory: () -> Unit,
     viewModel: PassportViewModel = hiltViewModel(),
 ) {
     val pages by viewModel.pages.collectAsStateWithLifecycle()
 
     RegisterChrome(chrome = chrome, title = stringResource(R.string.passport_title), onBack = onBack)
 
-    PassportScreen(pages = pages)
+    PassportScreen(pages = pages, onPlayHistory = onPlayHistory)
 }
 
 @Composable
-private fun PassportScreen(pages: List<StampPage>?) {
+private fun PassportScreen(pages: List<StampPage>?, onPlayHistory: () -> Unit = {}) {
     Surface(modifier = Modifier.fillMaxSize(), color = PassportPaper) {
+        Box(modifier = Modifier.fillMaxSize()) {
         when {
             // The first answer is on its way: a blank page, not a sad "nothing here".
             pages == null -> Unit
@@ -98,6 +104,26 @@ private fun PassportScreen(pages: List<StampPage>?) {
                         flag = CountryFlag.of(page.iso2),
                         date = stampDate(page.firstAt),
                         ink = stampInk(page.continent),
+                    )
+                }
+            }
+        }
+            // "My story": the map told again from the first place to today. Only with something
+            // to tell.
+            if (!pages.isNullOrEmpty()) {
+                TextButton(
+                    onClick = onPlayHistory,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .safeDrawingPadding()
+                        .padding(bottom = 12.dp),
+                ) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = PassportInk)
+                    Text(
+                        text = stringResource(R.string.history_play),
+                        color = PassportInk,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(start = 8.dp),
                     )
                 }
             }

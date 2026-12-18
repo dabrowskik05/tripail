@@ -26,6 +26,17 @@ class MapHostState {
     var fog: com.tripex.pose.domain.geo.FogLayers? by mutableStateOf(null)
         internal set
 
+    /**
+     * A frame of "My story": while set, the map draws this fog instead of the live one (E10).
+     * `null` brings the present back.
+     */
+    var fogOverride: com.tripex.pose.domain.geo.FogLayers? by mutableStateOf(null)
+        internal set
+
+    /** Discovered towns as points with a size, for the night lanterns (E10). */
+    var lanterns: String? by mutableStateOf(null)
+        internal set
+
     /** Discovered cities as GeoJSON points for the small coloured dots (E5). */
     var discoveredPlaces: String? by mutableStateOf(null)
         internal set

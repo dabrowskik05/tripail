@@ -48,6 +48,7 @@ class ContinentViewModel @Inject constructor(
     private val trackingSession: TrackingSessionRepository,
     private val locationTracker: LocationTracker,
     private val observeCollectionStats: ObserveCollectionStatsUseCase,
+    private val recentPlaces: com.tripex.pose.domain.settings.RecentPlacesRepository,
     private val logger: Logger,
 ) : ViewModel() {
 
@@ -119,6 +120,7 @@ class ContinentViewModel @Inject constructor(
                 // Main landmass only — the full extent would fly the camera out over the ocean.
                 val bounds = GeometryOps.mainlandBounds(rings)
                 logger.i(TAG, "Country ${tap.featureId} bbox=$bounds")
+                recentPlaces.rememberCountry(tap.featureId, AreaLabels.country(tap.featureId, tap.name), bounds)
                 _effects.send(ContinentContract.Effect.OpenCountry(tap.featureId, bounds))
             } finally {
                 _state.update { it.copy(isResolving = false) }

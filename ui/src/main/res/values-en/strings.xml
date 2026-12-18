@@ -88,6 +88,16 @@
         <item quantity="other">%d days</item>
     </plurals>
     <string name="settings_travel_never">No limit</string>
+    <plurals name="settings_travel_chip">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="settings_map_look">Map look</string>
+    <string name="settings_night_auto">Automatic</string>
+    <string name="settings_night_off">Day</string>
+    <string name="settings_night_on">Night</string>
+    <string name="settings_sound">Sound</string>
+    <string name="settings_vibration">Vibration</string>
     <string name="settings_import_photos">Fill in from photos</string>
     <string name="settings_import_google">Load from Google</string>
     <string name="import_title">Load past trips</string>
@@ -119,4 +129,17 @@
     <string name="import_stopped">Stopped. What was already loaded stays.</string>
     <string name="import_card_title">Travelled before? Load those trips from your photos.</string>
     <string name="import_card_accept">Load</string>
+    <string name="history_play">My story</string>
+    <string name="nearby_title">Nearby</string>
+    <string name="nearby_see_here">What to see here</string>
+    <string name="nearby_more">More</string>
+    <string name="nearby_empty">Nothing interesting nearby.</string>
+    <string name="nearby_offline">No internet — try again later.</string>
+    <string name="nearby_distance_m">%d m away</string>
+    <string name="nearby_distance_km">%d km away</string>
+    <string name="note_add">Add what was good here</string>
+    <string name="note_title">Your note</string>
+    <string name="note_hint">A few words for yourself</string>
+    <string name="note_share">Share</string>
+    <string name="note_share_text">%1$s — my notes:\n%2$s</string>
 </resources>

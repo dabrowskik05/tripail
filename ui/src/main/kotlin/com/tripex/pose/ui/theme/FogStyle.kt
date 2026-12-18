@@ -19,6 +19,8 @@ data class RevealStyle(
     val denseOpacity: Float = 0.95f,
     /** Deliberately faint: the step from clear ground to "been around here" should barely show. */
     val lightOpacity: Float = 0.2f,
+    /** At night the same veil reads much stronger against the navy, so it is fainter (P1). */
+    val lightOpacityNight: Float = 0.12f,
     val inkDay: Int = Color(0xFF4E3B26).toArgb(),
     val inkNight: Int = Color(0xFFFFD38A).toArgb(),
     val inkWashDay: Int = Color(0xFF8A6A44).toArgb(),
@@ -32,6 +34,7 @@ data class RevealStyle(
     /** Kept for the boundary layers, which borrow the paper colour. */
     val washColorArgb: Int get() = paperDay
 
+    fun lightOpacity(night: Boolean): Float = if (night) lightOpacityNight else lightOpacity
     fun paper(night: Boolean): Int = if (night) paperNight else paperDay
     fun ink(night: Boolean): Int = if (night) inkNight else inkDay
     fun inkWash(night: Boolean): Int = if (night) inkWashNight else inkWashDay

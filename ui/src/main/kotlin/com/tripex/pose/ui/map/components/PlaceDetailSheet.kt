@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,6 +57,11 @@ internal fun PlaceDetailSheet(
     modifier: Modifier = Modifier,
     /** Confirmed "That's a mistake" for an earned city. */
     onUndoMistake: () -> Unit = {},
+    /** "What to see here": opens the nearby sheet around this town (E10). */
+    onSights: () -> Unit = {},
+    note: String = "",
+    onNoteChange: (String) -> Unit = {},
+    onNoteSaved: () -> Unit = {},
 ) {
     val cartoon = LocalCartoonStyle.current
     val isCountry = selection.target is RevealTarget.Country
@@ -93,6 +100,8 @@ internal fun PlaceDetailSheet(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+
+            val ownedTown = selection.isRevealed && selection.target is RevealTarget.Circle
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -137,6 +146,20 @@ internal fun PlaceDetailSheet(
                 }
 
             }
+
+            // Only for a town that is yours: what to see around it, and a few words of your own.
+            // Both stay folded so that the sheet never grows past a short card.
+            if (ownedTown) {
+                TextButton(onClick = onSights) {
+                    Text(stringResource(R.string.nearby_see_here), color = cartoon.inkPrimary)
+                }
+                NoteSection(
+                    townName = selection.label,
+                    note = note,
+                    onNoteChange = onNoteChange,
+                    onNoteSaved = onNoteSaved,
+                )
+            }
         }
     }
 
@@ -157,6 +180,54 @@ internal fun PlaceDetailSheet(
                 }
             },
         )
+    }
+}
+
+/** "Add what was good here" — folded until opened; sharing sends it as plain text. */
+@Composable
+private fun NoteSection(
+    townName: String,
+    note: String,
+    onNoteChange: (String) -> Unit,
+    onNoteSaved: () -> Unit,
+) {
+    val cartoon = LocalCartoonStyle.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var open by remember(townName) { mutableStateOf(false) }
+    var hadFocus by remember { mutableStateOf(false) }
+    val shareText = stringResource(R.string.note_share_text, townName, note)
+
+    TextButton(onClick = { open = !open }) {
+        Text(
+            text = stringResource(if (note.isBlank()) R.string.note_add else R.string.note_title),
+            color = cartoon.inkPrimary,
+        )
+    }
+    if (open) {
+        OutlinedTextField(
+            value = note,
+            onValueChange = onNoteChange,
+            placeholder = { Text(stringResource(R.string.note_hint)) },
+            maxLines = 4,
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged {
+                    // Saved the moment the field loses focus, not on every letter.
+                    if (hadFocus && !it.isFocused) onNoteSaved()
+                    hadFocus = it.isFocused
+                },
+        )
+        if (note.isNotBlank()) {
+            TextButton(
+                onClick = {
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(android.content.Intent.EXTRA_TEXT, shareText)
+                    }
+                    context.startActivity(android.content.Intent.createChooser(send, null))
+                },
+            ) { Text(stringResource(R.string.note_share), color = cartoon.inkPrimary) }
+        }
     }
 }
 

@@ -44,4 +44,17 @@ data class CartoonStyle(
         get() = Brush.verticalGradient(listOf(skyTop, skyBottom))
 }
 
+/**
+ * The same style by night (E10): deep navy cards, warm cream text, gold as the one accent.
+ * Contrast of the text on the card is about 13:1; the gold bar on the navy track about 9:1.
+ */
+fun CartoonStyle.night(): CartoonStyle = copy(
+    inkPrimary = Color(0xFFF3EBDD),
+    paperBg = Color(0xFF1C2038),
+    accentPink = Color(0xFFFFD38A),
+    accentPinkShadow = Color(0xFFFFB84D),
+    oceanBlue = Color(0xFF141A33),
+    oceanDeep = Color(0xFF10152B),
+)
+
 val LocalCartoonStyle = staticCompositionLocalOf { CartoonStyle() }

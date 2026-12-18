@@ -52,6 +52,7 @@ class CountryViewModel @Inject constructor(
     private val observeAreaCoverage: ObserveAreaCoverageUseCase,
     private val observeCollectionStats: ObserveCollectionStatsUseCase,
     private val appLanguage: AppLanguageRepository,
+    private val recentPlaces: com.tripex.pose.domain.settings.RecentPlacesRepository,
     private val logger: Logger,
 ) : ViewModel() {
 
@@ -139,7 +140,10 @@ class CountryViewModel @Inject constructor(
                 return@launch
             }
             _state.update { if (it.iso2 == iso2) it.copy(bounds = bounds) else it }
-            if (_state.value.iso2 == iso2) frame(bounds)
+            if (_state.value.iso2 == iso2) {
+                frame(bounds)
+                recentPlaces.rememberCountry(iso2, _state.value.name, bounds)
+            }
         }
     }
 
@@ -156,6 +160,7 @@ class CountryViewModel @Inject constructor(
                 logger.w(TAG, "No geometry for region ${tap.featureId}")
                 return@launch
             }
+            recentPlaces.rememberRegion(tap.featureId, countryIso2, AreaLabels.region(tap.featureId, tap.name), bounds)
             _effects.send(CountryContract.Effect.OpenRegion(tap.featureId, countryIso2, bounds))
         }
     }

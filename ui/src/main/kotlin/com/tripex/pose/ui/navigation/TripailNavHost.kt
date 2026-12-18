@@ -67,6 +67,7 @@ fun TripailNavHost(
     mapHost: MapHostState,
     chrome: AppChromeState,
     modifier: Modifier = Modifier,
+    onPlayHistory: () -> Unit = {},
     shellViewModel: AppShellViewModel = hiltViewModel(),
 ) {
     val shellState by shellViewModel.state.collectAsStateWithLifecycle()
@@ -208,7 +209,15 @@ fun TripailNavHost(
         }
 
         composable<Passport> {
-            PassportRoute(chrome = chrome, onBack = { navController.popBackStack() })
+            PassportRoute(
+                chrome = chrome,
+                onBack = { navController.popBackStack() },
+                // The story is told on the map, so the passport closes first.
+                onPlayHistory = {
+                    navController.popBackStack()
+                    onPlayHistory()
+                },
+            )
         }
     }
 }

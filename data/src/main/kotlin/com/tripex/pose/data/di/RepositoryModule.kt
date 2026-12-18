@@ -54,6 +54,18 @@ internal abstract class RepositoryModule {
 
     @Binds
     @Singleton
+    abstract fun bindPlaceNoteRepository(
+        impl: com.tripex.pose.data.repository.PlaceNoteRepositoryImpl,
+    ): com.tripex.pose.domain.repository.PlaceNoteRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindNearbyRepository(
+        impl: com.tripex.pose.data.repository.NearbyRepositoryImpl,
+    ): com.tripex.pose.domain.repository.NearbyRepository
+
+    @Binds
+    @Singleton
     abstract fun bindCountryStampRepository(
         impl: com.tripex.pose.data.repository.CountryStampRepositoryImpl,
     ): com.tripex.pose.domain.repository.CountryStampRepository

@@ -48,6 +48,7 @@ class RegionViewModel @Inject constructor(
     private val unlockRegion: UnlockRegionUseCase,
     private val unlockedRegions: UnlockedRegionRepository,
     private val appLanguage: AppLanguageRepository,
+    private val recentPlaces: com.tripex.pose.domain.settings.RecentPlacesRepository,
 ) : ViewModel() {
 
     private val route: Region = savedStateHandle.toRoute()
@@ -177,6 +178,11 @@ class RegionViewModel @Inject constructor(
         }
         observeCoverage(regionId)
         refreshUnlocked(regionId)
+        val country = _state.value.countryIso2
+        viewModelScope.launch {
+            val bounds = boundsOf(regionId) ?: return@launch
+            recentPlaces.rememberRegion(regionId, country, AreaLabels.region(regionId, tap.name), bounds)
+        }
     }
 
     private fun observeCoverage(regionId: String) {

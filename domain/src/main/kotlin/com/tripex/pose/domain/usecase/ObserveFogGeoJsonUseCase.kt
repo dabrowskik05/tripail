@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
@@ -57,13 +58,27 @@ class ObserveFogGeoJsonUseCase
         /** Everything hidden — shown before the first database emission. */
         fun emptyWorld(): FogLayers = composer.empty()
 
-        /** The fog as it stood at [until] (epoch millis). Uses its own composer, so playback never disturbs the live cache. */
-        suspend fun snapshot(input: Snapshot, until: Long): FogLayers =
-            FogComposer().compose(
+        /**
+         * The fog as it stood at [until] (epoch millis).
+         *
+         * @param composer **one per playback**, shared by all its frames: the composer caches the
+         *   shape of every finished trip, so each later frame only builds what is new. A fresh one
+         *   per call (as this used to take) rebuilt the whole trail every time and was far too slow
+         *   to animate. It is never the live composer, so playback cannot disturb the real map.
+         */
+        suspend fun snapshot(input: Snapshot, until: Long, composer: FogComposer): FogLayers =
+            composer.compose(
                 points = input.points.filter { it.discoveredAt <= until },
                 circles = input.places.filter { it.unlockedAt <= until }.map { it.toCircle() },
                 regions = input.regions.filter { it.unlockedAt <= until }.mapNotNull { regionOf(it) },
             )
+
+        /** Everything discovered so far, read once at the start of a playback. */
+        suspend fun loadSnapshot(): Snapshot = Snapshot(
+            points = repository.observePoints().first(),
+            regions = regionRepository.observeAll().first(),
+            places = placeRepository.observeAll().first(),
+        )
 
         /** Raw material for [snapshot], loaded once per playback. */
         class Snapshot(

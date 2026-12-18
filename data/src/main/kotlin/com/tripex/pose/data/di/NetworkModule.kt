@@ -2,6 +2,7 @@ package com.tripex.pose.data.di
 
 import com.tripex.pose.data.BuildConfig
 import com.tripex.pose.data.network.PhotonGeocodingApi
+import com.tripex.pose.data.network.WikipediaApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -69,6 +70,33 @@ internal object NetworkModule {
             .addConverterFactory(json.asConverterFactory(contentType))
             .build()
             .create(PhotonGeocodingApi::class.java)
+    }
+
+    /**
+     * Wikipedia gets its own client: the shared one signs requests with a contact address for
+     * Photon, and nothing about the player goes to Wikipedia (E10).
+     */
+    @Provides
+    @Singleton
+    fun provideWikipediaApi(json: Json): WikipediaApi {
+        val client = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                chain.proceed(
+                    chain.request().newBuilder()
+                        .header("User-Agent", "Tripail/2.0 (Android)")
+                        .header("Accept", "application/json")
+                        .build(),
+                )
+            }
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .build()
+        return Retrofit.Builder()
+            .baseUrl("https://en.wikipedia.org/")
+            .client(client)
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
+            .create(WikipediaApi::class.java)
     }
 
 }
