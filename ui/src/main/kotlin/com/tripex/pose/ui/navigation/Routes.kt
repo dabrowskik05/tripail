@@ -25,6 +25,10 @@ data object Loading
 @Serializable
 data object Settings
 
+/** Bringing in past trips from photos or a Google export (E9). */
+@Serializable
+data object Import
+
 /** The passport: one stamp per country the player has been to (E8). */
 @Serializable
 data object Passport

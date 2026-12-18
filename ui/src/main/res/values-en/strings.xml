@@ -88,4 +88,35 @@
         <item quantity="other">%d days</item>
     </plurals>
     <string name="settings_travel_never">No limit</string>
+    <string name="settings_import_photos">Fill in from photos</string>
+    <string name="settings_import_google">Load from Google</string>
+    <string name="import_title">Load past trips</string>
+    <string name="import_privacy">Everything stays on your phone.</string>
+    <string name="import_from_photos">From photos</string>
+    <string name="import_from_google">From Google</string>
+    <string name="import_google_steps">1. Phone settings → Location → Location services → Timeline.\n2. Export your Timeline data.\n3. Come back here and pick the saved file.</string>
+    <string name="import_pick_file">Pick file</string>
+    <string name="import_error_file">I don\'t recognise this file. Pick a Google Timeline export (.json).</string>
+    <string name="import_error_photos">Without access to your photos I can\'t read them.</string>
+    <string name="import_error_failed">Could not load that. Try again in a moment.</string>
+    <string name="import_reading_photos">Reading photos… %1$s / %2$s</string>
+    <string name="import_reading_file">Reading the file…</string>
+    <string name="import_drawing">Drawing the map…</string>
+    <string name="import_cities">Looking for cities… %1$d/%2$d</string>
+    <string name="import_stop">Stop</string>
+    <string name="import_again">Load again</string>
+    <plurals name="import_places">
+        <item quantity="one">%1$s new place</item>
+        <item quantity="other">%1$s new places</item>
+    </plurals>
+    <string name="import_result">Uncovered %1$s and %2$s.</string>
+    <plurals name="import_stamps">
+        <item quantity="one">Added to your passport: %d country</item>
+        <item quantity="other">Added to your passport: %d countries</item>
+    </plurals>
+    <string name="import_offline_note">No internet, so I did not check cities. Load again when you are online.</string>
+    <string name="import_show_map">Show the map</string>
+    <string name="import_stopped">Stopped. What was already loaded stays.</string>
+    <string name="import_card_title">Travelled before? Load those trips from your photos.</string>
+    <string name="import_card_accept">Load</string>
 </resources>

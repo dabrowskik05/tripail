@@ -1,0 +1,18 @@
+{
+  "timelineObjects": [
+    {
+      "placeVisit": {
+        "location": { "latitudeE7": 437696000, "longitudeE7": 112556000, "name": "Florence" },
+        "duration": { "startTimestamp": "2018-07-01T10:00:00Z", "endTimestamp": "2018-07-01T14:00:00Z" }
+      }
+    },
+    {
+      "activitySegment": {
+        "startLocation": { "latitudeE7": 437696000, "longitudeE7": 112556000 },
+        "endLocation": { "latitudeE7": 434318000, "longitudeE7": 113318000 },
+        "duration": { "startTimestamp": "2018-07-01T15:00:00Z", "endTimestamp": "2018-07-01T16:30:00Z" },
+        "waypointPath": { "waypoints": [ { "latE7": 436000000, "lngE7": 112800000 } ] }
+      }
+    }
+  ]
+}

@@ -65,6 +65,9 @@ import com.tripex.pose.ui.map.components.PlaceDetailSheet
 import com.tripex.pose.ui.map.components.SearchSuggestions
 import com.tripex.pose.ui.navigation.Continent
 import com.tripex.pose.ui.navigation.Country
+import com.tripex.pose.ui.importer.ImportHintCard
+import com.tripex.pose.ui.importer.ImportHintViewModel
+import com.tripex.pose.ui.navigation.Import
 import com.tripex.pose.ui.navigation.MapView
 import com.tripex.pose.ui.navigation.Passport
 import com.tripex.pose.ui.navigation.Region
@@ -314,8 +317,10 @@ private fun TripailContent(language: AppLanguage) {
                     },
                 )
 
-                // Not on the passport: the buttons would sit on top of its right-hand column.
-                if (!chrome.isSearchOpen && backStackEntry?.destination?.hasRoute<Passport>() != true) {
+                // Not on full-screen pages of their own (passport, import): the buttons would sit
+                // on top of their content. Back is still in the bar.
+                val onOwnPage = backStackEntry?.destination?.let { it.hasRoute<Passport>() || it.hasRoute<Import>() } == true
+                if (!chrome.isSearchOpen && !onOwnPage) {
                     TripailSideActions(
                         // A toggle: pressed on the settings screen it closes it, instead of
                         // stacking another copy that needs its own Back.
@@ -404,6 +409,24 @@ private fun TripailContent(language: AppLanguage) {
                     },
                 ),
         ) {
+            // Once per install, and never together with the trip hint: one question at a time.
+            val importHint: ImportHintViewModel = hiltViewModel()
+            val importHintVisible by importHint.visible.collectAsStateWithLifecycle()
+            AnimatedVisibility(
+                visible = importHintVisible && mapUp && !chrome.isSearchOpen && !travelState.showTripHint &&
+                    backStackEntry?.destination?.hasRoute<World>() != true,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                ImportHintCard(
+                    onAccept = {
+                        importHint.answered()
+                        navController.navigate(Import) { launchSingleTop = true }
+                    },
+                    onDismiss = importHint::answered,
+                    modifier = Modifier.padding(bottom = 10.dp),
+                )
+            }
             // Rides on top of the bottom card, so it moves with it.
             TravelControls(
                 state = travelState,

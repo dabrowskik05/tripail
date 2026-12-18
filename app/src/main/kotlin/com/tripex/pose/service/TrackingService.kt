@@ -396,6 +396,7 @@ class TrackingService : Service() {
                 logger.i(TAG, "Auto-unlocked ${result.name} (r=${result.radiusMeters.toInt()} m)")
             AutoUnlockCityUseCase.Result.AlreadyOwned -> Unit
             AutoUnlockCityUseCase.Result.NothingHere -> Unit
+            AutoUnlockCityUseCase.Result.Offline -> Unit
         }
         return next
     }

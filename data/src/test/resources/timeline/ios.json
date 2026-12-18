@@ -1,0 +1,15 @@
+[
+  {
+    "startTime": "2023-08-10T10:00:00.000+02:00",
+    "endTime": "2023-08-10T11:00:00.000+02:00",
+    "visit": { "hierarchyLevel": 0, "topCandidate": { "placeLocation": "geo:50.0647,19.9450" } }
+  },
+  {
+    "startTime": "2023-08-10T11:00:00.000+02:00",
+    "endTime": "2023-08-10T11:30:00.000+02:00",
+    "timelinePath": [
+      { "point": "geo:50.0700,19.9500", "durationMinutesOffsetFromStartTime": "0" },
+      { "point": "geo:50.0800,19.9600", "durationMinutesOffsetFromStartTime": "5" }
+    ]
+  }
+]

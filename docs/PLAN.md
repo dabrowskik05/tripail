@@ -194,8 +194,16 @@ Cel: liczniki-kolekcje (miasta, regiony, kraje) i % „okolic” zamiast % powie
 
 **Emulator / zrzuty:** fixy Cieszyn (49.7497, 18.6355) → Czeski Cieszyn (49.7461, 18.6261) → animacja pieczątki CZ; karta Polski z liczbami; paszport z 2–3 pieczątkami i pusty paszport; to samo po angielsku.
 
-### [ ] E9. Import historii
+### [x] E9. Import historii — **zrobione 2026-12-18** (paczka 3)
 Cel: wczytanie dawnych podróży — ze zdjęć (opcja główna) i z eksportu Osi czasu Google (druga), wszystko lokalnie. Zakres = instrukcja niżej.
+**Wynik:** build + testy OK (`GoogleTimelineParserTest` 7 — cztery formaty + śmieci, `ImportHistoryUseCaseTest` 11, `PhotoLocationReaderTest` 6). Na emulatorze: karta „Masz już za sobą podróże?” → ekran importu → Z Google → systemowy wybór pliku → `Timeline.json` (z `data/src/test/resources/timeline/`) → „Odkryto 4 nowe miejsca i 0 miast” → „Pokaż mapę”. **Nie sprawdzone:** import ze zdjęć (tylko testy jednostkowe — do sprawdzenia na telefonie) i prawdziwy eksport Google (nie mamy; formaty wg opisów społeczności, nie dokumentacji Google).
+**Decyzje:**
+- Parser nie dopasowuje kształtów, tylko rozpoznaje, czym coś *jest*: każdy obiekt z szerokością/długością (E7, liczby, `"50.06°, 19.93°"`, `"geo:…"`) to punkt, czas bierze z najbliższego wpisu nad nim. Odporne na zmianę nazw kluczy. Punkt bez czasu jest pomijany.
+- Punkty są przerzedzane przy wczytywaniu (< 80 m i < 10 min od poprzedniego), trzymane w tablicach prymitywnych; zapis paczkami po ~500 punktów w jednej transakcji (`UnlockAreaUseCase.importPaths`, zamiast planowanego `importPath` — transakcja na trasie byłaby minutami).
+- Miasta: kandydaci = komórki res 6 z ≥ 3 punktami lub pobytem (max 200), 1 zapytanie/s, bez sieci → `AutoUnlockCityUseCase.Result.Offline` i komunikat. Pieczatki: raz na komórkę res 5 (max 1500), po kolei od najstarszej; `CountryStampRepository.add` przesuwa datę na wcześniejszą.
+- „Uzupełnij ze zdjęć” czyta zdjęcia dodane po `lastPhotoImportAt` (`DATE_ADDED`), zapisywane tylko po pełnym przebiegu.
+- Boczne przyciski (ustawienia/paszport) są ukryte na ekranach Paszport i Import — zasłaniały treść.
+- **Uwaga Google Play:** `READ_MEDIA_IMAGES` podlega polityce uprawnień do zdjęć (lint ostrzega). Przy publikacji trzeba to uzasadnić albo przejść na Photo Picker (ale on nie daje `ACCESS_MEDIA_LOCATION` dla całej galerii).
 
 #### E9 — instrukcja wykonawcza
 **Model: Sonnet** — parser z plikami testowymi i prosty ekran to praca według specyfikacji, łatwa do sprawdzenia testami.

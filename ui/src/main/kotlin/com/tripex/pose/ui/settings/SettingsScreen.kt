@@ -1,5 +1,6 @@
 package com.tripex.pose.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,6 +43,7 @@ import com.tripex.pose.ui.theme.TripailTheme
 fun SettingsRoute(
     chrome: AppChromeState,
     onBack: () -> Unit,
+    onOpenImport: () -> Unit,
     viewModel: LanguageViewModel = hiltViewModel(),
     travel: TravelViewModel = hiltViewModel(),
 ) {
@@ -55,6 +57,7 @@ fun SettingsRoute(
         onSelect = viewModel::select,
         travelDays = travelState.travelDays,
         onTravelDays = travel::setTravelDays,
+        onOpenImport = onOpenImport,
     )
 }
 
@@ -64,6 +67,7 @@ private fun SettingsScreen(
     onSelect: (AppLanguage) -> Unit,
     travelDays: Int? = TravelWindow.DEFAULT_DAYS,
     onTravelDays: (Int?) -> Unit = {},
+    onOpenImport: () -> Unit = {},
 ) {
     val cartoon = LocalCartoonStyle.current
 
@@ -111,6 +115,26 @@ private fun SettingsScreen(
                     onSelect = { onTravelDays(days) },
                 )
             }
+
+            // Both rows open the same screen: the safety net for a trip nobody switched on (E9).
+            Text(
+                text = stringResource(R.string.settings_import_photos),
+                style = MaterialTheme.typography.titleMedium,
+                color = cartoon.inkPrimary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenImport)
+                    .padding(top = 20.dp, bottom = 12.dp),
+            )
+            Text(
+                text = stringResource(R.string.settings_import_google),
+                style = MaterialTheme.typography.titleMedium,
+                color = cartoon.inkPrimary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenImport)
+                    .padding(vertical = 12.dp),
+            )
         }
     }
 }

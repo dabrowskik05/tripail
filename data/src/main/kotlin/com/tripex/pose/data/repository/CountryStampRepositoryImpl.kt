@@ -21,7 +21,10 @@ internal class CountryStampRepositoryImpl
     ) : CountryStampRepository {
 
         override suspend fun add(iso2: String, atMs: Long): Boolean = withContext(ioDispatcher) {
-            dao.insert(CountryStampEntity(iso2.uppercase(), atMs)) != IGNORED
+            val code = iso2.uppercase()
+            val isNew = dao.insert(CountryStampEntity(code, atMs)) != IGNORED
+            if (!isNew) dao.moveEarlier(code, atMs)
+            isNew
         }
 
         override fun observeAll(): Flow<List<CountryStamp>> =

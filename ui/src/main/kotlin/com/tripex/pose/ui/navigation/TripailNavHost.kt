@@ -30,6 +30,7 @@ import com.tripex.pose.ui.explore.RegionRoute
 import com.tripex.pose.ui.loading.TripLoadingScreen
 import com.tripex.pose.ui.map.MapRoute
 import com.tripex.pose.ui.map.host.MapHostState
+import com.tripex.pose.ui.importer.ImportRoute
 import com.tripex.pose.ui.passport.PassportRoute
 import com.tripex.pose.ui.settings.LanguageRoute
 import com.tripex.pose.ui.settings.SettingsRoute
@@ -188,7 +189,22 @@ fun TripailNavHost(
         }
 
         composable<Settings> {
-            SettingsRoute(chrome = chrome, onBack = { navController.popBackStack() })
+            SettingsRoute(
+                chrome = chrome,
+                onBack = { navController.popBackStack() },
+                onOpenImport = { navController.navigate(Import) { launchSingleTop = true } },
+            )
+        }
+
+        composable<Import> {
+            ImportRoute(
+                chrome = chrome,
+                onBack = { navController.popBackStack() },
+                // Back to the map, whether this was opened from the settings or from the card.
+                onShowMap = {
+                    if (!navController.popBackStack<Settings>(inclusive = true)) navController.popBackStack()
+                },
+            )
         }
 
         composable<Passport> {

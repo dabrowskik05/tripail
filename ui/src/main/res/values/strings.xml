@@ -96,4 +96,39 @@
         <item quantity="other">%d dniach</item>
     </plurals>
     <string name="settings_travel_never">Bez limitu</string>
+    <string name="settings_import_photos">Uzupełnij ze zdjęć</string>
+    <string name="settings_import_google">Wczytaj z Google</string>
+    <string name="import_title">Wczytaj podróże</string>
+    <string name="import_privacy">Wszystko zostaje na Twoim telefonie.</string>
+    <string name="import_from_photos">Ze zdjęć</string>
+    <string name="import_from_google">Z Google</string>
+    <string name="import_google_steps">1. Ustawienia telefonu → Lokalizacja → Usługi lokalizacyjne → Oś czasu.\n2. Eksportuj dane osi czasu.\n3. Wróć tu i wybierz zapisany plik.</string>
+    <string name="import_pick_file">Wybierz plik</string>
+    <string name="import_error_file">Nie rozpoznaję tego pliku. Wybierz plik eksportu Osi czasu Google (.json).</string>
+    <string name="import_error_photos">Bez zgody na zdjęcia nie mogę ich wczytać.</string>
+    <string name="import_error_failed">Nie udało się wczytać. Spróbuj za chwilę.</string>
+    <string name="import_reading_photos">Czytam zdjęcia… %1$s / %2$s</string>
+    <string name="import_reading_file">Czytam plik…</string>
+    <string name="import_drawing">Rysuję mapę…</string>
+    <string name="import_cities">Szukam miast… %1$d/%2$d</string>
+    <string name="import_stop">Przerwij</string>
+    <string name="import_again">Wczytaj jeszcze raz</string>
+    <plurals name="import_places">
+        <item quantity="one">%1$s nowe miejsce</item>
+        <item quantity="few">%1$s nowe miejsca</item>
+        <item quantity="many">%1$s nowych miejsc</item>
+        <item quantity="other">%1$s nowego miejsca</item>
+    </plurals>
+    <string name="import_result">Odkryto %1$s i %2$s.</string>
+    <plurals name="import_stamps">
+        <item quantity="one">Do paszportu: %d nowy kraj</item>
+        <item quantity="few">Do paszportu: %d nowe kraje</item>
+        <item quantity="many">Do paszportu: %d nowych krajów</item>
+        <item quantity="other">Do paszportu: %d nowego kraju</item>
+    </plurals>
+    <string name="import_offline_note">Bez internetu nie sprawdziłem miast. Wczytaj jeszcze raz, gdy będzie sieć.</string>
+    <string name="import_show_map">Pokaż mapę</string>
+    <string name="import_stopped">Przerwano. To, co już wczytano, zostaje.</string>
+    <string name="import_card_title">Masz już za sobą podróże? Wczytaj je ze zdjęć.</string>
+    <string name="import_card_accept">Wczytaj</string>
 </resources>

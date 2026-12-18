@@ -37,9 +37,13 @@ internal data class CountryStampEntity(
 
 @Dao
 internal interface CountryStampDao {
-    /** `-1` when the country already has its stamp: the first date is never overwritten. */
+    /** `-1` when the country already has its stamp. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(stamp: CountryStampEntity): Long
+
+    /** An imported trip can turn out to be older than the stamp: the earlier date wins, never the later. */
+    @Query("UPDATE country_stamp SET firstAt = :atMs WHERE iso2 = :iso2 AND firstAt > :atMs")
+    suspend fun moveEarlier(iso2: String, atMs: Long): Int
 
     @Query("SELECT * FROM country_stamp ORDER BY firstAt")
     fun observeAll(): Flow<List<CountryStampEntity>>
@@ -52,3 +56,15 @@ internal data class PlaceNoteEntity(
     val text: String,
     val updatedAt: Long,
 )
+
+@Dao
+internal interface PlaceNoteDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(note: PlaceNoteEntity)
+
+    @Query("DELETE FROM place_note WHERE placeId = :placeId")
+    suspend fun delete(placeId: String)
+
+    @Query("SELECT * FROM place_note WHERE placeId = :placeId")
+    suspend fun find(placeId: String): PlaceNoteEntity?
+}

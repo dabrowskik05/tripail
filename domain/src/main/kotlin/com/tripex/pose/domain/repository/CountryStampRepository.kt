@@ -8,7 +8,8 @@ data class CountryStamp(val iso2: String, val firstAt: Long)
 interface CountryStampRepository {
 
     /**
-     * Records the first visit. Idempotent — the date of the first visit is never overwritten.
+     * Records the first visit. Idempotent; a second visit never moves the date later, an older
+     * one (an imported trip) moves it earlier.
      *
      * @return true when the country was new.
      */

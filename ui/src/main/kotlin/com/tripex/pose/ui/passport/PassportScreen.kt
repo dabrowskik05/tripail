@@ -39,7 +39,7 @@ private val PassportPaper = Color(0xFFE9DDC2)
 private val PassportInk = Color(0xFF4E3B26)
 
 /** Room for the shared top bar, which the shell draws above this screen. */
-private val CHROME_CLEARANCE = 64.dp
+private val CHROME_CLEARANCE = 88.dp
 
 /**
  * The passport (E8): one stamp per country the player has actually been to, two to a row.

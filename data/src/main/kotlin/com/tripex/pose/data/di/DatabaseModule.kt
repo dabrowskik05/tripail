@@ -58,6 +58,10 @@ internal object DatabaseModule {
         database.flightArcDao()
 
     @Provides
+    fun providePlaceNoteDao(database: TripexPoseDatabase): com.tripex.pose.data.local.PlaceNoteDao =
+        database.placeNoteDao()
+
+    @Provides
     fun provideCountryStampDao(database: TripexPoseDatabase): com.tripex.pose.data.local.CountryStampDao =
         database.countryStampDao()
 

@@ -12,6 +12,14 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- V3.7.5: a partial wake lock keeps the collector running with the screen off. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- E9: positions of photos, read only after the player taps "From photos". Without
+         ACCESS_MEDIA_LOCATION Android strips the GPS tags from every picture. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
 
     <application
         android:name=".TripexPoseApplication"

@@ -100,6 +100,39 @@ class UnlockAreaUseCase
             return fresh.size
         }
 
+        /**
+         * One stretch of an imported history (E9): consecutive points, drawn as one corridor like a
+         * trip made today. Ground already on the trail is skipped, as it is for a live fix.
+         * A stretch that boils down to a single point is stored as a stand-alone point.
+         *
+         * Several stretches go in one database write: an import has tens of thousands of them,
+         * and a transaction each would take minutes.
+         *
+         * @param stretches `segmentId to positions`, where a position is `(latitude, longitude,
+         *   atMs)` in the order it was travelled. The id must differ per stretch; the caller
+         *   derives it from the time.
+         * @return how many points were written.
+         */
+        suspend fun importPaths(stretches: List<Pair<Long, List<Triple<Double, Double, Long>>>>): Int {
+            val rows = ArrayList<Pair<Long, TrailPoint>>()
+            val seen = HashSet<Long>()
+            for ((segmentId, positions) in stretches) {
+                val fresh = ArrayList<Pair<Long, Triple<Double, Double, Long>>>()
+                var previous: Long? = null
+                for (position in positions) {
+                    val cell = runCatching { cellOf(position.first, position.second) }.getOrNull() ?: continue
+                    if (cell == previous) continue
+                    previous = cell
+                    if (!seen.add(cell) || repository.isKnown(cell, TravelMode.UNKNOWN)) continue
+                    fresh += cell to position
+                }
+                val id = if (fresh.size == 1) TrailPoint.SEGMENT_SINGLE else segmentId
+                fresh.mapTo(rows) { (cell, position) -> cell to pointAt(cell, TravelMode.UNKNOWN, id, position.third) }
+            }
+            if (rows.isNotEmpty()) repository.addPoints(rows)
+            return rows.size
+        }
+
         private fun reset() {
             segmentId = null
             segmentMode = null
