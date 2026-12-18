@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tracking_open_settings">Ustawienia aplikacji</string>
-    <string name="status_precise_location_required">Wymagana dokładna lokalizacja — włącz Precise w ustawieniach aplikacji.</string>
-    <string name="status_permission_missing">Brak uprawnień do lokalizacji.</string>
+    <string name="status_precise_location_required">Potrzebna jest dokładna lokalizacja — włącz ją w ustawieniach aplikacji.</string>
+    <string name="status_permission_missing">Brak dostępu do lokalizacji.</string>
     <string name="status_location_disabled">Lokalizacja jest wyłączona w systemie.</string>
-    <string name="status_tracking_active">Śledzenie aktywne — mgła odsłania się wraz z trasą.</string>
+    <string name="status_tracking_active">Podróż trwa — mgła znika tam, gdzie jesteś.</string>
     <string name="search_placeholder">np. Warszawa</string>
     <string name="search_not_found">Nie znaleziono miejsca</string>
     <string name="search_attribution">Wyszukiwanie: Photon · © OpenStreetMap</string>
     <string name="logo_content_description">Tripail</string>
-    <string name="loading_enter">Enter</string>
+    <string name="loading_enter">Wejdź</string>
     <string name="loading_preparing">Przygotowuję Twój świat…</string>
     <string name="loading_failed">Nie udało się przygotować danych.</string>
     <string name="loading_failed_atlas">Przegląd świata będzie niedostępny, ale mapa zadziała.</string>
@@ -89,12 +89,6 @@
     <string name="trip_hint_accept">Włącz</string>
     <string name="trip_hint_later">Nie teraz</string>
     <string name="settings_travel">Podróż wyłącza się sama po</string>
-    <plurals name="settings_travel_days">
-        <item quantity="one">%d dniu</item>
-        <item quantity="few">%d dniach</item>
-        <item quantity="many">%d dniach</item>
-        <item quantity="other">%d dniach</item>
-    </plurals>
     <string name="settings_travel_never">Bez limitu</string>
     <plurals name="settings_travel_chip">
         <item quantity="one">%d dzień</item>

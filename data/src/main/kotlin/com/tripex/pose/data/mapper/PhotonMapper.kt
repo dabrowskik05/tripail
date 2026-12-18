@@ -18,6 +18,9 @@ internal fun PhotonFeatureDto.toPlace(): Place? {
     val props = properties ?: return null
     val center = geometry?.coordinates?.takeIf { it.size >= CENTER_SIZE } ?: return null
     val name = props.name?.takeIf { it.isNotBlank() } ?: return null
+    // The county or the municipality itself ("powiat łowicki") is a result for the administration,
+    // not a place to go; and the word has no business on a player's screen (P4).
+    if (props.type.equals("county", ignoreCase = true) || name.isAdministrativeUnit()) return null
     return Place(
         displayName = name,
         // GeoJSON order is [lng, lat].
@@ -35,11 +38,26 @@ internal fun PhotonFeatureDto.toPlace(): Place? {
         },
         // Parent areas tell homonyms apart ("Rzym, Polska" vs "Roma, Italia") with no extra request.
         context = listOfNotNull(props.county, props.state, props.country)
+            .filterNot { it.isAdministrativeUnit() }
+            .map { it.withoutAdministrativePrefix() }
             .filter { it.isNotBlank() && it != name }
             .distinct(),
         countryCode = props.countryCode?.takeIf { it.isNotBlank() }?.uppercase(),
     )
 }
+
+/**
+ * OpenStreetMap writes the kind of area into the name: "powiat łowicki", "gmina Zduny".
+ * Those are shown nowhere in Tripail — a player thinks in towns and regions, not in the tiers of a
+ * ministry (§0.1: "powiat" and "gmina" never appear in the UI).
+ */
+private val ADMINISTRATIVE_UNIT = Regex("^(powiat|gmina|gmina miejska|gmina wiejska)\\s", RegexOption.IGNORE_CASE)
+
+private fun String.isAdministrativeUnit(): Boolean = ADMINISTRATIVE_UNIT.containsMatchIn(trim())
+
+/** "województwo mazowieckie" is called "mazowieckie" everywhere else in the app. */
+private fun String.withoutAdministrativePrefix(): String =
+    trim().replace(Regex("^województwo\\s", RegexOption.IGNORE_CASE), "")
 
 private fun PhotonFeatureDto.placeKind(): PlaceKind {
     val key = properties?.osmKey?.lowercase()

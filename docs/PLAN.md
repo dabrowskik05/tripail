@@ -271,7 +271,7 @@ Robimy: tryb nocny z lampionami, jeden panel „W okolicy / co tu zobaczyć”, 
 
 ### [-] E11. Społeczność — przeniesione do E13 (zmiana 11). Nie robić.
 
-### [ ] E12. Szlif
+### [ ] E12. Szlif — **część 1 (teksty PL/EN + P4) zrobiona 2026-12-18**; reszta (ekran startowy, ikona, offline, kopia, przegląd wyglądu, porządki) czeka
 Cel: teksty PL/EN i porządki (Sonnet), nowy ekran startowy „papier i tusz” + ikona i surowy przegląd wyglądu (Opus). Zakres = instrukcja niżej. **Przy okazji poprawki z §2b: P4 (teksty), P3, P5, P7 (wygląd).**
 
 #### E12 — instrukcja wykonawcza
@@ -359,14 +359,15 @@ Każdy wpis „do poprawy” trafia **tutaj** (nie zostaje pod etapem) i do `doc
 - **T3** (E6) „Cała podróż” → przesunąć apkę z ostatnich → jechać dalej → ślad dalej rośnie; powiadomienie „Dziś: N miast · X km”.
 - **T4** (E6) Przy okazji lotu: przerywany łuk + kółka na obu końcach.
 - **T5** (E7) Szczypanie: zsunięcie palców = piętro wyżej, rozsunięcie = piętro niżej.
+- **T6** (E8) Przejazd granicy (np. do Czech): wjeżdża pieczatka kraju, krótka wibracja, wpis w Paszporcie. Uwaga: uproszczone granice (Natural Earth) mogą w pasie kilku km przy granicy wskazać zły kraj — pieczatka wpada kawałek dalej.
+- **T7** (E9) „Uzupełnij ze zdjęć” na telefonie ze zdjęciami z GPS: zgoda → postęp → wynik. Zdjęć z GPS nie dało się sprawdzić na emulatorze, tylko testy jednostkowe.
+- **T8** (E9) Prawdziwy eksport Osi czasu Google: nie mamy prawdziwego pliku; parser dopasowany do opisów społeczności. Gdy „Nie rozpoznaję pliku” — obciąć plik do kilkudziesięciu wpisów i dopasować parser.
+- **T9** (E10) Noc na telefonie (lampiony), przełączniki Dźwięk/Wibracja w ustawieniach, notatka do miasta i jej udostępnianie.
 
 **Poprawki dla Claude'a**
-- **P1** (z E4) Noc: pas lekkiej mgły i smuga przy granicy „czysto” wyraźniejsze niż w dzień; złoty tusz na zewnętrznej granicy prawie niewidoczny. Propozycja: `lightOpacity` nocą ~0.12, grubszy/jaśniejszy tusz. → **przy E10** (Sonnet), razem z trybem nocnym.
-- **P2** (z E4) Noc: podpis „Dotknij kraju, by zobaczyć jego postęp” — granat na granatowej mgle; kolor tekstu ma zależeć od trybu nocnego. → **przy E10** (Sonnet).
 - **P3** (z E4) Puste białe prostokąty tarcz drogowych (polityka etykiet podmienia `text-field` także w warstwach z numerami dróg). → **przy E12 wygląd** (Opus).
-- **P4** (z E4) W wynikach wyszukiwarki widać słowo „powiat” (nazwy z OSM, np. „powiat łowicki”). → **przy E12 teksty** (Sonnet).
 - **P5** (z E7) Przy pierwszym wejściu w kontynent kamera po ~2.4 s zjeżdża na gracza (stare zachowanie V3.3.6) i piętro blokuje się na tym zoomie. Po „Wstecz” z kraju jest dobrze. → **przy E12 wygląd** (Opus).
-- **P6** (z E7) „Ostatnie” zapamiętują miejsca z lupki i miasta z mapy, ale nie kraj/region kliknięty na mapie. → **przy E10** (Sonnet).
+- **P8** (z E10, zauważone na emulatorze) Napis na górze mapy zostaje „Czechy”, gdy po wyszukaniu miasta kamera jest nad Polską (tytuł poziomu nie nadąża za kamerą po `FocusCamera`); pasek z atrybucją pod mapą (`ContinentPalette.menuSurface`) jest jasny także w nocy; lampiony z bliska subtelne (krycie 0.8). → **przy E12 wygląd** (Opus), w przeglądzie wyglądu.
 - **P7** (z E4) Porównanie mgły w apce obok `prototype/fog.html` (w E4 nie było przeglądarki; zgodność sprawdzona tylko z parametrami §3). → **przy E12 wygląd** (Opus), w przeglądzie wyglądu.
 
 ---
@@ -391,5 +392,6 @@ Prototyp: `prototype/fog.html` (lokalnie, wykluczony z gita; serwer: `.claude/la
 - Ikonki miast: tylko kolorowa kropka dla odkrytych; bez szarych sylwetek.
 - Pokrywka animacji rusza od razu dla każdego miasta; kolejkowana jest tylko nazwa + krople. Poza mapą (np. ustawienia) celebracja jest pomijana.
 - Bez zgody na lokalizację w tle; podróż działa jako usługa pierwszoplanowa uruchamiana z ekranu.
+- E12 teksty: słownik PL/EN ujednolicony wg §2 (EN: Explore / Whole trip / End trip zamiast Discover / The whole trip / End the trip); „Enter” na ekranie startowym po polsku „Wejdź” (przycisk i tak znika w E12 wygląd); martwy klucz `settings_travel_days` usunięty; „powiat” i „gmina” odfiltrowane już w mapperze Photona (`PhotonMapper`: wyniki typu county i nazwy zaczynające się od powiat/gmina odpadają, `województwo X` skrócone do `X`). Klucze PL/EN sprawdzone skryptem — zgodne. Nie ruszone (to część 3 i dalej): baner offline, kopia zapasowa, dostępność, przegląd wyglądu.
 - % = „okolice” na H3 res 5 (regiony res 6); pieczątka tylko za fizyczną obecność lub import, nie za ręczne „Odkryj”.
 - Noc „automatycznie” = tryb ciemny systemu. Ekran startowy bez przycisku „Wejdź”.

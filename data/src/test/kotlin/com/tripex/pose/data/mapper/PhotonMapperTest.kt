@@ -75,6 +75,30 @@ class PhotonMapperTest {
         assertEquals(listOf("mazowieckie", "Polska"), place.context)
     }
 
+    // P4: "powiat" and "gmina" never reach a player's screen.
+    @Test
+    fun `a county or a municipality is not offered as a place`() {
+        assertNull(feature(name = "powiat łowicki", type = "county", osmKey = "boundary", osmValue = "administrative").toPlace())
+        assertNull(feature(name = "Gmina Zduny").toPlace())
+        assertNull(feature(name = "gmina miejska Skierniewice").toPlace())
+    }
+
+    @Test
+    fun `a town named like a county word is still a town`() {
+        // "Powiatowa" is a street-like name, "Gminna" a village: only the *prefix word* counts.
+        assertEquals("Gminna", feature(name = "Gminna").toPlace()!!.displayName)
+    }
+
+    @Test
+    fun `the county is left out of the context and voivodeship is shortened`() {
+        val base = feature()
+        val withCounty = base.copy(
+            properties = base.properties!!.copy(county = "powiat łowicki", state = "województwo łódzkie"),
+        )
+
+        assertEquals(listOf("łódzkie", "Polska"), withCounty.toPlace()!!.context)
+    }
+
     @Test
     fun `no name or no coordinates means no place`() {
         assertNull(feature(name = " ").toPlace())

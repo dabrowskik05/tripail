@@ -9,8 +9,8 @@
     <string name="tracking_notification_permission_missing">Trip paused — no location access</string>
     <string name="tracking_notification_no_signal">No GPS signal — searching again</string>
     <plurals name="travel_today_cities">
-        <item quantity="one">Today: %d town</item>
-        <item quantity="other">Today: %d towns</item>
+        <item quantity="one">Today: %d city</item>
+        <item quantity="other">Today: %d cities</item>
     </plurals>
     <string name="travel_today_km">%d km</string>
     <string name="travel_paused">Trip paused. Open Tripail to resume.</string>
