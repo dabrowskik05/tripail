@@ -230,7 +230,7 @@ Cel użytkownika: **odwzorować projekt w apce jak najwierniej.** Projekt zatwie
 | D9 | **Nie skreślać.** Deszcz, przelot 3D, widoki pora roku/noc i „od innych” zostają w E13 | — |
 | D10 | **Tak.** Kopia mapy do pliku = pierwsza rzecz z E13, po E23 (na prośbę użytkownika) | E13 |
 | D11 | **Tak.** Miękki pas tła pod tytułem u góry, żeby nie zlewał się z lądem | E16 |
-| D12 | **(2026-12-26)** Dwa palce **zawsze** płynnie przybliżają i oddalają mapę: na każdym piętrze, w dowolnym momencie, od całego świata do ulicy i z powrotem, bez blokad i przeskoków | E16, E18, E19 |
+| D12 | **(2026-12-26)** Dwa palce **zawsze** płynnie przybliżają i oddalają mapę: na każdym piętrze, w dowolnym momencie, od całego świata do ulicy i z powrotem, bez blokad i przeskoków. **Najważniejsze dla użytkownika: gdy jest skupiony na jednym kraju, regionie albo mieście** | E16, E18, E19 |
 
 **G. Każdy ekran projektu → obecny kod → etap**
 
@@ -312,10 +312,12 @@ Cel: nad i pod mapą jest tylko to, co w projekcie: „Świat › Europa ›”,
 - „Moje” do E20 otwiera obecne Ustawienia i Paszport z prostej listy; „Blisko” do E21 otwiera obecny panel.
 - Region i miasto kadrują mapę tak jak kraj. Z bliska tytuł przechodzi na nazwę miasta pod środkiem ekranu i wraca przy oddaleniu; próg z zapasem, żeby nie migał.
 - **Dwa palce zawsze działają (D12), zastępuje gest „winda” z E7.** Usunąć blokadę zoomu pięter (`lockFloor`: Świat i Kontynent mają dziś min = max) i `FloorGesture`. Zakres zoomu na każdym piętrze = cały `MIN_ZOOM`–`MAX_ZOOM`, środek zbliżenia pod palcami. Piętro (tytuł, okruszki, paleta, warstwy) samo nadąża za kamerą: z zoomu i miejsca pod środkiem ekranu, z zapasem na progach, żeby nie migało. Zmiana piętra z gestu **nigdy nie rusza kamery**; przelot tylko po stuknięciu (kraj, okruszek, wyszukiwarka, Wstecz).
+- **Skupienie na kraju, regionie i mieście (najważniejszy przypadek D12).** Dziś `lockFloor` ustawia tam najmniejszy zoom = zoom po wylądowaniu − 0.3 (`FREE_FLOOR_SLACK`), więc po wejściu prawie nie da się oddalić, a mocniejsze zsunięcie palców wyrzuca piętro wyżej. Usunąć oba zachowania. Przybliżanie i oddalanie nie odznacza wybranego miejsca i nie zamyka jego karty; piętro zmienia się dopiero, gdy wybrany kraj lub region jest wyraźnie mały na ekranie (ok. 1/4 szerokości) albo wyjedzie z widoku.
+- Otwarta karta miasta nie blokuje mapy: dwa palce na widocznej części mapy działają. „Odkrywaj” i „Blisko” to dziś `ModalBottomSheet`, który zasłania mapę niewidoczną warstwą i łapie dotyk → arkusz bez tej warstwy (niemodalny), stuknięcie w mapę nadal go zamyka. Wyjątek: ekrany pełne, bez widocznej mapy.
 - Gest w trakcie przelotu przerywa go i przejmuje mapę od razu. Granica przesuwania (`setLatLngBoundsForCameraTarget`) nie może zatrzymywać oddalania ani wyjazdu do sąsiada.
 **Pułapki:** mapa dziś zakłada stały zoom piętra (warstwy Świata, ładowanie granic, „piętro wyżej” na krawędzi) — po zdjęciu blokady sprawdzić każde takie miejsce; `setLatLngBoundsForCameraTarget` dopiero po wylądowaniu (E7); przejście na kraj przez granicę musi zmienić okruszki i paletę razem; długie nazwy („Bośnia i Hercegowina”) i czcionka 1.3 — tytuł na 2 linie, potem mniejszy; cele dotyku okruszków ≥ 48 dp; podpis źródła mapy zawsze widoczny.
 **Testy:** `BackResolver` i lista okruszków (Świat → Region i z powrotem, wejście z boku przez wyszukiwarkę); próg tytułu miasta; piętro z zoomu i miejsca (każdy próg w obie strony, bez migania, morze pod środkiem ekranu).
-**Emulator / zrzuty:** gest dwoma palcami od świata do ulicy i z powrotem na każdym piętrze oraz w trakcie przelotu (dwa palce: test instrumentowany albo `sendevent`; jeśli się nie da — wpisać do T5, nie zgłaszać jako sprawdzone); `Mapa`, `WPodrozy`, `Europa`, mały i duży ekran, nawigacja gestami i trzema przyciskami.
+**Emulator / zrzuty:** gest dwoma palcami: najpierw wybrany kraj, region i miasto (także z otwartą kartą i po wejściu z wyszukiwarki), potem od świata do ulicy i z powrotem na każdym piętrze oraz w trakcie przelotu (dwa palce: test instrumentowany albo `sendevent`; jeśli się nie da — wpisać do T5, nie zgłaszać jako sprawdzone); `Mapa`, `WPodrozy`, `Europa`, mały i duży ekran, nawigacja gestami i trzema przyciskami.
 
 ### [ ] E17. Pierwsze minuty i podróż
 Cel: start, zgoda, „Odkrywaj”, podróż i jej podsumowania jak w projekcie.
@@ -423,7 +425,7 @@ Każdy wpis „do poprawy” trafia **tutaj** (nie zostaje pod etapem) i do `doc
 - **T2** (E5) Postój ~3 min w centrum miasta → miasto odkrywa się z animacją. Przejazd obwodnicą/autostradą obok miasta → miasto zostaje zakryte. Emulator (po wipe): `adb shell setprop debug.tripail.dwell_s 20`, postój w Łowiczu (52.1070, 19.9450) vs A2 (52.03, 19.90 → 20.05).
 - **T3** (E6) „Cała podróż” → przesunąć apkę z ostatnich → jechać dalej → ślad dalej rośnie; powiadomienie „Dziś: N miast · X km”.
 - **T4** (E6) Przy okazji lotu: przerywany łuk + kółka na obu końcach.
-- **T5** (D12, po E16; kula po E19) Dwa palce płynnie przybliżają i oddalają na każdym piętrze, także w trakcie przelotu mapy, animacji odkrycia i podróży; bez zacięć, blokad i przeskoków.
+- **T5** (D12, po E16; kula po E19) Dwa palce płynnie przybliżają i oddalają na każdym piętrze, przede wszystkim po wybraniu kraju, regionu i miasta (też z otwartą kartą), także w trakcie przelotu mapy, animacji odkrycia i podróży; bez zacięć, blokad i przeskoków.
 - **T6** (E8) Przejazd granicy (np. do Czech): wjeżdża pieczatka kraju, krótka wibracja, wpis w Paszporcie. Uwaga: uproszczone granice (Natural Earth) mogą w pasie kilku km przy granicy wskazać zły kraj — pieczatka wpada kawałek dalej.
 - **T7** (E9) „Uzupełnij ze zdjęć” na telefonie ze zdjęciami z GPS: zgoda → postęp → wynik. Zdjęć z GPS nie dało się sprawdzić na emulatorze, tylko testy jednostkowe.
 - **T8** (E9) Prawdziwy eksport Osi czasu Google: nie mamy prawdziwego pliku; parser dopasowany do opisów społeczności. Gdy „Nie rozpoznaję pliku” — obciąć plik do kilkudziesięciu wpisów i dopasować parser.

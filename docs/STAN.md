@@ -28,7 +28,7 @@ Te rzeczy nie zależą od wyglądu, więc możesz je testować już teraz. Claud
 | ☐ | **Miasto samo się odkrywa:** postój ~3 min w centrum → miasto z animacją. Przejazd obwodnicą obok → miasto zostaje zakryte. | T2 · E5 |
 | ☐ | **Podróż w tle:** włącz „Cała podróż”, zamknij apkę, jedź dalej → ślad rośnie, powiadomienie „Dziś: N miast · X km”. | T3 · E6 |
 | ☐ | **Lot** (przy okazji): na mapie przerywany łuk i kółka na obu końcach. | T4 · E6 |
-| ☐ | **Dwa palce (dopiero po paczce 1):** przybliżanie i oddalanie działa płynnie zawsze i wszędzie, od świata do ulicy, także w trakcie animacji. | T5 · E16 |
+| ☐ | **Dwa palce (dopiero po paczce 1):** wybierz kraj, region i miasto, na każdym przybliż i mocno oddal. Ma działać płynnie, bez zacięć i wyrzucania piętro wyżej, także z otwartą kartą miasta i w trakcie animacji. | T5 · E16 |
 | ☐ | **Pieczątka przy granicy:** przejedź granicę (np. do Czech) → pieczątka kraju + krótka wibracja. W Paszporcie jest nowy wpis. | T6 · E8 |
 | ☐ | **Wczytaj ze zdjęć:** Ustawienia → „Uzupełnij ze zdjęć” → zgoda → postęp → wynik. Zdjęcia z GPS trzeba mieć w galerii. | T7 · E9 |
 | ☐ | **Prawdziwy eksport z Google:** wczytaj własny plik osi czasu. Jeśli „Nie rozpoznaję tego pliku”, daj mi plik (może być obcięty) i poprawię. | T8 · E9 |
@@ -79,7 +79,7 @@ Każda paczka to jedna sesja. Po każdym etapie jest osobny commit, więc da si�
 - Znika „% okolic” i odkrywanie całego regionu jednym przyciskiem.
 - Nazwy nieodkrytych miast są blade i widać je dopiero po przybliżeniu.
 - Nowy kontynent, kraj i miasto naraz to jeden ekran. W menu nie ma powtórek, wszędzie jest „Dopisz”.
-- Dwa palce zawsze płynnie przybliżają i oddalają mapę, w dowolnym momencie (dopisane 2026-12-26).
+- Dwa palce zawsze płynnie przybliżają i oddalają mapę, w dowolnym momencie, a szczególnie na wybranym kraju, regionie i mieście (dopisane 2026-12-26).
 - Rosja cała w Azji. Z listy „Na później” nic nie skreślamy.
 - **Uwaga:** miasta, które dodałeś ręcznie, zmienią się z „odkryte” na „pół piętra” (tak jest w projekcie).
 
