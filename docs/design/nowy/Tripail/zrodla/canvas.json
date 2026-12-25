@@ -1,0 +1,1362 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-25T18:30:00Z"
+ },
+ "title": "Tripail",
+ "launch": {
+  "view": "focused",
+  "file": "Main.dc.html"
+ },
+ "pages": [
+  {
+   "id": "start",
+   "name": "Prototyp i styl"
+  },
+  {
+   "id": "mapa",
+   "name": "Mapa i odkrywanie"
+  },
+  {
+   "id": "reszta",
+   "name": "Pozostałe funkcje"
+  },
+  {
+   "id": "pozniej",
+   "name": "Funkcje na później"
+  },
+  {
+   "id": "logo",
+   "name": "Logo i ikona"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 840,
+   "h": 1000,
+   "title": "Prototyp",
+   "page": "start",
+   "is_interactive": true
+  },
+  "Styl.dc.html": {
+   "x": 960,
+   "y": 0,
+   "w": 1280,
+   "h": 860,
+   "title": "Styl, dzień",
+   "page": "start"
+  },
+  "Styl-noc.dc.html": {
+   "x": 960,
+   "y": 980,
+   "w": 1280,
+   "h": 860,
+   "title": "Styl, noc",
+   "page": "start"
+  },
+  "Kolory.dc.html": {
+   "x": 2360,
+   "y": 0,
+   "w": 1280,
+   "h": 860,
+   "title": "Kolory kontynentów, dzień",
+   "page": "start"
+  },
+  "Kolory-noc.dc.html": {
+   "x": 2360,
+   "y": 980,
+   "w": 1280,
+   "h": 860,
+   "title": "Kolory kontynentów, noc",
+   "page": "start"
+  },
+  "Start.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Pierwsze uruchomienie",
+   "page": "mapa"
+  },
+  "Start-noc.dc.html": {
+   "x": 0,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Pierwsze uruchomienie, noc",
+   "page": "mapa"
+  },
+  "Lokalizacja.dc.html": {
+   "x": 492,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Zgoda na lokalizację",
+   "page": "mapa"
+  },
+  "Lokalizacja-noc.dc.html": {
+   "x": 492,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Zgoda na lokalizację, noc",
+   "page": "mapa"
+  },
+  "Mapa.dc.html": {
+   "x": 984,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Mapa kraju",
+   "page": "mapa"
+  },
+  "Mapa-noc.dc.html": {
+   "x": 984,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Mapa kraju, noc",
+   "page": "mapa"
+  },
+  "Europa.dc.html": {
+   "x": 1476,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Poziom: kontynent",
+   "page": "mapa"
+  },
+  "Europa-noc.dc.html": {
+   "x": 1476,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Poziom: kontynent, noc",
+   "page": "mapa"
+  },
+  "Swiat.dc.html": {
+   "x": 1968,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Poziom: świat (kula)",
+   "page": "mapa"
+  },
+  "Swiat-noc.dc.html": {
+   "x": 1968,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Poziom: świat (kula), noc",
+   "page": "mapa"
+  },
+  "Szukaj.dc.html": {
+   "x": 2460,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Szukanie i ostatnio oglądane",
+   "page": "mapa"
+  },
+  "Szukaj-noc.dc.html": {
+   "x": 2460,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Szukanie i ostatnio oglądane, noc",
+   "page": "mapa"
+  },
+  "Odkrywaj.dc.html": {
+   "x": 0,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Przycisk Odkrywaj",
+   "page": "mapa"
+  },
+  "Odkrywaj-noc.dc.html": {
+   "x": 0,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Przycisk Odkrywaj, noc",
+   "page": "mapa"
+  },
+  "WPodrozy.dc.html": {
+   "x": 492,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Podróż trwa",
+   "page": "mapa"
+  },
+  "WPodrozy-noc.dc.html": {
+   "x": 492,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Podróż trwa, noc",
+   "page": "mapa"
+  },
+  "WynikDnia.dc.html": {
+   "x": 984,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Podróż: dzisiejszy wynik i koniec",
+   "page": "mapa"
+  },
+  "WynikDnia-noc.dc.html": {
+   "x": 984,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Podróż: dzisiejszy wynik i koniec, noc",
+   "page": "mapa"
+  },
+  "Spacer.dc.html": {
+   "x": 1476,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Pieszo: dokładnie",
+   "page": "mapa"
+  },
+  "Spacer-noc.dc.html": {
+   "x": 1476,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Pieszo: dokładnie, noc",
+   "page": "mapa"
+  },
+  "ZKieszeni.dc.html": {
+   "x": 1968,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Odkrycia z kieszeni",
+   "page": "mapa"
+  },
+  "ZKieszeni-noc.dc.html": {
+   "x": 1968,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Odkrycia z kieszeni, noc",
+   "page": "mapa"
+  },
+  "Powiadomienie.dc.html": {
+   "x": 2460,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Powiadomienie w podróży",
+   "page": "mapa"
+  },
+  "Powiadomienie-noc.dc.html": {
+   "x": 2460,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Powiadomienie w podróży, noc",
+   "page": "mapa"
+  },
+  "Odkrycie1.dc.html": {
+   "x": 0,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Moment odkrycia 1: obrys",
+   "page": "mapa"
+  },
+  "Odkrycie1-noc.dc.html": {
+   "x": 0,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Moment odkrycia 1: obrys, noc",
+   "page": "mapa"
+  },
+  "Odkrycie2.dc.html": {
+   "x": 492,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Moment odkrycia 2: warstwa opada",
+   "page": "mapa"
+  },
+  "Odkrycie2-noc.dc.html": {
+   "x": 492,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Moment odkrycia 2: warstwa opada, noc",
+   "page": "mapa"
+  },
+  "Odkrycie3.dc.html": {
+   "x": 984,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Moment odkrycia 3: nazwa",
+   "page": "mapa"
+  },
+  "Odkrycie3-noc.dc.html": {
+   "x": 984,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Moment odkrycia 3: nazwa, noc",
+   "page": "mapa"
+  },
+  "Miasto.dc.html": {
+   "x": 1476,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Miasto po dotknięciu",
+   "page": "mapa"
+  },
+  "Miasto-noc.dc.html": {
+   "x": 1476,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Miasto po dotknięciu, noc",
+   "page": "mapa"
+  },
+  "Afryka.dc.html": {
+   "x": 0,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Kontynent: Afryka",
+   "page": "mapa"
+  },
+  "Afryka-noc.dc.html": {
+   "x": 0,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Kontynent: Afryka, noc",
+   "page": "mapa"
+  },
+  "Azja.dc.html": {
+   "x": 492,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Kontynent: Azja",
+   "page": "mapa"
+  },
+  "Azja-noc.dc.html": {
+   "x": 492,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Kontynent: Azja, noc",
+   "page": "mapa"
+  },
+  "AmerykaPn.dc.html": {
+   "x": 984,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Kontynent: Ameryka Północna",
+   "page": "mapa"
+  },
+  "AmerykaPn-noc.dc.html": {
+   "x": 984,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Kontynent: Ameryka Północna, noc",
+   "page": "mapa"
+  },
+  "AmerykaPd.dc.html": {
+   "x": 1476,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Kontynent: Ameryka Południowa",
+   "page": "mapa"
+  },
+  "AmerykaPd-noc.dc.html": {
+   "x": 1476,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Kontynent: Ameryka Południowa, noc",
+   "page": "mapa"
+  },
+  "Australia.dc.html": {
+   "x": 1968,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Kontynent: Australia i Oceania",
+   "page": "mapa"
+  },
+  "Australia-noc.dc.html": {
+   "x": 1968,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Kontynent: Australia i Oceania, noc",
+   "page": "mapa"
+  },
+  "Antarktyda.dc.html": {
+   "x": 2460,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Kontynent: Antarktyda",
+   "page": "mapa"
+  },
+  "Antarktyda-noc.dc.html": {
+   "x": 2460,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Kontynent: Antarktyda, noc",
+   "page": "mapa"
+  },
+  "NowyKontynent.dc.html": {
+   "x": 2952,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Moment: nowy kontynent",
+   "page": "mapa"
+  },
+  "NowyKontynent-noc.dc.html": {
+   "x": 2952,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Moment: nowy kontynent, noc",
+   "page": "mapa"
+  },
+  "Moje.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Moje",
+   "page": "reszta"
+  },
+  "Moje-noc.dc.html": {
+   "x": 0,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Moje, noc",
+   "page": "reszta"
+  },
+  "Paszport.dc.html": {
+   "x": 492,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Paszport",
+   "page": "reszta"
+  },
+  "Paszport-noc.dc.html": {
+   "x": 492,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Paszport, noc",
+   "page": "reszta"
+  },
+  "Pieczatka.dc.html": {
+   "x": 984,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Nowa pieczątka na granicy",
+   "page": "reszta"
+  },
+  "Pieczatka-noc.dc.html": {
+   "x": 984,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Nowa pieczątka na granicy, noc",
+   "page": "reszta"
+  },
+  "Historia.dc.html": {
+   "x": 1476,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Moja historia",
+   "page": "reszta"
+  },
+  "Historia-noc.dc.html": {
+   "x": 1476,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Moja historia, noc",
+   "page": "reszta"
+  },
+  "Postep.dc.html": {
+   "x": 1968,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Postęp kraju",
+   "page": "reszta"
+  },
+  "Postep-noc.dc.html": {
+   "x": 1968,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Postęp kraju, noc",
+   "page": "reszta"
+  },
+  "Blisko.dc.html": {
+   "x": 0,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Blisko: jeszcze nieodkryte",
+   "page": "reszta"
+  },
+  "Blisko-noc.dc.html": {
+   "x": 0,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Blisko: jeszcze nieodkryte, noc",
+   "page": "reszta"
+  },
+  "Zobacz.dc.html": {
+   "x": 492,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Co tu zobaczyć",
+   "page": "reszta"
+  },
+  "Zobacz-noc.dc.html": {
+   "x": 492,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Co tu zobaczyć, noc",
+   "page": "reszta"
+  },
+  "Notatka.dc.html": {
+   "x": 984,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Notatka i wysyłanie",
+   "page": "reszta"
+  },
+  "Notatka-noc.dc.html": {
+   "x": 984,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Notatka i wysyłanie, noc",
+   "page": "reszta"
+  },
+  "Wczytaj.dc.html": {
+   "x": 0,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Dodaj dawne podróże",
+   "page": "reszta"
+  },
+  "Wczytaj-noc.dc.html": {
+   "x": 0,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Dodaj dawne podróże, noc",
+   "page": "reszta"
+  },
+  "Google.dc.html": {
+   "x": 492,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Historia Google krok po kroku",
+   "page": "reszta"
+  },
+  "Google-noc.dc.html": {
+   "x": 492,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Historia Google krok po kroku, noc",
+   "page": "reszta"
+  },
+  "Wczytywanie.dc.html": {
+   "x": 984,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Szukanie miejsc na zdjęciach",
+   "page": "reszta"
+  },
+  "Wczytywanie-noc.dc.html": {
+   "x": 984,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Szukanie miejsc na zdjęciach, noc",
+   "page": "reszta"
+  },
+  "Wczytano.dc.html": {
+   "x": 1476,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Wynik wczytania",
+   "page": "reszta"
+  },
+  "Wczytano-noc.dc.html": {
+   "x": 1476,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Wynik wczytania, noc",
+   "page": "reszta"
+  },
+  "Reczne.dc.html": {
+   "x": 1968,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Miasto dopisane ręcznie",
+   "page": "reszta"
+  },
+  "Reczne-noc.dc.html": {
+   "x": 1968,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Miasto dopisane ręcznie, noc",
+   "page": "reszta"
+  },
+  "Lot.dc.html": {
+   "x": 2460,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Dodaj lot",
+   "page": "reszta"
+  },
+  "Lot-noc.dc.html": {
+   "x": 2460,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Dodaj lot, noc",
+   "page": "reszta"
+  },
+  "Ustawienia.dc.html": {
+   "x": 0,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Ustawienia",
+   "page": "reszta"
+  },
+  "Ustawienia-noc.dc.html": {
+   "x": 0,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Ustawienia, noc",
+   "page": "reszta"
+  },
+  "Daleko.dc.html": {
+   "x": 492,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Daleko od domu: jedno pytanie",
+   "page": "reszta"
+  },
+  "Daleko-noc.dc.html": {
+   "x": 492,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Daleko od domu: jedno pytanie, noc",
+   "page": "reszta"
+  },
+  "Zakryj.dc.html": {
+   "x": 984,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Zakrycie pomyłki",
+   "page": "reszta"
+  },
+  "Zakryj-noc.dc.html": {
+   "x": 984,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Zakrycie pomyłki, noc",
+   "page": "reszta"
+  },
+  "BrakZgody.dc.html": {
+   "x": 1476,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Gdy brakuje lokalizacji",
+   "page": "reszta"
+  },
+  "BrakZgody-noc.dc.html": {
+   "x": 1476,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Gdy brakuje lokalizacji, noc",
+   "page": "reszta"
+  },
+  "Wiecej.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Więcej",
+   "page": "pozniej"
+  },
+  "Wiecej-noc.dc.html": {
+   "x": 0,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Więcej, noc",
+   "page": "pozniej"
+  },
+  "WidokCzas.dc.html": {
+   "x": 492,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Widok: kiedy odkryte",
+   "page": "pozniej"
+  },
+  "WidokCzas-noc.dc.html": {
+   "x": 492,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Widok: kiedy odkryte, noc",
+   "page": "pozniej"
+  },
+  "WidokPory.dc.html": {
+   "x": 984,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Widok: pora roku",
+   "page": "pozniej"
+  },
+  "WidokPory-noc.dc.html": {
+   "x": 984,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Widok: pora roku, noc",
+   "page": "pozniej"
+  },
+  "WidokNoc.dc.html": {
+   "x": 1476,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Widok: odkryte w nocy",
+   "page": "pozniej"
+  },
+  "WidokNoc-noc.dc.html": {
+   "x": 1476,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Widok: odkryte w nocy, noc",
+   "page": "pozniej"
+  },
+  "Pogoda.dc.html": {
+   "x": 1968,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Pogoda teraz, bez ruchu",
+   "page": "pozniej"
+  },
+  "Pogoda-noc.dc.html": {
+   "x": 1968,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Pogoda teraz, bez ruchu, noc",
+   "page": "pozniej"
+  },
+  "Trasy.dc.html": {
+   "x": 2460,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Prom i przejechane drogi",
+   "page": "pozniej"
+  },
+  "Trasy-noc.dc.html": {
+   "x": 2460,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Prom i przejechane drogi, noc",
+   "page": "pozniej"
+  },
+  "Widokowy.dc.html": {
+   "x": 2952,
+   "y": 0,
+   "w": 412,
+   "h": 892,
+   "title": "Punkt widokowy odsłania więcej",
+   "page": "pozniej"
+  },
+  "Widokowy-noc.dc.html": {
+   "x": 2952,
+   "y": 1012,
+   "w": 412,
+   "h": 892,
+   "title": "Punkt widokowy odsłania więcej, noc",
+   "page": "pozniej"
+  },
+  "Przelot.dc.html": {
+   "x": 0,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Przelot, pogoda i ciekawostka",
+   "page": "pozniej"
+  },
+  "Przelot-noc.dc.html": {
+   "x": 0,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Przelot, pogoda i ciekawostka, noc",
+   "page": "pozniej"
+  },
+  "Zdjecia.dc.html": {
+   "x": 492,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Zdjęcia przypięte do miasta",
+   "page": "pozniej"
+  },
+  "Zdjecia-noc.dc.html": {
+   "x": 492,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Zdjęcia przypięte do miasta, noc",
+   "page": "pozniej"
+  },
+  "Miesiac.dc.html": {
+   "x": 984,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Podsumowanie miesiąca",
+   "page": "pozniej"
+  },
+  "Miesiac-noc.dc.html": {
+   "x": 984,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Podsumowanie miesiąca, noc",
+   "page": "pozniej"
+  },
+  "Pocztowka.dc.html": {
+   "x": 1476,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Pocztówka z odkrycia",
+   "page": "pozniej"
+  },
+  "Pocztowka-noc.dc.html": {
+   "x": 1476,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Pocztówka z odkrycia, noc",
+   "page": "pozniej"
+  },
+  "Plakat.dc.html": {
+   "x": 1968,
+   "y": 2324,
+   "w": 412,
+   "h": 892,
+   "title": "Plakat mapy do druku",
+   "page": "pozniej"
+  },
+  "Plakat-noc.dc.html": {
+   "x": 1968,
+   "y": 3336,
+   "w": 412,
+   "h": 892,
+   "title": "Plakat mapy do druku, noc",
+   "page": "pozniej"
+  },
+  "Najdalej.dc.html": {
+   "x": 0,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Dom i najdalej od domu",
+   "page": "pozniej"
+  },
+  "Najdalej-noc.dc.html": {
+   "x": 0,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Dom i najdalej od domu, noc",
+   "page": "pozniej"
+  },
+  "Offline.dc.html": {
+   "x": 492,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Mapa na wyjazd bez internetu",
+   "page": "pozniej"
+  },
+  "Offline-noc.dc.html": {
+   "x": 492,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Mapa na wyjazd bez internetu, noc",
+   "page": "pozniej"
+  },
+  "Kopia.dc.html": {
+   "x": 984,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Kopia mapy",
+   "page": "pozniej"
+  },
+  "Kopia-noc.dc.html": {
+   "x": 984,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Kopia mapy, noc",
+   "page": "pozniej"
+  },
+  "Widzet.dc.html": {
+   "x": 1476,
+   "y": 4648,
+   "w": 412,
+   "h": 892,
+   "title": "Widżet na ekran telefonu",
+   "page": "pozniej"
+  },
+  "Widzet-noc.dc.html": {
+   "x": 1476,
+   "y": 5660,
+   "w": 412,
+   "h": 892,
+   "title": "Widżet na ekran telefonu, noc",
+   "page": "pozniej"
+  },
+  "Skarb.dc.html": {
+   "x": 0,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Mapa skarbów: ukryj miejsce",
+   "page": "pozniej"
+  },
+  "Skarb-noc.dc.html": {
+   "x": 0,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Mapa skarbów: ukryj miejsce, noc",
+   "page": "pozniej"
+  },
+  "SkarbOdebrany.dc.html": {
+   "x": 492,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Mapa skarbów: u znajomego",
+   "page": "pozniej"
+  },
+  "SkarbOdebrany-noc.dc.html": {
+   "x": 492,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Mapa skarbów: u znajomego, noc",
+   "page": "pozniej"
+  },
+  "Wiadomosc.dc.html": {
+   "x": 984,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Wiadomość zostawiona w miejscu",
+   "page": "pozniej"
+  },
+  "Wiadomosc-noc.dc.html": {
+   "x": 984,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Wiadomość zostawiona w miejscu, noc",
+   "page": "pozniej"
+  },
+  "MapaZnajomego.dc.html": {
+   "x": 1476,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Mapa znajomego",
+   "page": "pozniej"
+  },
+  "MapaZnajomego-noc.dc.html": {
+   "x": 1476,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Mapa znajomego, noc",
+   "page": "pozniej"
+  },
+  "Polecane.dc.html": {
+   "x": 1968,
+   "y": 6972,
+   "w": 412,
+   "h": 892,
+   "title": "Polecane przez innych i ślady ludzi",
+   "page": "pozniej"
+  },
+  "Polecane-noc.dc.html": {
+   "x": 1968,
+   "y": 7984,
+   "w": 412,
+   "h": 892,
+   "title": "Polecane przez innych i ślady ludzi, noc",
+   "page": "pozniej"
+  },
+  "Ikona.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 900,
+   "h": 700,
+   "title": "Ikona aplikacji",
+   "page": "logo"
+  },
+  "Znak-jasny.dc.html": {
+   "x": 0,
+   "y": 820,
+   "w": 900,
+   "h": 700,
+   "title": "Znak słowny, jasny",
+   "page": "logo"
+  },
+  "Znak-ciemny.dc.html": {
+   "x": 980,
+   "y": 820,
+   "w": 900,
+   "h": 700,
+   "title": "Znak słowny, ciemny",
+   "page": "logo"
+  },
+  "Znak-z-ikona.dc.html": {
+   "x": 980,
+   "y": 0,
+   "w": 900,
+   "h": 700,
+   "title": "Ikona i nazwa razem",
+   "page": "logo"
+  },
+  "Android.dc.html": {
+   "x": 1960,
+   "y": 0,
+   "w": 900,
+   "h": 700,
+   "title": "Warstwy ikony na Androida",
+   "page": "logo"
+  },
+  "Ekran-dzien.dc.html": {
+   "x": 1960,
+   "y": 820,
+   "w": 412,
+   "h": 700,
+   "title": "Na ekranie telefonu, dzień",
+   "page": "logo"
+  },
+  "Ekran-noc.dc.html": {
+   "x": 2452,
+   "y": 820,
+   "w": 412,
+   "h": 700,
+   "title": "Na ekranie telefonu, noc",
+   "page": "logo"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Styl.dc.html",
+  "Styl-noc.dc.html",
+  "Kolory.dc.html",
+  "Kolory-noc.dc.html",
+  "Start.dc.html",
+  "Start-noc.dc.html",
+  "Lokalizacja.dc.html",
+  "Lokalizacja-noc.dc.html",
+  "Mapa.dc.html",
+  "Mapa-noc.dc.html",
+  "Europa.dc.html",
+  "Europa-noc.dc.html",
+  "Swiat.dc.html",
+  "Swiat-noc.dc.html",
+  "Szukaj.dc.html",
+  "Szukaj-noc.dc.html",
+  "Odkrywaj.dc.html",
+  "Odkrywaj-noc.dc.html",
+  "WPodrozy.dc.html",
+  "WPodrozy-noc.dc.html",
+  "WynikDnia.dc.html",
+  "WynikDnia-noc.dc.html",
+  "Spacer.dc.html",
+  "Spacer-noc.dc.html",
+  "ZKieszeni.dc.html",
+  "ZKieszeni-noc.dc.html",
+  "Powiadomienie.dc.html",
+  "Powiadomienie-noc.dc.html",
+  "Odkrycie1.dc.html",
+  "Odkrycie1-noc.dc.html",
+  "Odkrycie2.dc.html",
+  "Odkrycie2-noc.dc.html",
+  "Odkrycie3.dc.html",
+  "Odkrycie3-noc.dc.html",
+  "Miasto.dc.html",
+  "Miasto-noc.dc.html",
+  "Afryka.dc.html",
+  "Afryka-noc.dc.html",
+  "Azja.dc.html",
+  "Azja-noc.dc.html",
+  "AmerykaPn.dc.html",
+  "AmerykaPn-noc.dc.html",
+  "AmerykaPd.dc.html",
+  "AmerykaPd-noc.dc.html",
+  "Australia.dc.html",
+  "Australia-noc.dc.html",
+  "Antarktyda.dc.html",
+  "Antarktyda-noc.dc.html",
+  "NowyKontynent.dc.html",
+  "NowyKontynent-noc.dc.html",
+  "Moje.dc.html",
+  "Moje-noc.dc.html",
+  "Paszport.dc.html",
+  "Paszport-noc.dc.html",
+  "Pieczatka.dc.html",
+  "Pieczatka-noc.dc.html",
+  "Historia.dc.html",
+  "Historia-noc.dc.html",
+  "Postep.dc.html",
+  "Postep-noc.dc.html",
+  "Blisko.dc.html",
+  "Blisko-noc.dc.html",
+  "Zobacz.dc.html",
+  "Zobacz-noc.dc.html",
+  "Notatka.dc.html",
+  "Notatka-noc.dc.html",
+  "Wczytaj.dc.html",
+  "Wczytaj-noc.dc.html",
+  "Google.dc.html",
+  "Google-noc.dc.html",
+  "Wczytywanie.dc.html",
+  "Wczytywanie-noc.dc.html",
+  "Wczytano.dc.html",
+  "Wczytano-noc.dc.html",
+  "Reczne.dc.html",
+  "Reczne-noc.dc.html",
+  "Lot.dc.html",
+  "Lot-noc.dc.html",
+  "Ustawienia.dc.html",
+  "Ustawienia-noc.dc.html",
+  "Daleko.dc.html",
+  "Daleko-noc.dc.html",
+  "Zakryj.dc.html",
+  "Zakryj-noc.dc.html",
+  "BrakZgody.dc.html",
+  "BrakZgody-noc.dc.html",
+  "Wiecej.dc.html",
+  "Wiecej-noc.dc.html",
+  "WidokCzas.dc.html",
+  "WidokCzas-noc.dc.html",
+  "WidokPory.dc.html",
+  "WidokPory-noc.dc.html",
+  "WidokNoc.dc.html",
+  "WidokNoc-noc.dc.html",
+  "Pogoda.dc.html",
+  "Pogoda-noc.dc.html",
+  "Trasy.dc.html",
+  "Trasy-noc.dc.html",
+  "Widokowy.dc.html",
+  "Widokowy-noc.dc.html",
+  "Przelot.dc.html",
+  "Przelot-noc.dc.html",
+  "Zdjecia.dc.html",
+  "Zdjecia-noc.dc.html",
+  "Miesiac.dc.html",
+  "Miesiac-noc.dc.html",
+  "Pocztowka.dc.html",
+  "Pocztowka-noc.dc.html",
+  "Plakat.dc.html",
+  "Plakat-noc.dc.html",
+  "Najdalej.dc.html",
+  "Najdalej-noc.dc.html",
+  "Offline.dc.html",
+  "Offline-noc.dc.html",
+  "Kopia.dc.html",
+  "Kopia-noc.dc.html",
+  "Widzet.dc.html",
+  "Widzet-noc.dc.html",
+  "Skarb.dc.html",
+  "Skarb-noc.dc.html",
+  "SkarbOdebrany.dc.html",
+  "SkarbOdebrany-noc.dc.html",
+  "Wiadomosc.dc.html",
+  "Wiadomosc-noc.dc.html",
+  "MapaZnajomego.dc.html",
+  "MapaZnajomego-noc.dc.html",
+  "Polecane.dc.html",
+  "Polecane-noc.dc.html",
+  "Ikona.dc.html",
+  "Znak-jasny.dc.html",
+  "Znak-ciemny.dc.html",
+  "Znak-z-ikona.dc.html",
+  "Android.dc.html",
+  "Ekran-dzien.dc.html",
+  "Ekran-noc.dc.html"
+ ],
+ "notes": {
+  "mapa0": {
+   "x": 0,
+   "y": -240,
+   "text": "Pierwsze uruchomienie i mapa",
+   "kind": "title1",
+   "maxW": 2872,
+   "page": "mapa"
+  },
+  "mapa1": {
+   "x": 0,
+   "y": 2084,
+   "text": "Odkrywanie",
+   "kind": "title1",
+   "maxW": 2872,
+   "page": "mapa"
+  },
+  "mapa2": {
+   "x": 0,
+   "y": 4408,
+   "text": "Moment odkrycia",
+   "kind": "title1",
+   "maxW": 1888,
+   "page": "mapa"
+  },
+  "mapa3": {
+   "x": 0,
+   "y": 6732,
+   "text": "Kontynenty",
+   "kind": "title1",
+   "maxW": 3364,
+   "page": "mapa"
+  },
+  "reszta0": {
+   "x": 0,
+   "y": -240,
+   "text": "Moje",
+   "kind": "title1",
+   "maxW": 2380,
+   "page": "reszta"
+  },
+  "reszta1": {
+   "x": 0,
+   "y": 2084,
+   "text": "Okolica i notatki",
+   "kind": "title1",
+   "maxW": 1396,
+   "page": "reszta"
+  },
+  "reszta2": {
+   "x": 0,
+   "y": 4408,
+   "text": "Dawne podróże i loty",
+   "kind": "title1",
+   "maxW": 2872,
+   "page": "reszta"
+  },
+  "reszta3": {
+   "x": 0,
+   "y": 6732,
+   "text": "Ustawienia i sytuacje",
+   "kind": "title1",
+   "maxW": 1888,
+   "page": "reszta"
+  },
+  "pozniej0": {
+   "x": 0,
+   "y": -240,
+   "text": "Mapa",
+   "kind": "title1",
+   "maxW": 3364,
+   "page": "pozniej"
+  },
+  "pozniej1": {
+   "x": 0,
+   "y": 2084,
+   "text": "Wspomnienia",
+   "kind": "title1",
+   "maxW": 2380,
+   "page": "pozniej"
+  },
+  "pozniej2": {
+   "x": 0,
+   "y": 4408,
+   "text": "Praktyczne",
+   "kind": "title1",
+   "maxW": 1888,
+   "page": "pozniej"
+  },
+  "pozniej3": {
+   "x": 0,
+   "y": 6732,
+   "text": "Ze znajomymi",
+   "kind": "title1",
+   "maxW": 2380,
+   "page": "pozniej"
+  }
+ },
+ "designSystems": []
+}
