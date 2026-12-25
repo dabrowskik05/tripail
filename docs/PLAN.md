@@ -33,7 +33,7 @@ Status etapów prowadź w tym pliku (`[ ]` → `[x]`). **Po każdej sesji zaktua
 
 ### 0.4 Zmiany planu zaakceptowane przez użytkownika 2026-11-14 (wiążące, ważniejsze niż stare opisy etapów)
 1. **Start apki** tam, gdzie jesteś / byłeś ostatnio (piętro Kraj), nie na piętrze Świat.
-2. **Zoom nigdy nie jest „martwy”**: zsunięcie palców = piętro wyżej, rozsunięcie = piętro niżej.
+2. **Zoom nigdy nie jest „martwy”**: zsunięcie palców = piętro wyżej, rozsunięcie = piętro niżej. **Zmienione 2026-12-26 przez D12: płynne przybliżanie zawsze i wszędzie.**
 3. **Ekran mapy** = mapa + jedna liczba + lupka + jeden przycisk „Odkrywaj” (arkusz: „Tylko tu” / „Cała podróż”). „Ostatnie” schowane pod lupką.
 4. **„Uzupełnij ze zdjęć”** jako stała funkcja (siatka bezpieczeństwa na zapomniany tryb podróży), nie tylko przy pierwszym uruchomieniu.
 5. **Auto-wyłączenie podróży**: domyślnie 7 dni, zmiana w ustawieniach; bez pytania przy włączaniu.
@@ -91,7 +91,7 @@ Pełne opisy, wyniki i decyzje: `docs/PLAN_HISTORIA.md`. Czytaj tylko etap, na k
 - `fill-pattern` na warstwach mgły: MapLibre Android w ogóle nie rysuje wypełnienia (E4).
 - Zdarzenie odkrycia idzie **przed** zapisem do bazy + 120 ms zapasu (E5).
 - `startForeground` = pierwsza instrukcja `onStartCommand`; nie ruszać czterech mechanizmów przetrwania z KDoc `TrackingService`; bez zgody na lokalizację w tle (E6).
-- Zmiana sceny: odblokuj zoom → animacja kamery → `onFinish` → zablokuj; granicę kamery nakładać dopiero po wylądowaniu; gestów zoomu nie wyłączać (E7).
+- Zmiana sceny: odblokuj zoom → animacja kamery → `onFinish` → zablokuj; granicę kamery nakładać dopiero po wylądowaniu; gestów zoomu nie wyłączać (E7). Od E16 zoomu nie blokujemy wcale (D12).
 - Pieczątka tylko za fizyczną obecność lub import; zmianę kraju sprawdzać co komórkę res 9; do testu CZ używać Ostrawy, nie Cieszyna (E8).
 - GPS w zdjęciach wymaga `ACCESS_MEDIA_LOCATION` + `setRequireOriginal`; wyszukiwarka najwyżej 1 zapytanie/s (E9).
 
@@ -230,6 +230,7 @@ Cel użytkownika: **odwzorować projekt w apce jak najwierniej.** Projekt zatwie
 | D9 | **Nie skreślać.** Deszcz, przelot 3D, widoki pora roku/noc i „od innych” zostają w E13 | — |
 | D10 | **Tak.** Kopia mapy do pliku = pierwsza rzecz z E13, po E23 (na prośbę użytkownika) | E13 |
 | D11 | **Tak.** Miękki pas tła pod tytułem u góry, żeby nie zlewał się z lądem | E16 |
+| D12 | **(2026-12-26)** Dwa palce **zawsze** płynnie przybliżają i oddalają mapę: na każdym piętrze, w dowolnym momencie, od całego świata do ulicy i z powrotem, bez blokad i przeskoków | E16, E18, E19 |
 
 **G. Każdy ekran projektu → obecny kod → etap**
 
@@ -310,10 +311,11 @@ Cel: nad i pod mapą jest tylko to, co w projekcie: „Świat › Europa ›”,
 - Dolny pasek jest jeden, nad nawigacją. W podróży środkowy przycisk jest ciemny: „W podróży / dzień 2”. Chowa się pod arkuszami i na pełnych ekranach.
 - „Moje” do E20 otwiera obecne Ustawienia i Paszport z prostej listy; „Blisko” do E21 otwiera obecny panel.
 - Region i miasto kadrują mapę tak jak kraj. Z bliska tytuł przechodzi na nazwę miasta pod środkiem ekranu i wraca przy oddaleniu; próg z zapasem, żeby nie migał.
-- Gest „winda” (E7) zostaje bez zmian.
-**Pułapki:** `setLatLngBoundsForCameraTarget` dopiero po wylądowaniu (E7); przejście na kraj przez granicę musi zmienić okruszki i paletę razem; długie nazwy („Bośnia i Hercegowina”) i czcionka 1.3 — tytuł na 2 linie, potem mniejszy; cele dotyku okruszków ≥ 48 dp; podpis źródła mapy zawsze widoczny.
-**Testy:** `BackResolver` i lista okruszków (Świat → Region i z powrotem, wejście z boku przez wyszukiwarkę); próg tytułu miasta.
-**Emulator / zrzuty:** `Mapa`, `WPodrozy`, `Europa`, mały i duży ekran, nawigacja gestami i trzema przyciskami.
+- **Dwa palce zawsze działają (D12), zastępuje gest „winda” z E7.** Usunąć blokadę zoomu pięter (`lockFloor`: Świat i Kontynent mają dziś min = max) i `FloorGesture`. Zakres zoomu na każdym piętrze = cały `MIN_ZOOM`–`MAX_ZOOM`, środek zbliżenia pod palcami. Piętro (tytuł, okruszki, paleta, warstwy) samo nadąża za kamerą: z zoomu i miejsca pod środkiem ekranu, z zapasem na progach, żeby nie migało. Zmiana piętra z gestu **nigdy nie rusza kamery**; przelot tylko po stuknięciu (kraj, okruszek, wyszukiwarka, Wstecz).
+- Gest w trakcie przelotu przerywa go i przejmuje mapę od razu. Granica przesuwania (`setLatLngBoundsForCameraTarget`) nie może zatrzymywać oddalania ani wyjazdu do sąsiada.
+**Pułapki:** mapa dziś zakłada stały zoom piętra (warstwy Świata, ładowanie granic, „piętro wyżej” na krawędzi) — po zdjęciu blokady sprawdzić każde takie miejsce; `setLatLngBoundsForCameraTarget` dopiero po wylądowaniu (E7); przejście na kraj przez granicę musi zmienić okruszki i paletę razem; długie nazwy („Bośnia i Hercegowina”) i czcionka 1.3 — tytuł na 2 linie, potem mniejszy; cele dotyku okruszków ≥ 48 dp; podpis źródła mapy zawsze widoczny.
+**Testy:** `BackResolver` i lista okruszków (Świat → Region i z powrotem, wejście z boku przez wyszukiwarkę); próg tytułu miasta; piętro z zoomu i miejsca (każdy próg w obie strony, bez migania, morze pod środkiem ekranu).
+**Emulator / zrzuty:** gest dwoma palcami od świata do ulicy i z powrotem na każdym piętrze oraz w trakcie przelotu (dwa palce: test instrumentowany albo `sendevent`; jeśli się nie da — wpisać do T5, nie zgłaszać jako sprawdzone); `Mapa`, `WPodrozy`, `Europa`, mały i duży ekran, nawigacja gestami i trzema przyciskami.
 
 ### [ ] E17. Pierwsze minuty i podróż
 Cel: start, zgoda, „Odkrywaj”, podróż i jej podsumowania jak w projekcie.
@@ -342,7 +344,7 @@ Cel: odkrycie miasta wygląda jak w projekcie: żółty obrys, opada pół pięt
 - Zdarzenie przed zapisem i 120 ms zapasu — jak w E5.
 - Nowe zdarzenie `ContinentEntered`. Jedna celebracja naraz, reszta w podpisie (D6). Numer miasta („Twoje 12. miasto w Polsce”) liczony po zapisie.
 - Dźwięk zostaje cichy, w miejscu wibracji.
-**Pułapki:** duże miasto przy oddalonej mapie = kilka pikseli → minimalny rozmiar obrysu na ekranie; ruch mapy w trakcie animacji — przeliczać punkty co klatkę; miasto poza ekranem → sama nazwa; prawdziwy obrys nie może być mniejszy niż teren już odkryty w starszej wersji (raz odkryte = zawsze odkryte → suma kształtów); Francja, Norwegia itd. — sylwetka z głównego lądu.
+**Pułapki:** duże miasto przy oddalonej mapie = kilka pikseli → minimalny rozmiar obrysu na ekranie; ruch mapy w trakcie animacji — przeliczać punkty co klatkę, gest dwoma palcami musi działać także wtedy (D12); miasto poza ekranem → sama nazwa; prawdziwy obrys nie może być mniejszy niż teren już odkryty w starszej wersji (raz odkryte = zawsze odkryte → suma kształtów); Francja, Norwegia itd. — sylwetka z głównego lądu.
 **Testy:** falisty kształt stały między uruchomieniami, bez samoprzecięć, pole ±15% koła; każdy kraj z paczki granic ma odmianę PL i EN; kolejka: kontynent + kraj + miasto naraz; numer miasta przy dwóch odkryciach w tej samej minucie.
 **Emulator / zrzuty:** nagranie odkrycia rozłożone na klatki obok `Odkrycie1–3.png`; `NowyKontynent`, `Pieczatka`; wyłączone animacje systemowe.
 
@@ -352,7 +354,7 @@ Cel: najwyższe piętro to kula do obracania; kontynenty, także „Jeszcze zakr
 **Pliki:** utworzyć `domain/geo/projection/OrthographicProjection.kt`, `ui/world/{Globe,GlobeState}.kt`; zmienić `ui/world/WorldRoute.kt`, `ui/explore/ContinentScreen.kt`, `ui/map/host/TripailMapSurface.kt`; wycofać `applyWorldFloor`, `world-ocean`, `world-seam`, gdy kula działa.
 **Decyzje techniczne:**
 - Kształty z istniejącego `assets/atlas/continents.geojson`. Odwiedzone kraje: obrysy z `BoundaryGeometrySource`, uproszczone i zapamiętane.
-- Obrót palcem z lekkim rozpędem, bez samoczynnego kręcenia. Stuknięcie = test punktu na kuli → kula ustawia się na kontynencie → przenikanie na płaską mapę. Rozsunięcie palców robi to samo.
+- Obrót palcem z lekkim rozpędem, bez samoczynnego kręcenia. Stuknięcie = test punktu na kuli → kula ustawia się na kontynencie → przenikanie na płaską mapę. Dwa palce powiększają kulę płynnie i bez puszczania przechodzą w płaską mapę, a przy oddalaniu z powrotem w kulę (D12); w punkcie przejścia ta sama skala i ten sam środek.
 - Mapa MapLibre żyje pod spodem, żeby wejście nie ładowało jej od nowa.
 - Europa i reszta: odwiedzone kraje jaśniejsze i podpisane, ślady kremowe, loty kropkowane, prom przerywany (gdy będzie). Nieodwiedzony kontynent: „Jeszcze zakryta”, da się wejść.
 - Antarktyda (O2): ta sama kula, biegun do widza. Rosja cała w Azji (D8).
@@ -421,7 +423,7 @@ Każdy wpis „do poprawy” trafia **tutaj** (nie zostaje pod etapem) i do `doc
 - **T2** (E5) Postój ~3 min w centrum miasta → miasto odkrywa się z animacją. Przejazd obwodnicą/autostradą obok miasta → miasto zostaje zakryte. Emulator (po wipe): `adb shell setprop debug.tripail.dwell_s 20`, postój w Łowiczu (52.1070, 19.9450) vs A2 (52.03, 19.90 → 20.05).
 - **T3** (E6) „Cała podróż” → przesunąć apkę z ostatnich → jechać dalej → ślad dalej rośnie; powiadomienie „Dziś: N miast · X km”.
 - **T4** (E6) Przy okazji lotu: przerywany łuk + kółka na obu końcach.
-- **T5** (E7) Szczypanie: zsunięcie palców = piętro wyżej, rozsunięcie = piętro niżej.
+- **T5** (D12, po E16; kula po E19) Dwa palce płynnie przybliżają i oddalają na każdym piętrze, także w trakcie przelotu mapy, animacji odkrycia i podróży; bez zacięć, blokad i przeskoków.
 - **T6** (E8) Przejazd granicy (np. do Czech): wjeżdża pieczatka kraju, krótka wibracja, wpis w Paszporcie. Uwaga: uproszczone granice (Natural Earth) mogą w pasie kilku km przy granicy wskazać zły kraj — pieczatka wpada kawałek dalej.
 - **T7** (E9) „Uzupełnij ze zdjęć” na telefonie ze zdjęciami z GPS: zgoda → postęp → wynik. Zdjęć z GPS nie dało się sprawdzić na emulatorze, tylko testy jednostkowe.
 - **T8** (E9) Prawdziwy eksport Osi czasu Google: nie mamy prawdziwego pliku; parser dopasowany do opisów społeczności. Gdy „Nie rozpoznaję pliku” — obciąć plik do kilkudziesięciu wpisów i dopasować parser.

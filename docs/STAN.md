@@ -1,6 +1,6 @@
 # Tripail — stan (dla mnie)
 
-> Ostatnia aktualizacja: **2026-12-25** (decyzje podjęte, wdrożenie podzielone na 4 paczki).
+> Ostatnia aktualizacja: **2026-12-26** (decyzje podjęte, wdrożenie podzielone na 4 paczki).
 > Tylko ten plik czytasz na co dzień. Szczegóły dla Claude'a są w `docs/PLAN.md` (numery, np. **E14**, prowadzą tam), a opisy skończonych etapów w `docs/PLAN_HISTORIA.md`. Nowe pomysły zapisuj w `docs/POMYSLY.md`.
 > Claude po każdej sesji aktualizuje ten plik.
 
@@ -28,7 +28,7 @@ Te rzeczy nie zależą od wyglądu, więc możesz je testować już teraz. Claud
 | ☐ | **Miasto samo się odkrywa:** postój ~3 min w centrum → miasto z animacją. Przejazd obwodnicą obok → miasto zostaje zakryte. | T2 · E5 |
 | ☐ | **Podróż w tle:** włącz „Cała podróż”, zamknij apkę, jedź dalej → ślad rośnie, powiadomienie „Dziś: N miast · X km”. | T3 · E6 |
 | ☐ | **Lot** (przy okazji): na mapie przerywany łuk i kółka na obu końcach. | T4 · E6 |
-| ☐ | **Szczypanie palcami:** zsunięcie = piętro wyżej, rozsunięcie = niżej. | T5 · E7 |
+| ☐ | **Dwa palce (dopiero po paczce 1):** przybliżanie i oddalanie działa płynnie zawsze i wszędzie, od świata do ulicy, także w trakcie animacji. | T5 · E16 |
 | ☐ | **Pieczątka przy granicy:** przejedź granicę (np. do Czech) → pieczątka kraju + krótka wibracja. W Paszporcie jest nowy wpis. | T6 · E8 |
 | ☐ | **Wczytaj ze zdjęć:** Ustawienia → „Uzupełnij ze zdjęć” → zgoda → postęp → wynik. Zdjęcia z GPS trzeba mieć w galerii. | T7 · E9 |
 | ☐ | **Prawdziwy eksport z Google:** wczytaj własny plik osi czasu. Jeśli „Nie rozpoznaję tego pliku”, daj mi plik (może być obcięty) i poprawię. | T8 · E9 |
@@ -57,7 +57,7 @@ Każda paczka to jedna sesja. Po każdym etapie jest osobny commit, więc da si�
 |---|---|---|---|
 | ☐ | **E14** Kolory i klocki | Nowe kolory (inne dla każdego kontynentu), czcionka, przyciski, ikona i logo. | 1 |
 | ☐ | **E15** Mapa z warstw papieru | Najważniejszy etap: zakryty arkusz, półpiętro, kremowy odkryty teren, noc. | 1 |
-| ☐ | **E16** Góra i dół ekranu | „Świat › Europa › Polska”, liczba miast, dolny pasek Moje / Odkrywaj / Blisko. Znika dolna karta i boczne ikony. Pod tytułem miękki pas tła, żeby był czytelny. | 1 |
+| ☐ | **E16** Góra i dół ekranu | „Świat › Europa › Polska”, liczba miast, dolny pasek Moje / Odkrywaj / Blisko. Znika dolna karta i boczne ikony. Pod tytułem miękki pas tła, żeby był czytelny. Dwa palce przybliżają i oddalają zawsze. | 1 |
 | ☐ | **E17** Start i podróż | Pierwsze uruchomienie, zgoda na lokalizację, „Odkrywaj”, wynik dnia, „gdy telefon był w kieszeni”. Przy okazji szybszy start (P11). | 3 |
 | ☐ | **E18** Moment odkrycia | Spokojna animacja miasta, nowy kontynent, pieczątka z kształtem kraju. | 2 |
 | ☐ | **E19** Świat jako kula | Kula do obracania palcem, wszystkie kontynenty, Antarktyda. | 2 |
@@ -79,6 +79,7 @@ Każda paczka to jedna sesja. Po każdym etapie jest osobny commit, więc da si�
 - Znika „% okolic” i odkrywanie całego regionu jednym przyciskiem.
 - Nazwy nieodkrytych miast są blade i widać je dopiero po przybliżeniu.
 - Nowy kontynent, kraj i miasto naraz to jeden ekran. W menu nie ma powtórek, wszędzie jest „Dopisz”.
+- Dwa palce zawsze płynnie przybliżają i oddalają mapę, w dowolnym momencie (dopisane 2026-12-26).
 - Rosja cała w Azji. Z listy „Na później” nic nie skreślamy.
 - **Uwaga:** miasta, które dodałeś ręcznie, zmienią się z „odkryte” na „pół piętra” (tak jest w projekcie).
 
