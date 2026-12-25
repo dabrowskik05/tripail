@@ -156,6 +156,13 @@ private fun SettingsScreen(
             // Both open the same screen: the safety net for a trip nobody switched on (E9).
             LinkRow(stringResource(R.string.settings_import_photos), onOpenImport)
             LinkRow(stringResource(R.string.settings_import_google), onOpenImport)
+
+            // Information, not a setting: the phone's own backup carries the map (E12).
+            Text(
+                text = stringResource(R.string.settings_backup),
+                style = MaterialTheme.typography.bodyMedium,
+                color = cartoon.inkPrimary.copy(alpha = 0.7f),
+            )
         }
     }
 }
@@ -189,7 +196,8 @@ private fun Choice(label: String, selected: Boolean, onClick: () -> Unit) {
         modifier = Modifier.heightIn(min = 48.dp),
         colors = FilterChipDefaults.filterChipColors(
             labelColor = cartoon.inkPrimary,
-            selectedContainerColor = cartoon.accentPink.copy(alpha = 0.25f),
+            // The switches' teal, not pink: one accent colour per screen (E12 review).
+            selectedContainerColor = cartoon.buttonPrimary.copy(alpha = 0.22f),
             selectedLabelColor = cartoon.inkPrimary,
         ),
     )

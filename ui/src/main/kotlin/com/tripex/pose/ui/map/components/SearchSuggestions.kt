@@ -46,17 +46,19 @@ internal fun SearchSuggestions(
     modifier: Modifier = Modifier,
     /** Shown only while the field is empty: the last places opened (E7). */
     recent: List<Place> = emptyList(),
+    /** The search could not be made at all (offline): a calm "try in a moment" (E12). */
+    failed: Boolean = false,
 ) {
     val cartoon0 = LocalCartoonStyle.current
-    if (suggestions.isEmpty() && recent.isNotEmpty() && !notFound) {
+    if (suggestions.isEmpty() && recent.isNotEmpty() && !notFound && !failed) {
         RecentChips(recent = recent, onPick = onPick, modifier = modifier)
         return
     }
     if (suggestions.isEmpty()) {
-        if (notFound) {
+        if (notFound || failed) {
             Surface(modifier = modifier.fillMaxWidth(), shape = ListShape, color = cartoon0.paperBg) {
                 Text(
-                    text = stringResource(R.string.search_not_found),
+                    text = stringResource(if (failed) R.string.search_failed else R.string.search_not_found),
                     style = MaterialTheme.typography.bodyMedium,
                     color = cartoon0.inkPrimary,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),

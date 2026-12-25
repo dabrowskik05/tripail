@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -89,7 +90,7 @@ private const val FLIGHTS_MAX_ZOOM = 8f
 private const val LANTERN_SOURCE = "lanterns"
 private const val LANTERN_GLOW = "lantern-glow"
 private const val LANTERN_CORE = "lantern-core"
-private const val LANTERN_GLOW_OPACITY = 0.8f
+private const val LANTERN_GLOW_OPACITY = 0.85f
 private const val LANTERN_CORE_OPACITY = 0.95f
 private val FOG_LAYERS = arrayOf(
     FOG_LIGHT_FILL, FOG_DENSE_FILL, FOG_FAR_FILL, FOG_SOFT, FOG_WASH, FOG_INK, FOG_DENSE_EDGE, FOG_FAR_EDGE,
@@ -239,6 +240,8 @@ internal fun TripailMapSurface(
     visible: Boolean = true,
     /** `(latitude, longitude)` of the player, or `null` when unknown — then no marker. */
     playerLocation: Pair<Double, Double>? = null,
+    /** Network state; coming back online retries a style that failed to load (E12). */
+    online: Boolean = true,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -309,8 +312,23 @@ internal fun TripailMapSurface(
         update = { it.visibility = if (visible) View.VISIBLE else View.INVISIBLE },
     )
 
-    // Built once. Nothing below this point ever rebuilds the style or the layers.
-    LaunchedEffect(mapView, styleUri, boundarySourceUri) {
+    // No internet on the way in: MapLibre reports it here. The shell says so in one line, and
+    // once the network is back a style that never arrived is asked for again (E12).
+    var styleAttempt by remember { mutableIntStateOf(0) }
+    DisposableEffect(mapView) {
+        val listener = MapView.OnDidFailLoadingMapListener { host.loadFailed = true }
+        mapView.addOnDidFailLoadingMapListener(listener)
+        onDispose { mapView.removeOnDidFailLoadingMapListener(listener) }
+    }
+    LaunchedEffect(online) {
+        if (online && host.loadFailed) {
+            host.loadFailed = false
+            if (style == null) styleAttempt++
+        }
+    }
+
+    // Built once (or again after a failed load). Nothing below rebuilds the style or the layers.
+    LaunchedEffect(mapView, styleUri, boundarySourceUri, styleAttempt) {
         if (boundarySourceUri.isEmpty()) return@LaunchedEffect
         mapView.getMapAsync { libreMap ->
             map = libreMap
@@ -589,11 +607,31 @@ private fun applyLabelPolicy(style: Style, language: AppLanguage) {
         val id = layer.id.lowercase(Locale.ROOT)
         if (AREA_LABEL_MARKERS.any { id.contains(it) }) {
             layer.setProperties(PropertyFactory.visibility(Property.NONE))
-        } else {
+        } else if (layer.showsName()) {
             runCatching { layer.setProperties(PropertyFactory.textField(localisedName)) }
         }
     }
 }
+
+/**
+ * Whether a label layer prints a *name* at all (P3).
+ *
+ * Road shields print the road number (`ref`), house numbers print `housenumber`. Pointing those
+ * at a name left white shields with nothing on them, because a road has no `name:pl`. Only
+ * layers whose text already reads a name are renamed; the rest keep their own text.
+ */
+private fun SymbolLayer.showsName(): Boolean {
+    val id = id.lowercase(Locale.ROOT)
+    if (NON_NAME_LABEL_MARKERS.any { id.contains(it) }) return false
+    val text = runCatching { textField }.getOrNull() ?: return false
+    val source = text.expression?.toString()
+        ?: text.value?.formattedSections?.joinToString { it.text }
+        ?: return false
+    return source.contains("name")
+}
+
+/** Label layers that print something other than a name: road numbers, house numbers. */
+private val NON_NAME_LABEL_MARKERS = listOf("shield", "ref", "housenumber")
 
 /**
  * Where the label block starts: the layer right after the **last** non-symbol layer.
@@ -695,8 +733,10 @@ private fun addFogLayers(style: Style, reveal: com.tripex.pose.ui.theme.RevealSt
                 Expression.interpolate(
                     Expression.exponential(2f),
                     Expression.zoom(),
-                    Expression.stop(6f, Expression.product(Expression.get("r"), Expression.literal(4f))),
-                    Expression.stop(12f, Expression.product(Expression.get("r"), Expression.literal(256f))),
+                    // P8: ~60 % of the town's own radius. At a seventh of it (the E10 values) the
+                    // blurred glow all but vanished once the camera came close.
+                    Expression.stop(6f, Expression.product(Expression.get("r"), Expression.literal(16f))),
+                    Expression.stop(12f, Expression.product(Expression.get("r"), Expression.literal(1024f))),
                 ),
             ),
         ),
@@ -704,7 +744,7 @@ private fun addFogLayers(style: Style, reveal: com.tripex.pose.ui.theme.RevealSt
             PropertyFactory.circleColor("#FFE3A3"),
             PropertyFactory.circleBlur(0.6f),
             PropertyFactory.circleOpacity(0f),
-            PropertyFactory.circleRadius(byZoom(6f to 4f, 12f to 12f)),
+            PropertyFactory.circleRadius(byZoom(6f to 4f, 12f to 10f, 15f to 14f)),
         ),
         // A discovered city: a small dot in its continent's colour, ringed in white.
         CircleLayer(DISCOVERED_DOTS, DISCOVERED_SOURCE).withProperties(

@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,7 +19,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.tripex.pose.domain.settings.AppLanguage
 import com.tripex.pose.ui.components.ChunkyButton
 import com.tripex.pose.ui.loading.components.TripailLogo
-import com.tripex.pose.ui.theme.LocalCartoonStyle
+import com.tripex.pose.ui.loading.components.paperBackground
+import com.tripex.pose.ui.loading.components.paperPalette
 import com.tripex.pose.ui.theme.TripailTheme
 
 /**
@@ -41,9 +42,10 @@ fun LanguageRoute(
 
 @Composable
 private fun LanguageScreen(onPick: (AppLanguage) -> Unit) {
-    val cartoon = LocalCartoonStyle.current
+    // The same paper as the start screen before it and the welcome after it (E12).
+    val palette = paperPalette()
 
-    Surface(modifier = Modifier.fillMaxSize(), color = cartoon.paperBg) {
+    Box(modifier = Modifier.fillMaxSize().paperBackground(palette)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -52,13 +54,13 @@ private fun LanguageScreen(onPick: (AppLanguage) -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            TripailLogo(modifier = Modifier.padding(bottom = 48.dp))
+            TripailLogo(palette = palette, modifier = Modifier.padding(bottom = 48.dp))
 
             // Written in both languages, because whoever reads it has not chosen one yet.
             Text(
                 text = "Wybierz język  ·  Choose your language",
                 style = MaterialTheme.typography.titleMedium,
-                color = cartoon.inkPrimary,
+                color = palette.ink,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(bottom = 32.dp),
             )

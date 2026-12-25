@@ -1,5 +1,4 @@
-# Tripail — Backlog
+# Tripail — backlog
 
-Known issues and planned work. **Do not treat this list as a request to fix them now.**
-
-1. README: add real UI screenshots (continent menu, fog reveal, trail, search).
+The plan and open items live in [`docs/PLAN.md`](docs/PLAN.md) (§2b: open items, E13: later).
+A plain-language status is in [`docs/STAN.md`](docs/STAN.md).

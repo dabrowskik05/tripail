@@ -7,13 +7,16 @@
     <string name="status_tracking_active">Podróż trwa — mgła znika tam, gdzie jesteś.</string>
     <string name="search_placeholder">np. Warszawa</string>
     <string name="search_not_found">Nie znaleziono miejsca</string>
+    <string name="search_failed">Nie udało się wyszukać. Spróbuj za chwilę.</string>
+    <string name="map_offline">Brak internetu — mapa wróci, gdy będzie sieć.</string>
     <string name="search_attribution">Wyszukiwanie: Photon · © OpenStreetMap</string>
     <string name="logo_content_description">Tripail</string>
-    <string name="loading_enter">Wejdź</string>
     <string name="loading_preparing">Przygotowuję Twój świat…</string>
-    <string name="loading_failed">Nie udało się przygotować danych.</string>
-    <string name="loading_failed_atlas">Przegląd świata będzie niedostępny, ale mapa zadziała.</string>
+    <string name="loading_failed">Nie udało się przygotować mapy.</string>
     <string name="loading_retry">Spróbuj ponownie</string>
+    <string name="welcome_title">Twój świat jest zakryty mgłą. Znika tam, gdzie byłeś.</string>
+    <string name="welcome_privacy">Wszystko zostaje na Twoim telefonie.</string>
+    <string name="welcome_start">Zaczynamy</string>
     <string name="search_open_cd">Szukaj miejsca</string>
     <string name="search_close_cd">Zamknij wyszukiwanie</string>
     <string name="map_settings_cd">Ustawienia</string>
@@ -102,6 +105,7 @@
     <string name="settings_night_on">Noc</string>
     <string name="settings_sound">Dźwięk</string>
     <string name="settings_vibration">Wibracja</string>
+    <string name="settings_backup">Twoja mapa jest w kopii zapasowej telefonu.</string>
     <string name="settings_import_photos">Uzupełnij ze zdjęć</string>
     <string name="settings_import_google">Wczytaj z Google</string>
     <string name="import_title">Wczytaj podróże</string>

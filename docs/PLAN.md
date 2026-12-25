@@ -72,7 +72,8 @@ Status etapów prowadź w tym pliku (`[ ]` → `[x]`). **Po każdej sesji zaktua
 - **Regiony i granice:** `unlocked_region` + `BoundaryGeometrySource` z `assets/tiles/boundaries.pmtiles` (ADM0/ADM1, Natural Earth, `name_pl`).
 - **Statystyki:** `ObserveAreaCoverageUseCase` (H3) — przebudowa w E8.
 - **Mapa i wyszukiwarka:** `data/map/OpenFreeMapStyleProvider`, `data/network/PhotonGeocodingApi` + cache Room.
-- **Ekran startowy:** `ui/loading/TripLoadingScreen` (stary; wymiana w E12).
+- **Ekran startowy (E12):** `ui/loading/TripLoadingScreen` (papier i tusz, okno rośnie z `AppShellContract.State.progress`, samo wychodzi przy `canLeave`), `WelcomeScreen` (pierwsze uruchomienie, po języku), wspólne `loading/components/StartWindow.kt` (papier, ziarno, okno) — te same kształty co ikona `app/res/drawable/ic_launcher_foreground.xml`.
+- **Offline / kopia (E12):** `ui/map/host/NetworkStatus.kt` + `MapHostState.loadFailed` (pasek w `TripailApp`, ponowne wczytanie stylu po powrocie sieci); `app/res/xml/{data_extraction_rules,backup_rules}.xml`.
 - minSdk 26, targetSdk 36, baza Room v8. MapLibre Android 13.6.1, H3 4.4.0, JTS 1.20.0.
 
 ---
@@ -271,7 +272,7 @@ Robimy: tryb nocny z lampionami, jeden panel „W okolicy / co tu zobaczyć”, 
 
 ### [-] E11. Społeczność — przeniesione do E13 (zmiana 11). Nie robić.
 
-### [ ] E12. Szlif — **część 1 (teksty PL/EN + P4) zrobiona 2026-12-18**; reszta (ekran startowy, ikona, offline, kopia, przegląd wyglądu, porządki) czeka
+### [x] E12. Szlif — **zrobione**: część 1 (teksty PL/EN + P4) 2026-12-18, część 2 (ekran startowy, ikona, offline, kopia, przegląd wyglądu, porządki, P3, P5, P8) 2026-12-25
 Cel: teksty PL/EN i porządki (Sonnet), nowy ekran startowy „papier i tusz” + ikona i surowy przegląd wyglądu (Opus). Zakres = instrukcja niżej. **Przy okazji poprawki z §2b: P4 (teksty), P3, P5, P7 (wygląd).**
 
 #### E12 — instrukcja wykonawcza
@@ -363,12 +364,13 @@ Każdy wpis „do poprawy” trafia **tutaj** (nie zostaje pod etapem) i do `doc
 - **T7** (E9) „Uzupełnij ze zdjęć” na telefonie ze zdjęciami z GPS: zgoda → postęp → wynik. Zdjęć z GPS nie dało się sprawdzić na emulatorze, tylko testy jednostkowe.
 - **T8** (E9) Prawdziwy eksport Osi czasu Google: nie mamy prawdziwego pliku; parser dopasowany do opisów społeczności. Gdy „Nie rozpoznaję pliku” — obciąć plik do kilkudziesięciu wpisów i dopasować parser.
 - **T9** (E10) Noc na telefonie (lampiony), przełączniki Dźwięk/Wibracja w ustawieniach, notatka do miasta i jej udostępnianie.
+- **T10** (E12, dawne P7) Mgła w apce obok `prototype/fog.html` w zwykłej przeglądarce (Claude nie ma przeglądarki z WebGL — Edge/Chrome headless rysują pustą mapę; 3 próby 2026-12-25). Parametry warstw sprawdzone 1:1 z kodem prototypu; świadoma różnica: lampiony z bliska 4× większa poświata (P8).
+- **T11** (E12) Kopia zapasowa: nowy telefon / reset → przywrócenie z kopii Google → mapa, miasta, pieczątki i notatki wracają. Emulator nie ma konta z kopią.
 
 **Poprawki dla Claude'a**
-- **P3** (z E4) Puste białe prostokąty tarcz drogowych (polityka etykiet podmienia `text-field` także w warstwach z numerami dróg). → **przy E12 wygląd** (Opus).
-- **P5** (z E7) Przy pierwszym wejściu w kontynent kamera po ~2.4 s zjeżdża na gracza (stare zachowanie V3.3.6) i piętro blokuje się na tym zoomie. Po „Wstecz” z kraju jest dobrze. → **przy E12 wygląd** (Opus).
-- **P8** (z E10, zauważone na emulatorze) Napis na górze mapy zostaje „Czechy”, gdy po wyszukaniu miasta kamera jest nad Polską (tytuł poziomu nie nadąża za kamerą po `FocusCamera`); pasek z atrybucją pod mapą (`ContinentPalette.menuSurface`) jest jasny także w nocy; lampiony z bliska subtelne (krycie 0.8). → **przy E12 wygląd** (Opus), w przeglądzie wyglądu.
-- **P7** (z E4) Porównanie mgły w apce obok `prototype/fog.html` (w E4 nie było przeglądarki; zgodność sprawdzona tylko z parametrami §3). → **przy E12 wygląd** (Opus), w przeglądzie wyglądu.
+- **P9** (z E12, przegląd wyglądu) Karta miasta bierze nazwę z Photona, mapa z kafli: na mapie „Praga”, w karcie „Praha”; kontekst „województwo małopolskie” nieskrócony; Kraków wyszukany po nazwie bywa „Miejsce” zamiast „Miasto” (inny obiekt OSM). Do rozważenia: nazwa z `name:pl` kafla pod środkiem wyniku, gdy jest. → przy najbliższej sesji z wyszukiwarką (Sonnet).
+- **P10** (z E12, przegląd wyglądu) Drobne: na mapie w dzień dwa akcenty (różowy pasek postępu w karcie + morski przycisk „Odkrywaj”); karta „W okolicy” w arkuszu to sam tekst bez obramowania (inny styl niż dwa kafle nad nim); odkryty teren nocą wygląda szarawo (przyciemnienie 25% z prototypu). → do decyzji użytkownika, nie pilne.
+- **P11** (z E12) Zimny start na emulatorze ~5 s: ekran startowy czeka też na kraj startowy (`ResolveStartLevelUseCase` czyta granice z PMTiles). Na telefonie zmierzyć; jeśli > 2 s — liczyć kraj startowy w tle po wejściu i dolecieć kamerą. → po teście na telefonie (Sonnet).
 
 ---
 
@@ -395,3 +397,4 @@ Prototyp: `prototype/fog.html` (lokalnie, wykluczony z gita; serwer: `.claude/la
 - E12 teksty: słownik PL/EN ujednolicony wg §2 (EN: Explore / Whole trip / End trip zamiast Discover / The whole trip / End the trip); „Enter” na ekranie startowym po polsku „Wejdź” (przycisk i tak znika w E12 wygląd); martwy klucz `settings_travel_days` usunięty; „powiat” i „gmina” odfiltrowane już w mapperze Photona (`PhotonMapper`: wyniki typu county i nazwy zaczynające się od powiat/gmina odpadają, `województwo X` skrócone do `X`). Klucze PL/EN sprawdzone skryptem — zgodne. Nie ruszone (to część 3 i dalej): baner offline, kopia zapasowa, dostępność, przegląd wyglądu.
 - % = „okolice” na H3 res 5 (regiony res 6); pieczątka tylko za fizyczną obecność lub import, nie za ręczne „Odkryj”.
 - Noc „automatycznie” = tryb ciemny systemu. Ekran startowy bez przycisku „Wejdź”.
+- **E12 wygląd (2026-12-25):** ekran startowy nocą granat + złoto (nie jasny papier — po zmroku nie oślepia). Okno = postęp: udział gotowych kroków startu (5 sygnałów), start od 30% otwarcia; napis „Przygotowuję…” dopiero po 1.5 s. Wyjście czeka też na odczyt języka i kraju startowego (`canLeave`), żeby nie pominąć wyboru języka ani nie wylądować na Świecie. Systemowy ekran Androida 12+ bez ikony (sam papier) — inaczej dwa różne obrazki po sobie. Powitanie tylko raz, zaraz po wyborze języka (kto wyszedł Wstecz, już go nie zobaczy). Ikona = to samo okno co na starcie; trzy plamy lądu przerobione na wybrzeże + róg innego lądu + 2 wyspy (pierwsza wersja wyglądała jak twarz). Napis „Tripail” = systemowy szeryf (Noto Serif) — tymczasowo, do nowego logo. Kopia zapasowa: baza + `settings_prefs` + `tracking_prefs`, **bez** pliku granic i jego flagi. Pasek offline znika po 6 s i wraca tylko przy nowej zmianie stanu. P5: lot na gracza na kontynencie usunięty całkiem (start i tak jest na jego kraju); `ContinentFocusPolicy.focus` zostaje w domenie z testami, nieużywane. P8: tytuł po wyszukaniu w innym kraju = nazwa tego kraju, a karta piętra chowa się do zmiany piętra; lampiony z bliska 4× większa poświata (odstępstwo od prototypu na prośbę z P8). Przy okazji: wszystkie style tekstu w Baloo (część była w Roboto), w ustawieniach jeden akcent (morski) i bez bocznych przycisków, „Odkrywaj” chowa się nad kartą miasta, karta „Wczytaj ze zdjęć” nie pokazuje się na niskich ekranach z dużą czcionką (zasłaniała paszport), atrybucja mapy ma stały rozmiar (przy 130% ucinało „contributors”), język JVM ustawiany ponownie po każdej zmianie konfiguracji (po przełączeniu nocy kraje wychodziły po angielsku). `versionName` 2.0.0 (`versionCode` 2).

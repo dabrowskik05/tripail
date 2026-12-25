@@ -35,6 +35,11 @@ object AppShellContract {
     data class State(
         val readiness: Readiness = Readiness.Preparing,
         /**
+         * Share of the startup steps already finished, 0..1. Real steps, not a timer: the window on
+         * the start screen grows with it (E12).
+         */
+        val progress: Float = 0f,
+        /**
          * True until the player has picked a language (V3.5.2).
          *
          * Starts `false` so a first frame drawn before the preference has been read does not
@@ -43,10 +48,21 @@ object AppShellContract {
         val needsLanguage: Boolean = false,
         /** Where the map opens (E7): the player's country when it is known, else the world. */
         val start: com.tripex.pose.domain.usecase.StartLevel = com.tripex.pose.domain.usecase.StartLevel.World,
+        /** The language preference has been read, so [needsLanguage] can be trusted. */
+        val languageKnown: Boolean = false,
+        /** [start] is the resolved one, not the placeholder. */
+        val startKnown: Boolean = false,
     ) {
         val canEnter: Boolean
             get() = readiness is Readiness.Ready ||
                 (readiness as? Readiness.Failed)?.degraded == true
+
+        /**
+         * The start screen leaves by itself (E12, no "Enter" button), so it waits until it also
+         * knows *where* to go: the picker or the map, and which floor.
+         */
+        val canLeave: Boolean
+            get() = canEnter && languageKnown && startKnown
     }
 
     sealed interface Intent {

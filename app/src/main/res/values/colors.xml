@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Launcher background: sky from the adaptive-icon artwork (docs/design). -->
-    <color name="ic_launcher_background">#BCE3F7</color>
-    <!-- Must match CartoonStyle.oceanBlue. -->
-    <color name="ocean_water">#BCE3F7</color>
+    <!-- Launcher background: the paper of the start screen (E12). -->
+    <color name="ic_launcher_background">#E9DDC2</color>
+    <!-- Shown before the first Compose frame: the start screen's paper, so nothing flashes. -->
+    <color name="window_background">#E9DDC2</color>
 </resources>

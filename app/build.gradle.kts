@@ -13,8 +13,8 @@ android {
         applicationId = "com.tripex.pose"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // h3-android ships only these ABIs — keep the APK aligned so System.loadLibrary
         // always resolves libh3-java.so on physical ARM devices.

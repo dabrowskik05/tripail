@@ -47,9 +47,9 @@ class AppShellViewModel @Inject constructor(
     private val resolveStartLevel: ResolveStartLevelUseCase,
 ) : ViewModel() {
 
-    /** Resolved once, from what is already on the phone; the world until it is known. */
-    private val start: Flow<StartLevel> = flow {
-        emit(StartLevel.World)
+    /** Resolved once, from what is already on the phone; `null` until it is known. */
+    private val start: Flow<StartLevel?> = flow {
+        emit(null)
         emit(runCatching { resolveStartLevel() }.getOrDefault(StartLevel.World))
     }
 
@@ -65,10 +65,17 @@ class AppShellViewModel @Inject constructor(
 
     val state: StateFlow<AppShellContract.State> = attempt
         .flatMapLatest { readiness() }
-        .combine(needsLanguage) { readiness, needsPick ->
-            AppShellContract.State(readiness = readiness, needsLanguage = needsPick)
+        .combine(needsLanguage) { (readiness, progress), needsPick ->
+            AppShellContract.State(
+                readiness = readiness,
+                progress = progress,
+                needsLanguage = needsPick,
+                languageKnown = true,
+            )
         }
-        .combine(start) { state, start -> state.copy(start = start) }
+        .combine(start) { state, start ->
+            state.copy(start = start ?: StartLevel.World, startKnown = start != null)
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -81,7 +88,8 @@ class AppShellViewModel @Inject constructor(
         }
     }
 
-    private fun readiness(): Flow<Readiness> {
+    /** The overall readiness, and the share of startup steps already done (0..1). */
+    private fun readiness(): Flow<Pair<Readiness, Float>> {
         val signals = listOf(
             // Room is open and answering once the DAO flow emits for the first time.
             signal(FailedSignal.Storage, degraded = false) { observeUnlockedCount().first() },
@@ -93,7 +101,11 @@ class AppShellViewModel @Inject constructor(
             signal(FailedSignal.Atlas, degraded = true) { atlasRepository.land() },
             signal(FailedSignal.Boundaries, degraded = true) { pmTilesBootstrap.ensureReady().getOrThrow() },
         )
-        return combine(signals) { emitted -> emitted.toList().reduceToReadiness() }
+        return combine(signals) { emitted ->
+            val list = emitted.toList()
+            val done = list.count { it !is Readiness.Preparing }
+            list.reduceToReadiness() to done.toFloat() / list.size
+        }
     }
 
     /**

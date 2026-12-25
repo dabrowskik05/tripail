@@ -11,6 +11,8 @@ object SearchContract {
         val isSearching: Boolean = false,
         val suggestions: List<Place> = emptyList(),
         val notFound: Boolean = false,
+        /** The search itself failed — no network, server down — rather than finding nothing (E12). */
+        val failed: Boolean = false,
         /** The panel's subject. Non-null means the bottom sheet is up. */
         val selection: SearchSelection? = null,
         val isApplying: Boolean = false,
@@ -41,6 +43,10 @@ object SearchContract {
         data class OpenCountry(val iso2: String, val bounds: GeoBounds, val continentId: String) : Effect
 
         /** Centre the camera on what was picked. Never a reveal — see V3.4.4. */
-        data class FocusCamera(val bounds: GeoBounds) : Effect
+        data class FocusCamera(
+            val bounds: GeoBounds,
+            /** Country of the place, so the title can follow the camera across a border (P8). */
+            val countryIso2: String? = null,
+        ) : Effect
     }
 }

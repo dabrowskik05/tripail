@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- By night the start screen is navy paper (E12); the window matches it. -->
+    <color name="window_background">#1C2038</color>
+</resources>

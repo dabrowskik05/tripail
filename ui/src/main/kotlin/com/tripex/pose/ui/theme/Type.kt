@@ -26,8 +26,20 @@ private val Baloo = FontFamily(
     Font(R.font.baloo2_variable, FontWeight.Bold, variationSettings = balooWeight(700)),
 )
 
+/**
+ * Every style in Baloo. Only some used to be set, so `titleMedium` (settings headings, the import
+ * card) and the label styles fell back to Roboto next to Baloo on the same screen (E12 review).
+ */
 internal val TripexTypography = Typography().let { base ->
     base.copy(
+        displayMedium = base.displayMedium.copy(fontFamily = Baloo),
+        displaySmall = base.displaySmall.copy(fontFamily = Baloo),
+        headlineLarge = base.headlineLarge.copy(fontFamily = Baloo, fontWeight = FontWeight.SemiBold),
+        headlineMedium = base.headlineMedium.copy(fontFamily = Baloo, fontWeight = FontWeight.SemiBold),
+        titleMedium = base.titleMedium.copy(fontFamily = Baloo, fontWeight = FontWeight.SemiBold),
+        titleSmall = base.titleSmall.copy(fontFamily = Baloo, fontWeight = FontWeight.SemiBold),
+        labelMedium = base.labelMedium.copy(fontFamily = Baloo),
+        labelSmall = base.labelSmall.copy(fontFamily = Baloo),
         displayLarge = base.displayLarge.copy(
             fontFamily = Baloo,
             fontWeight = FontWeight.Bold,

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: the same files as data_extraction_rules.xml (E12). -->
+<full-backup-content>
+    <include domain="database" path="tripex_pose.db" />
+    <include domain="database" path="tripex_pose.db-wal" />
+    <include domain="database" path="tripex_pose.db-shm" />
+    <include domain="file" path="datastore/settings_prefs.preferences_pb" />
+    <include domain="file" path="datastore/tracking_prefs.preferences_pb" />
+</full-backup-content>

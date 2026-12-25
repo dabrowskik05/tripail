@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      windowBackground is the ocean colour, not the platform's white. Anything that renders
+      windowBackground is the start screen's paper, not the platform's white. Anything that renders
       before or between Compose destinations (cold start, navigation) shows this instead of a
-      white flash.
+      white flash. Android 12+ also uses it behind the icon of its own splash.
     -->
     <style name="Theme.TripexPose" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/ocean_water</item>
+        <item name="android:windowBackground">@color/window_background</item>
     </style>
 </resources>

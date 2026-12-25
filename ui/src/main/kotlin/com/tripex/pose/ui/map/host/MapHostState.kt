@@ -88,6 +88,13 @@ class MapHostState {
     }
 
     /**
+     * The map could not load its style or tiles — almost always no internet (E12). The shell shows
+     * one calm line; the surface tries again once the network is back.
+     */
+    var loadFailed: Boolean by mutableStateOf(false)
+        internal set
+
+    /**
      * The card the current level wants at the bottom of the map — country stats, region stats,
      * the "tap a country" hint.
      *

@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -20,6 +21,7 @@ import com.tripex.pose.ui.theme.LocalCartoonStyle
 internal val MapAttributionHeight = 18.dp
 
 private const val TEXT_ALPHA = 0.55f
+private const val ATTRIBUTION_SP = 9f
 
 private const val OPENFREEMAP_URL = "https://openfreemap.org/"
 private const val OPENMAPTILES_URL = "https://www.openmaptiles.org/"
@@ -52,9 +54,12 @@ internal fun MapAttribution(modifier: Modifier = Modifier) {
 
 @Composable
 private fun AttributionLink(text: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+    // Fixed size, not scaled with the system font: at 130 % the line no longer fit its strip and
+    // "contributors" — which the OpenStreetMap licence requires — was cut off (E12 review).
+    val fontScale = LocalDensity.current.fontScale
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+        style = MaterialTheme.typography.labelSmall.copy(fontSize = (ATTRIBUTION_SP / fontScale).sp),
         color = color,
         maxLines = 1,
         modifier = Modifier.clickable(onClick = onClick),

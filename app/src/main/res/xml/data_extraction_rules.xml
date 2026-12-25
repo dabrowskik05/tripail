@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ backup (E12): the map goes with the phone's own backup and to a new phone.
+  Only what is the player's: the database (trail, towns, regions, stamps, notes) and two small
+  settings files. Not the boundaries file or its "copied" flag — those come from the app itself,
+  and restoring the flag without the file would leave the map without borders.
+  Keep in sync with backup_rules.xml (Android 11 and older).
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="database" path="tripex_pose.db" />
+        <include domain="database" path="tripex_pose.db-wal" />
+        <include domain="database" path="tripex_pose.db-shm" />
+        <include domain="file" path="datastore/settings_prefs.preferences_pb" />
+        <include domain="file" path="datastore/tracking_prefs.preferences_pb" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="tripex_pose.db" />
+        <include domain="database" path="tripex_pose.db-wal" />
+        <include domain="database" path="tripex_pose.db-shm" />
+        <include domain="file" path="datastore/settings_prefs.preferences_pb" />
+        <include domain="file" path="datastore/tracking_prefs.preferences_pb" />
+    </device-transfer>
+</data-extraction-rules>

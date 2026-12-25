@@ -7,13 +7,16 @@
     <string name="status_tracking_active">Trip in progress — the fog lifts as you go.</string>
     <string name="search_placeholder">e.g. Warsaw</string>
     <string name="search_not_found">No place found</string>
+    <string name="search_failed">Couldn\'t search. Try again in a moment.</string>
+    <string name="map_offline">No internet — the map will come back once you\'re online.</string>
     <string name="search_attribution">Search: Photon · © OpenStreetMap</string>
     <string name="logo_content_description">Tripail</string>
-    <string name="loading_enter">Enter</string>
     <string name="loading_preparing">Getting your world ready…</string>
-    <string name="loading_failed">Could not prepare the data.</string>
-    <string name="loading_failed_atlas">The world overview will be unavailable, but the map will work.</string>
+    <string name="loading_failed">Couldn\'t prepare the map.</string>
     <string name="loading_retry">Try again</string>
+    <string name="welcome_title">Your world is covered in fog. It clears wherever you\'ve been.</string>
+    <string name="welcome_privacy">Everything stays on your phone.</string>
+    <string name="welcome_start">Let\'s go</string>
     <string name="search_open_cd">Search for a place</string>
     <string name="search_close_cd">Close search</string>
     <string name="map_settings_cd">Settings</string>
@@ -94,6 +97,7 @@
     <string name="settings_night_on">Night</string>
     <string name="settings_sound">Sound</string>
     <string name="settings_vibration">Vibration</string>
+    <string name="settings_backup">Your map is included in your phone\'s backup.</string>
     <string name="settings_import_photos">Fill in from photos</string>
     <string name="settings_import_google">Load from Google</string>
     <string name="import_title">Load past trips</string>

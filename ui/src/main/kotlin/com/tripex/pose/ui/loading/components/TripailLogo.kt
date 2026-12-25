@@ -1,34 +1,38 @@
 package com.tripex.pose.ui.loading.components
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import com.tripex.pose.ui.R
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 
 /**
- * Height matched to the old drawn wordmark (displayLarge + pin above the baseline), so the
- * splash layout and slingshot animation keep the same visual weight after switching to the
- * branded PNG. Aspect ratio comes from the asset (3:1).
- */
-private val LogoHeight = 144.dp
-
-/**
- * The Tripail wordmark from docs/design — globe + gradient type. Raster, not VectorDrawable:
- * the source SVG uses filters, soft shadows and complex gradients that VD cannot reproduce.
+ * The "Tripail" wordmark: a plain serif in ink (E12, "paper and ink").
+ *
+ * Deliberately simple and temporary-proof: the real logo is being redrawn separately, and until
+ * then a quiet serif reads better than the old gradient picture, which was a different style
+ * from everything else and unreadable on the light sky.
  */
 @Composable
 internal fun TripailLogo(
+    palette: PaperPalette,
     modifier: Modifier = Modifier,
+    fontSize: TextUnit = 56.sp,
 ) {
-    Image(
-        painter = painterResource(R.drawable.logo_wordmark),
-        contentDescription = stringResource(R.string.logo_content_description),
-        contentScale = ContentScale.Fit,
-        modifier = modifier.height(LogoHeight),
+    Text(
+        text = "Tripail",
+        color = palette.ink,
+        style = TextStyle(
+            fontFamily = FontFamily.Serif,
+            fontWeight = FontWeight.Normal,
+            fontSize = fontSize,
+            letterSpacing = 0.5.sp,
+        ),
+        modifier = modifier.semantics { heading() },
     )
 }

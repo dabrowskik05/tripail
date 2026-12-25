@@ -53,7 +53,6 @@ fun ContinentRoute(
                 is ContinentContract.Effect.OpenCountry -> onOpenCountry(effect.iso2, effect.bounds)
                 ContinentContract.Effect.NoCountryHere -> snackbarHostState.showSnackbar(missMessage)
                 is ContinentContract.Effect.LimitCamera -> host.limitTo(effect.bounds)
-                is ContinentContract.Effect.FocusPlayer -> host.flyTo(effect.bounds, animate = true)
             }
         }
     }

@@ -1,6 +1,6 @@
 # Tripail — stan (dla mnie)
 
-> Ostatnia aktualizacja: **2026-12-18** (po E8, E9, E10 i tekstach z E12).
+> Ostatnia aktualizacja: **2026-12-25** (po E12 — cały szlif zrobiony, wersja 2.0.0).
 > Tylko ten plik czytasz na co dzień. Szczegóły dla Claude'a są w `docs/PLAN.md` (numery w nawiasach, np. **E12**, **P3**, prowadzą tam). Nowe pomysły zapisuj w `docs/POMYSLY.md`.
 > Claude po każdej sesji aktualizuje ten plik.
 
@@ -8,8 +8,8 @@
 
 ## ▶️ Teraz
 
-- Następne do zrobienia: **E12 wygląd** (Opus) — nowy ekran startowy, ikona, surowy przegląd wyglądu, poprawki P3, P5, P7.
-- Nic nie czeka na Ciebie pilnie. Ale warto sprawdzić na telefonie rzeczy z tabeli niżej (zwłaszcza zdjęcia i prawdziwy eksport z Google).
+- Plan główny (E1–E12) jest **skończony**. Dalej: drobne poprawki P9–P11 (niżej) i rzeczy „Na później”, każda tylko na Twoją prośbę.
+- Najbardziej przyda się teraz test na prawdziwym telefonie (tabela niżej) — zwłaszcza nowy start, zdjęcia i eksport z Google.
 
 ---
 
@@ -28,6 +28,8 @@
 | ☐ | **Wczytaj ze zdjęć:** Ustawienia → „Uzupełnij ze zdjęć” → zgoda → postęp → wynik. Zdjęcia z GPS trzeba mieć w galerii. Na emulatorze się nie dało. | T7 · E9 |
 | ☐ | **Prawdziwy eksport z Google:** wczytaj własny plik osi czasu. Nie widziałem prawdziwego pliku, tylko opisy formatów — jeśli „Nie rozpoznaję tego pliku”, daj mi plik (może być obcięty) i poprawię. | T8 · E9 |
 | ☐ | **Noc i ustawienia:** przełącz Wygląd mapy na Noc (lampiony nad miastami), wyłącz Dźwięk i Wibrację i sprawdź, że milczą. | T9 · E10 |
+| ☐ | **Mgła obok prototypu:** otwórz `prototype/fog.html` w przeglądarce i porównaj z apką. Ja nie mam przeglądarki, która rysuje mapę. | T10 · E12 |
+| ☐ | **Kopia zapasowa:** przy zmianie telefonu (albo resecie) przywróć kopię Google → mapa, miasta, pieczątki i notatki mają wrócić. | T11 · E12 |
 
 **Decyzje na później**
 - ☐ **Logo:** od zera w nowym czacie Claude Design, kiedy zechcesz.
@@ -41,17 +43,13 @@
 
 | | Co to jest (po ludzku) | Plan | Kto |
 |---|---|---|---|
-| ☐ | **Nowy wygląd startu.** Ekran startowy „papier i tusz”, nowa ikona, brak przycisku „Wejdź”, baner offline, kopia zapasowa, surowy przegląd wyglądu wszystkich ekranów. Przy okazji P3, P5, P7. | E12 (wygląd) | Claude **Opus** |
+Nic dużego. Zostały drobne poprawki z przeglądu wyglądu:
 
-### Drobne poprawki (zrobią się przy E12 wygląd)
-
-| | Co jest nie tak | Nr |
-|---|---|---|
-| ☐ | Puste białe prostokąty zamiast numerów dróg | P3 |
-| ☐ | Przy pierwszym wejściu w kontynent kamera sama zjeżdża na Ciebie i blokuje przybliżenie | P5 |
-| ☐ | Porównać mgłę w apce z zatwierdzonym prototypem | P7 |
-
-Nowe, drobne (z tej sesji, do przeglądu wyglądu): napis na górze mapy wciąż pokazuje „Czechy”, gdy kamera jest nad Polską po wyszukaniu; pasek pod mapą jest jasny także w nocy; lampiony z bliska są subtelne.
+| | Co jest nie tak | Nr | Kto |
+|---|---|---|---|
+| ☐ | Karta miasta i mapa nazywają miasto inaczej („Praga” na mapie, „Praha” w karcie); Kraków z wyszukiwarki bywa „Miejsce” zamiast „Miasto”. | P9 | Sonnet |
+| ☐ | Drobiazgi do Twojej decyzji: w dzień dwa kolory akcentu na mapie (różowy pasek + morski przycisk), „W okolicy” wygląda inaczej niż kafle nad nim, odkryty teren nocą trochę szarawy. | P10 | — |
+| ☐ | Start na emulatorze trwa ~5 s (apka szuka kraju, w którym jesteś). Zmierzyć na telefonie; jeśli długo — przyspieszyć. | P11 | Sonnet |
 
 ---
 
@@ -83,5 +81,6 @@ Każdy punkt to osobna decyzja. Szczegóły w planie: **E13**.
 | E9 | Wczytywanie dawnych podróży: ze zdjęć i z eksportu Osi czasu Google (wszystko na telefonie) | 2026-12-18 |
 | E10 | Noc z lampionami, „W okolicy / co tu zobaczyć”, notatki do miast, „Moja historia” (▶ w Paszporcie), nowy ekran ustawień; poprawki P1, P2, P6 | 2026-12-18 |
 | E12 teksty | Jedne słowa w obu językach (Odkrywaj / Explore itd.), „powiat” znika z wyszukiwarki (P4) | 2026-12-18 |
+| E12 wygląd | Nowy start „papier i tusz” (okno z mapą rośnie, samo przechodzi na mapę, bez „Wejdź”), powitanie przy pierwszym uruchomieniu, nowa ikona, pasek „Brak internetu”, mapa w kopii zapasowej telefonu, przegląd wyglądu (jedna czcionka, mniej przycisków naraz, poprawki dla dużej czcionki), wersja 2.0.0. Poprawki: numery dróg na tarczach (P3), kontynent już nie zjeżdża sam na Ciebie (P5), napis na górze nadąża za wyszukanym miastem + ciemny pasek w nocy + wyraźniejsze lampiony (P8). Porównanie z prototypem (P7) przeszło do Twoich testów jako T10. | 2026-12-25 |
 
 E11 (społeczność) przeniesione do „Na później”.

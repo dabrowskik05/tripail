@@ -46,7 +46,14 @@ fun ProvideAppLanguage(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val localized = remember(context, language) { context.localizedFor(language) }
+    val localized = remember(context, language) {
+        // Again here, not only in `:app`: on every configuration change (night mode, rotation)
+        // Android resets the JVM default to the *system* locale, and country names built in view
+        // models after that came out in English ("Sweden" in a Polish app). Done during
+        // composition, before any screen below — and its view model — exists.
+        Locale.setDefault(Locale.forLanguageTag(language.tag))
+        context.localizedFor(language)
+    }
     CompositionLocalProvider(
         LocalContext provides localized,
         LocalResources provides localized.resources,

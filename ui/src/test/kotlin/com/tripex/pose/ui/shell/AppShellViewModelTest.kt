@@ -92,6 +92,31 @@ class AppShellViewModelTest {
     }
 
     @Test
+    fun `progress follows finished steps and leaving waits for everything`() = runTest(testDispatcher) {
+        val slowBootstrap = CompletableDeferred<Result<String>>()
+        coEvery { pmTilesBootstrap.ensureReady() } coAnswers { slowBootstrap.await() }
+
+        val viewModel = createViewModel()
+        assertFalse(viewModel.state.value.canLeave)
+
+        viewModel.state.test {
+            runCurrent()
+            val partial = expectMostRecentItem()
+            assertEquals(0.8f, partial.progress, 0.001f)
+            assertFalse(partial.canLeave)
+
+            slowBootstrap.complete(Result.success("/files/boundaries.pmtiles"))
+            runCurrent()
+            val done = expectMostRecentItem()
+            assertEquals(1f, done.progress, 0.001f)
+            assertTrue(done.languageKnown)
+            assertTrue(done.startKnown)
+            assertTrue(done.canLeave)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun `becomes Ready once every signal completes`() = runTest(testDispatcher) {
         val viewModel = createViewModel()
 

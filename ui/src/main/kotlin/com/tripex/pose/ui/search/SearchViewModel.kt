@@ -69,7 +69,9 @@ class SearchViewModel @Inject constructor(
         // One debounced pipeline for the whole app; typing never fans out into requests.
         viewModelScope.launch {
             observeSearchSuggestions(_state.map { it.query }).collect { result ->
-                _state.update { it.copy(suggestions = result.getOrDefault(emptyList())) }
+                _state.update {
+                    it.copy(suggestions = result.getOrDefault(emptyList()), failed = result.isFailure)
+                }
             }
         }
         viewModelScope.launch {
@@ -118,15 +120,19 @@ class SearchViewModel @Inject constructor(
 
         current.suggestions.firstOrNull()?.let { return select(it) }
 
-        _state.update { it.copy(isSearching = true, notFound = false) }
+        _state.update { it.copy(isSearching = true, notFound = false, failed = false) }
         viewModelScope.launch {
             geocoding.search(query)
                 .onSuccess { place ->
                     _state.update { it.copy(isSearching = false) }
                     select(place)
                 }
-                // Silence is a bug, not a result: say so.
-                .onFailure { _state.update { it.copy(isSearching = false, notFound = true) } }
+                // Silence is a bug, not a result: say so — and say *which*: nothing there, or no
+                // way to ask right now.
+                .onFailure { error ->
+                    val nothing = error is NoSuchElementException
+                    _state.update { it.copy(isSearching = false, notFound = nothing, failed = !nothing) }
+                }
         }
     }
 
@@ -163,7 +169,7 @@ class SearchViewModel @Inject constructor(
             return
         }
         val bounds = selection.bounds ?: pointBounds(selection.latitude, selection.longitude)
-        _effects.send(SearchContract.Effect.FocusCamera(bounds))
+        _effects.send(SearchContract.Effect.FocusCamera(bounds, selection.countryIso2))
     }
 
     private fun apply(reveal: Boolean) {

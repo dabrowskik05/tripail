@@ -18,6 +18,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object Language
 
+/** First launch only, after the language: two sentences and "Let's go" (E12). */
+@Serializable
+data object Welcome
+
 @Serializable
 data object Loading
 

@@ -5,20 +5,26 @@ Każda zmiana w kodzie musi być z nimi zgodna. Jeśli implementacja łamie
 którąkolwiek z tych zasad, jest traktowana jako błąd (bug), nie jako „inna
 interpretacja".
 
-Kolejność etapów prac mieszka w `TODO.md`. Ten plik mówi
-**jak ma działać gotowy produkt**, tamten — co jeszcze zostało do zrobienia.
+Kolejność etapów prac mieszka w `docs/PLAN.md` (stan dla autora: `docs/STAN.md`).
+Ten plik mówi **jak ma działać gotowy produkt**, tamte — co jeszcze zostało do zrobienia.
+Świadome zmiany względem tego dokumentu są wypisane w `docs/PLAN.md` §0.3 i §0.4;
+opisy niżej oznaczone „aktualizacja” już je uwzględniają.
 
 ---
 
 ## 1. CORE FLOW — cztery poziomy
 
-### Poziom 0: Ekran startowy (Splash)
-- Logo, animowany napis „Przygotowuję Twój świat", potem przycisk „Wejdź".
-- Dalej przechodzi się wyłącznie kliknięciem — żadnego auto-przejścia po timerze.
-- Gotowość liczy się z realnych sygnałów startowych (baza, H3, styl, atlas,
-  kafle granic), nigdy z fałszywego paska postępu.
-- **Pierwsze uruchomienie** *(aktualizacja 2026-09-22)*: zanim pokaże się świat,
-  pojawia się prosty ekran wyboru języka. Raz wybrany, nie wraca.
+### Poziom 0: Ekran startowy (Splash) *(aktualizacja 2026-12-25, E12)*
+- „Papier i tusz”: papier `#E9DDC2` z drobnym ziarnem, napis „Tripail” szeryfowy
+  w tuszu `#4E3B26`, pod nim okrągłe okno w papierze z kolorową mapą i postrzępionym
+  brzegiem tuszu. Nocą granat `#1C2038` i złoto `#FFD38A`.
+- Okno rośnie wraz z **prawdziwym** postępem startu (baza, H3, styl, atlas, kafle
+  granic) — to jest wskaźnik ładowania; żadnego fałszywego paska ani timera.
+- **Bez przycisku „Wejdź”**: gdy wszystko gotowe (i minęło co najmniej 0.8 s, żeby
+  nie mignęło), ekran sam przechodzi na mapę. Błąd → jedno zdanie + „Spróbuj ponownie”.
+- **Pierwsze uruchomienie**: wybór języka → jeden ekran „Twój świat jest zakryty mgłą.
+  Znika tam, gdzie byłeś.” + „Wszystko zostaje na Twoim telefonie.” + „Zaczynamy” →
+  mapa. Żadnych zgód na starcie — każda dopiero przy pierwszym użyciu.
 
 ### Poziom 1: Świat *(aktualizacja 2026-12-02, E7 — zastępuje opis poniżej)*
 Ta sama mapa co niżej, „winda” pięter: siedem kolorowych kontynentów na gładkim morzu, bez napisów i suwaka. Dotknięcie kontynentu = od razu wjazd. Rozsunięcie palców = piętro niżej, ściśnięcie = piętro wyżej. Apka startuje na kraju, w którym jesteś / byłeś ostatnio; Wstecz na Świecie zamyka apkę.
@@ -275,17 +281,25 @@ Stary opis:
 
 ---
 
-## 5. Ekran startowy — szczegóły
+## 5. Ekran startowy — szczegóły *(aktualizacja 2026-12-25, E12)*
 
-- **Fale na oceanie:** ułożone deterministycznie (konkretny seed), spójne.
-- **Animacja ładowania:** napis „Przygotowuję Twój świat" wisi na tyle długo,
-  by dało się go przeczytać (i nie mruga, gdy dane są gotowe od razu).
-- **Brak błysków:** między wystrzeleniem procy a kolejnym ekranem nie ma
-  martwych klatek ani białych rozbłysków.
+- **Ziarno papieru:** ułożone deterministycznie (stały seed), nieruchome.
+- **Napis „Przygotowuję Twój świat”** pojawia się dopiero, gdy start trwa dłużej
+  niż 1.5 s — szybki start to sam obrazek, bez migania tekstu.
+- **Brak błysków:** tło okna systemowego ma kolor papieru (nocą granatu), więc
+  przed pierwszą klatką i między ekranami nie ma białych rozbłysków.
+- Ikona aplikacji to to samo okno w papierze (wektor, adaptacyjna). Proca i fale
+  zostały usunięte.
 
 ---
 
 ## 6. Historia decyzji
+
+- **2026-12-25 — start bez „Wejdź” (E12).** Ekran startowy sam przechodzi na mapę,
+  gdy wszystko gotowe; mniej kliknięć (zmiana 1 w PLAN §0.4). Nowy styl „papier
+  i tusz” zamiast nieba, fal i procy. Mapa ma spokojny pasek „Brak internetu” i jest
+  w kopii zapasowej telefonu. Kontynent nie zjeżdża już sam na gracza (start i tak
+  jest na jego kraju).
 
 - **2026-09-22 — przejście Menu → Mapa.** Poprzednia wersja wymagała **twardego
   cięcia**. Zasada została odwrócona na polecenie autora: przejście ma być

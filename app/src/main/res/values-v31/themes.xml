@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Android 12+ draws its own splash before the app's first frame. Plain paper, no icon: the
+      start screen right after it draws the name and the window itself, so showing the icon here
+      meant two different pictures one after the other (E12).
+    -->
+    <style name="Theme.TripexPose" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenBackground">@color/window_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>

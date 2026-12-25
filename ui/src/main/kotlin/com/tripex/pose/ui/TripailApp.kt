@@ -38,6 +38,8 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.tripex.pose.ui.explore.AreaLabels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -98,7 +100,9 @@ import com.tripex.pose.ui.celebration.Haptics
 import com.tripex.pose.ui.settings.AppSettingsViewModel
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import com.tripex.pose.ui.map.host.rememberIsOnline
 
 /**
  * Composition root.
@@ -225,6 +229,11 @@ private fun TripailContent(language: AppLanguage, night: Boolean) {
         }
     }
 
+    // The floor's title, unless a search took the camera into another country (P8). Cleared as
+    // soon as the floor changes.
+    var titleOverride by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(backStackEntry?.id) { titleOverride = null }
+
     LaunchedEffect(searchViewModel) {
         searchViewModel.effects.collectLatest { effect ->
             when (effect) {
@@ -238,6 +247,10 @@ private fun TripailContent(language: AppLanguage, night: Boolean) {
                 is SearchContract.Effect.FocusCamera -> {
                     chrome.closeSearch()
                     keyboard?.hide()
+                    val floorCountry = backStackEntry?.floorCountryIso2()
+                    titleOverride = effect.countryIso2
+                        ?.takeIf { floorCountry != null && !it.equals(floorCountry, ignoreCase = true) }
+                        ?.let { AreaLabels.country(it) }
                     mapHost.flyTo(effect.bounds, animate = true)
                 }
             }
@@ -245,6 +258,19 @@ private fun TripailContent(language: AppLanguage, night: Boolean) {
     }
 
     val showsMap = backStackEntry?.destination?.isMapDestination() == true
+
+    // No internet: one calm line at the top, which goes away by itself (E12). It comes back only
+    // when the situation changes again, never as a nag.
+    val online by rememberIsOnline()
+    val offlineNow = showsMap && (!online || mapHost.loadFailed)
+    var offlineBanner by remember { mutableStateOf(false) }
+    LaunchedEffect(offlineNow) {
+        offlineBanner = offlineNow
+        if (offlineNow) {
+            delay(OFFLINE_BANNER_MS)
+            offlineBanner = false
+        }
+    }
 
     // Leaving search, by any route, starts the next search from an empty field.
     LaunchedEffect(chrome.isSearchOpen) {
@@ -308,6 +334,7 @@ private fun TripailContent(language: AppLanguage, night: Boolean) {
                 night = night,
                 visible = showsMap || mapAlpha > 0f,
                 playerLocation = playerLocation,
+                online = online,
                 // Pinching out on a floor is the same as Back: one floor up (E7).
                 onFloorUp = onBack,
                 // The map stops above the footer: under Samsung's buttons nothing on it could be
@@ -324,7 +351,8 @@ private fun TripailContent(language: AppLanguage, night: Boolean) {
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .graphicsLayer { alpha = mapAlpha }
-                    .background(ContinentPalette.menuSurface),
+                    // By night the footer is the night card colour, not a white strip (P8).
+                    .background(if (night) LocalCartoonStyle.current.paperBg else ContinentPalette.menuSurface),
             ) {
                 if (showsMap) MapAttribution()
                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
@@ -355,7 +383,7 @@ private fun TripailContent(language: AppLanguage, night: Boolean) {
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 TripailTopBar(
-                    title = chrome.title,
+                    title = titleOverride ?: chrome.title,
                     isSearchOpen = chrome.isSearchOpen,
                     query = searchViewModel.fieldText,
                     isSearching = searchState.isSearching,
@@ -370,9 +398,19 @@ private fun TripailContent(language: AppLanguage, night: Boolean) {
                     },
                 )
 
-                // Not on full-screen pages of their own (passport, import): the buttons would sit
-                // on top of their content. Back is still in the bar.
-                val onOwnPage = backStackEntry?.destination?.let { it.hasRoute<Passport>() || it.hasRoute<Import>() } == true
+                AnimatedVisibility(
+                    visible = offlineBanner && !chrome.isSearchOpen,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                ) {
+                    OfflineBanner(modifier = Modifier.padding(top = 8.dp))
+                }
+
+                // Not on full-screen pages of their own (passport, import, settings): the buttons
+                // would sit on top of their content. Back is still in the bar.
+                val onOwnPage = backStackEntry?.destination?.let {
+                    it.hasRoute<Passport>() || it.hasRoute<Import>() || it.hasRoute<Settings>()
+                } == true
                 if (!chrome.isSearchOpen && !onOwnPage) {
                     TripailSideActions(
                         // A toggle: pressed on the settings screen it closes it, instead of
@@ -402,6 +440,7 @@ private fun TripailContent(language: AppLanguage, night: Boolean) {
                     SearchSuggestions(
                         suggestions = searchState.suggestions,
                         notFound = searchState.notFound,
+                        failed = searchState.failed,
                         recent = if (searchViewModel.fieldText.isEmpty()) searchState.recent else emptyList(),
                         onPick = { place ->
                             keyboard?.hide()
@@ -444,7 +483,10 @@ private fun TripailContent(language: AppLanguage, night: Boolean) {
                     onNoteSaved = noteViewModel::save,
                 )
             }
-            showsMap && mapHost.isReady -> mapHost.levelPanel
+            // While a search has the camera in another country, the floor's own card (that
+            // country's stats) would contradict the title, so there is none until the floor
+            // changes (P8).
+            showsMap && mapHost.isReady && titleOverride == null -> mapHost.levelPanel
             else -> null
         }
         // Once per arrival on the map, and only when location is already allowed: never a
@@ -478,9 +520,13 @@ private fun TripailContent(language: AppLanguage, night: Boolean) {
             // Once per install, and never together with the trip hint: one question at a time.
             val importHint: ImportHintViewModel = hiltViewModel()
             val importHintVisible by importHint.visible.collectAsStateWithLifecycle()
+            // Not on short screens with large text: there the card reached the side buttons and
+            // covered the passport (E12 review). The same import is in the settings.
+            val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+            val roomForHint = configuration.screenHeightDp / configuration.fontScale >= MIN_HEIGHT_FOR_HINT_DP
             AnimatedVisibility(
-                visible = importHintVisible && mapUp && !chrome.isSearchOpen && !travelState.showTripHint &&
-                    backStackEntry?.destination?.hasRoute<World>() != true,
+                visible = importHintVisible && roomForHint && mapUp && !chrome.isSearchOpen &&
+                    !travelState.showTripHint && backStackEntry?.destination?.hasRoute<World>() != true,
                 enter = fadeIn(),
                 exit = fadeOut(),
             ) {
@@ -496,7 +542,10 @@ private fun TripailContent(language: AppLanguage, night: Boolean) {
             // Rides on top of the bottom card, so it moves with it.
             TravelControls(
                 state = travelState,
+                // Not over a town's card either: "Explore" above "Reveal" were two teal buttons
+                // with nearly the same word (E12 review). One action at a time.
                 showButton = mapUp && !chrome.isSearchOpen && playbackFrame == null &&
+                    searchState.selection == null &&
                     backStackEntry?.destination?.hasRoute<World>() != true,
                 onJustHere = travelViewModel::discoverHere,
                 onStartTravel = travelViewModel::startTravel,
@@ -568,11 +617,43 @@ private fun TripailContent(language: AppLanguage, night: Boolean) {
 
 private const val MAP_FADE_MILLIS = 320
 
+/** Screen height (in text-scaled dp) below which the one-off import card is not shown. */
+private const val MIN_HEIGHT_FOR_HINT_DP = 560f
+
+/** How long the "no internet" line stays before it goes by itself. */
+private const val OFFLINE_BANNER_MS = 6_000L
+
+/** A narrow, quiet strip in the bar's own colours — not an error, just information. */
+@Composable
+private fun OfflineBanner(modifier: Modifier = Modifier) {
+    val cartoon = LocalCartoonStyle.current
+    androidx.compose.material3.Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+        color = cartoon.paperBg,
+        shadowElevation = 4.dp,
+    ) {
+        androidx.compose.material3.Text(
+            text = stringResource(R.string.map_offline),
+            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+            color = cartoon.inkPrimary,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        )
+    }
+}
+
 /** A picked sight is framed a few streets across. */
 private const val NEARBY_SPAN_DEG = 0.02
 
 /** "Just here" frames a few streets around the player. */
 private const val HERE_SPAN_DEG = 0.03
+
+/** The country the current floor is about, or `null` above the country floor. */
+private fun androidx.navigation.NavBackStackEntry.floorCountryIso2(): String? = when {
+    destination.hasRoute<Country>() -> toRoute<Country>().iso2
+    destination.hasRoute<Region>() -> toRoute<Region>().countryIso2
+    else -> null
+}
 
 /** The levels that *are* the map — since E7 the world too. The splash and settings are not. */
 private fun NavDestination.isMapDestination(): Boolean =

@@ -28,6 +28,10 @@ import com.tripex.pose.ui.explore.ContinentRoute
 import com.tripex.pose.ui.explore.CountryRoute
 import com.tripex.pose.ui.explore.RegionRoute
 import com.tripex.pose.ui.loading.TripLoadingScreen
+import com.tripex.pose.ui.loading.WelcomeScreen
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import com.tripex.pose.ui.map.MapRoute
 import com.tripex.pose.ui.map.host.MapHostState
 import com.tripex.pose.ui.importer.ImportRoute
@@ -83,22 +87,23 @@ fun TripailNavHost(
         popEnterTransition = { EnterTransition.None },
         popExitTransition = { fadeOut(tween(EXIT_MILLIS)) },
     ) {
-        composable<Loading> { entry ->
+        composable<Loading> {
             // The splash has no chrome. Hidden in an effect rather than inline: composition can
             // run many times and must stay free of side effects, or the bar would be torn down
             // on every recomposition of the screen underneath it.
             LaunchedEffect(Unit) { chrome.hide() }
+            var left by rememberSaveable { mutableStateOf(false) }
             TripLoadingScreen(
-                readiness = shellState.readiness,
-                canEnter = shellState.canEnter,
-                // The splash stays on the back stack on purpose: system back from the continent
-                // menu has to land here, not close the app.
-                // First launch picks a language before the world appears (V3.5.2); afterwards
-                // this is a straight line from the splash into the map.
-                onEnterRequested = {
-                    if (entry.isResumed()) {
+                state = shellState,
+                // Leaves by itself once ready (E12) — once. First launch picks a language and
+                // reads one welcome before the world appears (V3.5.2); afterwards this is a
+                // straight line from the splash into the map. The splash never stays on the
+                // stack, so Back never lands on it again.
+                onReady = {
+                    if (!left) {
+                        left = true
                         if (shellState.needsLanguage) {
-                            navController.navigate(Language)
+                            navController.navigate(Language) { popUpTo<Loading> { inclusive = true } }
                         } else {
                             enterMap(navController, mapHost, shellState.start)
                         }
@@ -185,8 +190,13 @@ fun TripailNavHost(
             // Nothing to navigate back to yet, and nothing to search — no bar here either.
             LaunchedEffect(Unit) { chrome.hide() }
             LanguageRoute(
-                onPicked = { enterMap(navController, mapHost, shellState.start) },
+                onPicked = { navController.navigate(Welcome) { popUpTo<Language> { inclusive = true } } },
             )
+        }
+
+        composable<Welcome> {
+            LaunchedEffect(Unit) { chrome.hide() }
+            WelcomeScreen(onStart = { enterMap(navController, mapHost, shellState.start) })
         }
 
         composable<Settings> {
@@ -225,12 +235,13 @@ fun TripailNavHost(
 /**
  * From the splash (or the language picker) onto the map (E7, change 1).
  *
- * The splash is dropped from the stack, so Back on the world leaves the app. When the player's
+ * Everything before the map (splash, language, welcome) is dropped from the stack, so Back on the
+ * world leaves the app. When the player's
  * country is known, the stack World → Continent → Country is built at once and the app opens on
  * that country, with the camera already there.
  */
 private fun enterMap(navController: NavHostController, mapHost: MapHostState, start: StartLevel) {
-    navController.navigate(World) { popUpTo<Loading> { inclusive = true } }
+    navController.navigate(World) { popUpTo(navController.graph.id) { inclusive = true } }
     if (start is StartLevel.Country) {
         mapHost.flyTo(start.bounds, animate = false)
         navController.navigate(Continent(continentId = start.continentId))

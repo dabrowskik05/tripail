@@ -2,4 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- E8: one short tick when a city or a country is discovered. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- E12: "no internet" line on the map, and a second try once the network is back. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 </manifest>
