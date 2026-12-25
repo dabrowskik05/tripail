@@ -7,7 +7,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Rejects low-quality GPS fixes before they hit H3 / Room (GPS_SERVICE_SPEC §6.1).
+ * Rejects low-quality GPS fixes before they hit H3 / Room.
  * Pure Kotlin — [nowElapsedRealtimeNanos] is supplied by the caller.
  */
 class LocationFilter

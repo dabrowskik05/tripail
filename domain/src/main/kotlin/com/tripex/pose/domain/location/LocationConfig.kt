@@ -1,7 +1,7 @@
 package com.tripex.pose.domain.location
 
 /**
- * Single source of truth for GPS sampling and filter thresholds (GPS_SERVICE_SPEC §5.1 / §6.1).
+ * Single source of truth for GPS sampling and filter thresholds.
  */
 data class LocationConfig(
     val intervalMs: Long = INTERVAL_MS,

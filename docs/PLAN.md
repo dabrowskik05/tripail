@@ -1,6 +1,6 @@
 # PLAN.md — plan realizacji (dla Claude, nie dla użytkownika)
 
-Pliki: `docs/STAN.md` = przegląd dla użytkownika (co zostało, kto, który model) · ten plik = szczegóły techniczne · `docs/POMYSLY.md` = poczekalnia nowych pomysłów (tylko to, czego nie ma w planie) · `docs/TRIPAIL_VISION.md` = zasady produktu — **część z nich ten plan świadomie zmienia** (lista w §0.3). Po każdym etapie zaktualizuj VISION, żeby nie kłamała.
+Pliki: `docs/STAN.md` = przegląd dla użytkownika (co zostało, kto, który model) · ten plik = szczegóły techniczne · `docs/PLAN_HISTORIA.md` = opisy skończonych etapów · `docs/POMYSLY.md` = poczekalnia nowych pomysłów (tylko to, czego nie ma w planie) · `docs/TRIPAIL_VISION.md` = zasady produktu — **część z nich ten plan świadomie zmienia** (lista w §0.3). Po każdym etapie zaktualizuj VISION, żeby nie kłamała.
 
 Status etapów prowadź w tym pliku (`[ ]` → `[x]`). **Po każdej sesji zaktualizuj też `docs/STAN.md`** (prostym językiem, bez nazw plików): odhacz zrobione, dopisz nowe testy i poprawki, zmień „Teraz”. To, co zostało do sprawdzenia lub poprawy, wpisuj do §2b — nie pod etapem.
 
@@ -18,7 +18,7 @@ Status etapów prowadź w tym pliku (`[ ]` → `[x]`). **Po każdej sesji zaktua
 - Nie lubi przebodźcowania: mało elementów naraz, spokojne animacje.
 - Nie chce „znajdziek"/grindu (wyrzucił: pierwszy odkrywca, rzadkość miejsc, porównania „3 Luksemburgi").
 - Słowa „powiat", „gmina", „heks", „H3", „komórka" **nie mogą** pojawić się w UI.
-- `docs/POMYSLY.md`, `docs/PLAN.md` i `prototype/` są w repo na gałęzi `v2` (żeby były dostępne na każdym komputerze).
+- `docs/` i `prototype/` są w repo na gałęzi `v2` (żeby były dostępne na każdym komputerze).
 
 ### 0.2 Środowisko (Windows + Android Studio, stan od 2026-11-14)
 - Windows + Android Studio. SDK: `%LOCALAPPDATA%\Android\Sdk`, AVD: `Medium_Phone_API_37.0` (1080×2400, Play Store). `java` nie ma w PATH: `$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"`.
@@ -29,7 +29,7 @@ Status etapów prowadź w tym pliku (`[ ]` → `[x]`). **Po każdej sesji zaktua
 - Kasowanie plików: `git rm <pliki>` działa (sprawdzone 2026-12-03). Wcześniej `Remove-Item`/`del` potrafiły wisieć na zgodzie IDE — wtedy wypisz użytkownikowi listę „do ręcznego usunięcia”.
 - Commit: tylko jawne ścieżki (`git add <pliki>`), nigdy `git add .` — `.claude/settings.local.json` nie idzie do repo. Po każdym etapie commit + push na `v2` (nigdy na `main`). Nazwy commitów krótkie i „ludzkie” (jedna linia po angielsku, np. „Switch to OpenFreeMap and Photon”). **Zero wzmianek o Claude/AI** — bez `Co-Authored-By`, bez „Generated with Claude Code” (także w PR-ach).
 - Prototypy wizualne: HTML + MapLibre GL JS, pokazywane w przeglądarce (`prototype/`).
-- **Paczki:** użytkownik może dać jednej sesji kilka etapów naraz (np. E8+E9+E10) — wtedy cały kod paczki → jeden build+testy → poprawki → emulator → zrzuty tylko kluczowych ekranów → commit+push. Gdy prompt mówi „TYLKO etap X”, rób tylko ten. Problem nie do rozwiązania w 2–3 próbach → wpis w §2b i dalej.
+- **Paczki:** użytkownik może dać jednej sesji kilka etapów naraz (np. E8+E9+E10) — wtedy cały kod paczki → jeden build+testy → poprawki → emulator → zrzuty tylko kluczowych ekranów → commit+push. Gdy prompt mówi „TYLKO etap X”, rób tylko ten. Problem nie do rozwiązania w 2–3 próbach → wpis w §2b i dalej. **W E14–E23: osobny commit + push po każdym etapie paczki** (żeby dało się cofnąć jeden etap), podział na paczki w punkcie H.
 
 ### 0.4 Zmiany planu zaakceptowane przez użytkownika 2026-11-14 (wiążące, ważniejsze niż stare opisy etapów)
 1. **Start apki** tam, gdzie jesteś / byłeś ostatnio (piętro Kraj), nie na piętrze Świat.
@@ -84,228 +84,16 @@ Status etapów prowadź w tym pliku (`[ ]` → `[x]`). **Po każdej sesji zaktua
 
 Pytania z planu (nazwy, kolory, styl) — nie czekać, wybrać rozsądnie wg §0 i zapisać decyzję w §4. Każdy etap: build + testy + emulator (zrzuty), commit + push na `v2`. Na koniec sesji: podsumowanie po polsku w punktach (zrobione / decyzje / co nie działa) + aktualizacja §2b i `docs/STAN.md`.
 
-### [x] E1. Prototyp HTML (wygląd mgły) — **zatwierdzony 2026-11-13**
-Prototyp `prototype/fog.html` (MapLibre GL JS + Turf.js) ustalił wygląd mgły przed pracą w Kotlinie. Parametry w §3.
+### [x] E1–E10, E12 — zrobione (2026-11-13 → 2026-12-25)
+Pełne opisy, wyniki i decyzje: `docs/PLAN_HISTORIA.md`. Czytaj tylko etap, na który powołuje się bieżąca praca: E1 prototyp mgły · E2 darmowa mapa · E3 ślad · E4 mgła · E5 miasta i animacja odkrycia · E6 podróż i loty · E7 piętra i gesty · E8 statystyki, paszport, pieczątki · E9 import · E10 noc, „W okolicy”, notatki, historia, ustawienia · E12 teksty, start, offline, kopia. E11 (społeczność) przeniesione do E13.
 
-### [x] E2. Darmowa mapa — **zrobione 2026-11-14**
-**Wynik:** MapTiler → OpenFreeMap (styl, bez klucza) + Photon (wyszukiwarka i reverse geocode); etykiety PL/EN; atrybucja OSM + OpenFreeMap; `gradlew.bat` (commit 3da7d86). Wyszukiwarka i „Odkryj” sprawdzone w E4.
-Decyzja użytkownika: **Photon zostaje mimo braku polskich egzonimów** („Rzym" ≠ Rome; szukamy po nazwach lokalnych/angielskich). PL UI → `lang=default`, EN → `lang=en`. Mgła wstawiana po **ostatniej** nie-symbolowej warstwie (`labelsStartId`) — Liberty ma symbole przemieszane z drogami.
-Znane skutki: id miast zmieniły się z MapTiler na `osm:R123` → miasta odkryte wcześniej automatycznie mogą zostać odkryte drugi raz (duplikat kółka, wizualnie bez znaczenia).
-
-### [x] E3. Kółka zamiast sześciokątów — **zrobione 2026-11-16** (paczka 1)
-**Wynik:** build + wszystkie testy OK. Kod skompilował się bez poprawek. Brakujące testy napisane od nowa (pliki z opisu niżej nie istniały na dysku): `TravelModeClassifierTest` (6), `UnlockAreaUseCaseTest` (10, atrapy w `FakeTrail.kt`), `ObserveFogGeoJsonUseCaseTest` (2), `UnlockedAreaRepositoryImplTest` (3), `Migration6To7Test` (2, Robolectric, bez `room-testing`). Test wydajności `FogComposer`: **50 000 punktów = 2,5 s** na JVM. Migracja 6→7 przeszła na emulatorze na prawdziwej bazie v6. Ślad pieszy (Warszawa) zapisany i narysowany jako gładki, okrągły korytarz; auto-odkrycie miasta po 5 min działa.
-**Do sprawdzenia na telefonie:** §2b T1.
-**Notatka:** martwy kod usunięty 2026-12-03. Zostają do usunięcia razem z tabelą `unlocked_hex` (E13, „Usunięcie starej tabeli”): `H3Converter.outline/revealAround/revealDisk/bridge`, `UnlockedHexMapper` (+test), `UnlockedHexDao.insertAll` — używają ich testy tej tabeli.
-
-**Model: Opus** — geometria JTS i migracja bazy, gdzie błąd = utrata danych użytkownika.
-**Decyzje:**
-- Ślad = tabela `trail_point` (punkty zaokrąglone do komórki H3 res 9, `mode`, `segmentId`); `unlocked_hex` zostaje nietknięta do kolejnej wersji bazy.
-- `UnlockAreaUseCase` trzyma stan w pamięci; po ubiciu procesu pierwszy fix startuje nowy segment od `bridgeFrom` (pozycja z `TrackingSession`) — nie usuwać tego argumentu.
-- `observePoints()` emituje całą tabelę przy każdym fixie — do ~50 tys. wierszy OK (kompozytor cache’uje segmenty), nie optymalizowane.
-- Punkty LEGACY (stare heksy) rysowane promieniem 230 m — celowo, stare dane już pokrywają pas 1 km.
-
-### [x] E4. Nowa mgła w apce — **zrobione 2026-11-16** (paczka 1)
-**Wynik:** mgła 3-stanowa działa na emulatorze w dzień i w nocy; tapnięcia w kraj/region/miasto działają przy `AREA_FILL_OPACITY 0.04`; zaznaczony region czytelny (gruba biała granica); przejście czysto ↔ lekka mgła bez linii; brzeg postrzępiony, nie „zębaty”; wyszukiwarka Photon + „Odkryj” (Florencja) działa — to zamyka niesprawdzony punkt z E2. Zrzuty: `build/shots/{a-brzeg-z-bliska,c-kraj-z-daleka,d-noc,e-wyszukiwarka-miasto}.png` (poza gitem).
-**Decyzje:**
-- **Ziarno papieru usunięte.** `fill-pattern` na warstwach mgły powodował, że MapLibre Android **w ogóle nie rysował wypełnienia** (cała mapa odkryta). Mgła jest teraz jednolitym kolorem; prawdziwa tekstura = shader (E13). Przenikanie far/near po zoomie (5.6–7) zostało, działa.
-**Otwarte sprawy:** przeniesione do §2b (P1–P4, P7; zrzut „pas z auta” → T1).
-
-
-**Model: Opus** — ocena wyglądu na zrzutach i strojenie warstw MapLibre wymaga osądu.
-**Decyzje (c.d.):**
-- „Miękkie z daleka” = drugi, szeroki kształt (`lod=far`, 25 km) przenikający z prawdziwym między zoomem 5.6 a 7 — zamiast `HeatmapLayer` (heatmapa umie tylko dokładać kolor, nie zdejmować mgły).
-- Odcień kontynentu = domieszka 10% do koloru papieru na piętrach danego kontynentu, nie osobny kształt nad lądem.
-- Łatanie dziur tylko < 8 km² (stały próg) — objechanie dużego obszaru dookoła go nie odkrywa.
-- Shader AGSL → E13.
-
-### [x] E5. Miasta — **zrobione 2026-12-02** (paczka 2)
-**Wynik:** build + wszystkie testy OK za pierwszym razem. Reguła „w środku” (≤ 0.5·R) w `AutoUnlockCityUseCase`; postój 400 m / 3 min (+ `debug.tripail.dwell_s`); `DiscoveryEvents` (zdarzenie przed zapisem + 120 ms); pokrywka `reveal-cover` (1.8 s, ease-out cubic) w `TripailMapSurface`; `CelebrationQueue` + `DiscoveryCelebration` (nazwa Serif 40 sp, 40 kropli) + `DiscoverySound` (AudioTrack, cisza przy wyciszonym telefonie); kropki `discovered-dots` (kolor kontynentu z `featureAt`); „To pomyłka — zakryj” (`UnlockedPlaceRepository.forget`, DAO `deleteAnySource`). „Gmina” → „Miejscowość” w UI.
-**Notatka:** `DiscoveryEvent.CountryEntered` jest zdefiniowane, ale nikt go jeszcze nie wysyła — wysyła je E8 (pieczątki). **Do sprawdzenia na telefonie:** §2b T2.
-
-**Model: Opus** — wyścig zdarzenie↔zapis do bazy, animacja na warstwach mapy i reguła „w środku” łatwo się psują po cichu.
-**Decyzje:**
-- **Warunek „w środku”:** `place = reverseGeocode(fix)`; `R = RevealRadiusPolicy` (ten sam promień, którym miasto zostanie odkryte); odkrywamy tylko gdy `distance(fix, place.center) ≤ 0.5·R`. Inaczej `Result.NothingHere` **bez** oznaczania postoju jako zużytego na stałe — kolejny postój bliżej centrum ma zadziałać.
-- **Postój:** `DWELL_RADIUS_M` 1200 → 400, `DWELL_MILLIS` 5 min → 3 min. Do testów: w `TrackingService`, tylko gdy `BuildConfig.DEBUG`, czytaj `debug.tripail.dwell_s` (`adb shell setprop debug.tripail.dwell_s 20`) i przekaż do `DwellDetector.update(..., dwellMillis)` (nowy parametr z wartością domyślną).
-- **Animacja bez przeliczania mgły co klatkę:** baza odkrywa miasto od razu, a UI na 1.8 s nakłada „pokrywkę”: źródło `reveal-cover` = pierścień (zewn. okrąg R·1.03, dziura = rosnący okrąg `r = R·(1-(1-t)³)`), `FillLayer` w kolorze i ziarnie mgły, krycie 0.95, **tuż nad warstwami mgły, pod etykietami**. `setGeoJson` co klatkę (`withFrameNanos`) — geometria ma ~100 punktów, to tanie. Na końcu puste źródło. Rośnie od środka miasta (od punktu wjazdu wymagałoby różnicy kształtów — pomijamy).
-- **Kolejność:** `events.emit(CityDiscovered)` **przed** zapisem do bazy + `delay(120)` — pokrywka musi leżeć, zanim mgła zniknie, inaczej błyśnie gotowe miasto.
-- **Celebracja (Compose overlay nad mapą, `pointerInput` nie przechwytuje dotyku):** nazwa miasta `FontFamily.Serif`, 40 sp, kolor tuszu `#4E3B26` (noc: `#FFD38A`), na 38% wysokości, fade-in 0.5 s, trzymanie 1.5 s, fade-out 0.5 s. „Atramentowy wybuch”: `Canvas`, 40 kropli (prototyp miał 70 — spokojniej), kolory kontynentów z `ContinentPalette`, 1.2 s, bez grawitacyjnego „fajerwerku”. Środek = `map.projection.toScreenLocation(miasto)`; miasto poza ekranem → sama nazwa, kamery nie ruszać.
-- **`CelebrationQueue`:** jedna naraz, kolejka max 3, priorytet `CountryEntered` > `CityDiscovered`; reszta czeka. Aplikacja w tle → zdarzenia przepadają (bez `replay`) — powiadomienie z E6 pokaże licznik.
-- **Dźwięk:** bez pliku audio — `AudioTrack` z wygenerowanym 0.3 s dźwiękiem (dwie sinusoidy 660→880 Hz, wykładnicze wygaszanie, głośność 0.25). Nie grać, gdy `AudioManager.ringerMode != RINGER_MODE_NORMAL` lub ustawienie „Dźwięk” wyłączone (ustawienie powstaje w E10; do tego czasu stała `true`).
-- **Ręczne „Odkryj”** (wyszukiwarka / tap) też puszcza tę samą animację.
-- **Ikonki miast — upraszczam względem POMYSLY:** nie robię szarych sylwetek z kafelków (id z kafelków ≠ id z Photona, a tysiące ikon to bodźce). Nieodkryte miasto = zwykła etykieta stylu na mgle (już jest). Odkryte = mała kolorowa kropka z obwódką (własne źródło `discovered-places` z `unlocked_place`, `CircleLayer` r=5, kolor kontynentu, biała obwódka 2) widoczna od zoomu 5. Zapisać w §4.
-- **Wieżyczki** → E13.
-- **„Cofnij”:** w `PlaceDetailSheet` dla miast `AUTO` przycisk tekstowy „To pomyłka — zakryj” (z potwierdzeniem); `ToggleRevealUseCase` ma przestać odmawiać dla `Source.Auto`. Ślad GPS dalej nieusuwalny.
-
-### [x] E6. Tryb podróży — **zrobione 2026-12-02** (paczka 2)
-**Wynik:** build + testy OK. Brak zgód i auto-startu przy uruchomieniu (sprawdzone na emulatorze). Przycisk „Odkrywaj” / „• Podróż trwa” + arkusz („Tylko tu”, „Cała podróż” / „Zakończ podróż”), zgody dopiero przy kliknięciu (`TravelControls`). Podróż: GPS `HIGH_ACCURACY` (`LocationConfig.TRAVEL`), samo-wyłączenie (`TravelWindow`, ustawienia 1/3/7/14/bez limitu), powiadomienie „Dziś: N miast · X km”, „Podróż wstrzymana” przy odmowie systemu. Loty (`FlightDetector`, `flight_arc`, przerywany łuk `flights-line`). Migracja 7→8 (flight_arc, country_stamp, place_note) zgodna z `8.json`, przeszła na emulatorze na bazie v7. Podpowiedź wyjazdu (`SuggestTripUseCase`, karta). Z manifestu usunięte `ACCESS_BACKGROUND_LOCATION` i `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; okna zgód w tle zdjęte z `MapViewModel`/`MapScreen`.
-**Ważne:** stara wersja zostawiała `tracking_requested=true` — bez poprawki po aktualizacji każdemu włączałaby się nieskończona podróż. Klucz `trip_configured` + `isTripActive()`: takie „włączone” jest wyłączane.
-**Model: Opus** — cykl życia usługi pierwszoplanowej, zgody i wznawianie po ubiciu procesu.
-**Decyzje i pułapki na przyszłość:**
-- Bez `ACCESS_BACKGROUND_LOCATION`: podróż = usługa pierwszoplanowa typu `location` uruchamiana z ekranu. Po restarcie telefonu/ubiciu procesu system może nie pozwolić wznowić → powiadomienie „Podróż wstrzymana. Otwórz Tripail, żeby wznowić.”, a `MainActivity.onStart` wznawia, jeśli intencja aktywna i nie wygasła.
-- Migracja 7→8 zawiera już tabele na resztę planu: `flight_arc`, `country_stamp` (E8), `place_note` (E10). Nie dodawać ich drugi raz.
-- `startForeground` musi zostać pierwszą instrukcją `onStartCommand`. Nie ruszać czterech mechanizmów przetrwania usługi opisanych w KDoc `TrackingService`.
-- Do lotów czytaj `session.lastFix` bez limitu (`TrackingSession.bridgeableFix` ma limit 10 min).
-- Podpowiedź wyjazdu = karta (nie dialog) przy wejściu na mapę: > 100 km od „domu” (najczęstszy `parentRes7` w `trail_point`), max raz na 24 h.
-- Powiadomienie: kanał `IMPORTANCE_LOW`, „Dziś: N miast · X km” (`plurals`), akcja „Zakończ”.
-**Do sprawdzenia na telefonie:** §2b T3, T4.
-
-### [x] E7. Mapa jak winda — **zrobione 2026-12-02** (paczka 2)
-**Wynik:** build + testy OK. Piętro Świat na MapLibre (`WorldRoute`, `applyWorldFloor`: morze `world-ocean`, kraje w kolorach kontynentów + `world-seam`, zero etykiet/mgły/granic). Tap w kontynent = od razu wjazd z przelotem (Europa wypełnia ekran — stały prostokąt bez Svalbardu/Islandii). Start na kraju (`ResolveStartLevelUseCase`: fix z sesji → ślad → miasta; stos World→Continent→Country), ekran startowy zdejmowany ze stosu, Wstecz na Świecie = wyjście. Zoom: Świat/Kontynent zablokowane (`lockFloor`), Kraj/Region swobodnie (min = kadr − 0.3); szczypanie = winda (`FloorGesture`). Ostatnie 3 miejsca jako chipy w pustej lupce (`RecentPlacesStore`). Sprawdzone na emulatorze: Świat, tap Europa, start na Polsce, Wstecz ×2, lupka „Italia” + chip „Włochy”.
-**Naprawione po drodze:** ustawienie granicy kamery (`setLatLngBoundsForCameraTarget`) w trakcie lotu przerywało lot → granica jest teraz nakładana po wylądowaniu.
-**Model: Opus** — przebudowa nawigacji, gestów i największego pliku (`TripailMapSurface`).
-**Decyzje i pułapki na przyszłość:**
-- Piętra Świat i Kontynent: zoom zablokowany przez `setMinZoomPreference = setMaxZoomPreference`; gestów zoomu **nie wyłączać** (wyłączone nie dają zdarzeń skali) — intencję czyta `FloorGesture` z `addOnScaleListener`. Kolejność przy każdej zmianie sceny: odblokuj zakres → animacja kamery → `onFinish` → zablokuj.
-- Granicę kamery (`setLatLngBoundsForCameraTarget`) nakładać dopiero po wylądowaniu — w trakcie lotu przerywa lot.
-- Na Świecie ukryte są etykiety, mgła i granice; przy wyjściu przywracaj tylko etykiety, których `applyLabelPolicy` nie chowa na stałe.
-- „Wstecz” na Świecie = wyjście z apki (ekran startowy zdjęty ze stosu, `popUpTo(Loading){inclusive}`).
-- Globus → E13.
-**Do sprawdzenia na telefonie:** §2b T5. **Błędy:** §2b P5, P6.
-
-### [x] E8. Statystyki + paszport — **zrobione 2026-12-09** (paczka 3)
-Cel: liczniki-kolekcje (miasta, regiony, kraje) i % „okolic” zamiast % powierzchni, paszport z pieczątkami krajów, wibracja przy mieście i kraju. Zakres = instrukcja niżej.
-**Wynik:** build + wszystkie testy OK. Karta kraju „12 miast · pasek · 34% okolic · regiony 5/16”, karta regionu „3 miasta” + pasek, karta kontynentu „4 kraje” (liczniki dopełniają się progresywnie — `ObserveCollectionStatsUseCase` emituje po każdej paczce 24 zapytań o kafle). Paszport (ikona osoby, bez przycisków bocznych na tym ekranie), pieczątka wjeżdża przy wejściu do nowego kraju (sprawdzone na emulatorze: PL przez „Tylko tu”, CZ przez podróż, Ostrawa). Wibracja (`Haptics`) przy mieście i kraju, `VIBRATE` w manifeście `:ui`. `CommunityDialog` + `isCommunityOpen` usunięte.
-**Syntetyczny ślad (wymóg planu):** Kraków→Gdańsk + Wrocław→Lublin (~870 km) = **5,1% okolic Polski** na rozdzielczości 5 (`AreaShareTest`, zgrubny obrys Polski) — ≥ 5%, więc zostajemy przy res 5 (bez schodzenia na res 4).
-**Odstępstwa od instrukcji (decyzje):**
-- `StampCountryUseCase` sprawdza kraj przy zmianie komórki **res 9** (nie 5): komórka res 5 ma ~16 km, więc Cieszyn i Český Těšín (900 m) siedzą w jednej i przejście granicy nigdy by nie zostało zauważone. Koszt dalej mały (jedno zapytanie na ~350 m).
-- Regiony w paczce są „rozbite” na wyspy (`adm1_code#N`) — liczniki porównują `BoundaryFields.baseRegionId` (bez sufiksu), `BoundaryGeometrySource.regionIds` zwraca bazowe id.
-- Miasto → kraj/region przez `featureAt` (zapamiętane per miasto), nie przez `rings` + `pointInPolygon` — jedna ścieżka dla kraju, regionu i komórek.
-- Środek odkrytego miasta zawsze liczy się do „okolic” (koło kilkukilometrowe nie zawiera środka komórki res 5, więc samo wypełnienie dałoby 0).
-- Pasek pokazuje min. 1%, gdy cokolwiek odkryto (0% obok miasta wyglądało jak błąd).
-- Karta kontynentu stoi teraz na papierowej karcie (`PanelCard`), nie na samej mapie.
-**Uwaga na testy:** współrzędne z instrukcji (Cieszyn → Czeski Cieszyn) **nie dają pieczątki CZ**: uproszczone granice Natural Earth (z 12% uproszczeniem) przesuwają granicę o kilka km, a Czeski Cieszyn wypada po polskiej stronie. Do testu CZ użyj Ostrawy (49.8209, 18.2625). Emulator: fused GPS odświeża się co 10–15 s — fixy co ~6 s, nie szybciej.
-
-#### E8 — instrukcja wykonawcza
-**Model: Sonnet** — dobrze opisane, dość odrębne kawałki (liczniki, ekran paszportu, pieczątki na Canvas); Opus tylko, jeśli liczby „okolic” wyjdą dziwnie.
-**Pliki:**
-- zmienić: `domain/usecase/ObserveAreaCoverageUseCase.kt`, `domain/geo/CoverageResolutionPolicy.kt` (+test), `ui/explore/components/AreaStatsPanel.kt`, `ui/explore/{Country,Region,Continent}ViewModel.kt`, `ui/shell/chrome/TripailTopBar.kt` (`TripailSideActions`: ikona osoby → paszport), `ui/navigation/{Routes,TripailNavHost}.kt`, `app/service/TrackingService.kt`, stringi (`plurals`).
-- utworzyć: `domain/usecase/ObserveCollectionStatsUseCase.kt`, `domain/usecase/StampCountryUseCase.kt`, `domain/repository/CountryStampRepository.kt` + `data/local/CountryStampEntity.kt` (tabela już w migracji 7→8) + impl, `ui/passport/PassportScreen.kt`, `ui/passport/PassportViewModel.kt`, `ui/passport/StampCanvas.kt`, `ui/celebration/Haptics.kt`.
-- wycofać: `ui/map/components/CommunityDialog.kt` i `chrome.isCommunityOpen` (społeczność → E13).
-
-**Decyzje techniczne:**
-- **Karta kraju (jedna liczba, zmiana 3 i 6):** duże „12 miast” (bez mianownika), pod spodem cienki pasek i mały tekst „34% okolic · regiony 5/16”. Nic więcej. Karta regionu: „3 miasta” + pasek %. Karta kontynentu: „4 kraje”. Brak danych = 0 i zwykły pasek (VISION).
-- **Miasta w kraju:** `unlocked_place` nie ma kodu kraju → licz przez punkt-w-wielokącie środka miasta względem granic kraju (`BoundaryGeometrySource.rings` + `GeometryOps.pointInPolygon`), wynik w pamięci per `placeId`.
-- **% = „okolice”:** stała rozdzielczość H3 **5** (~250 km²) dla krajów, **6** dla regionów i krajów z < 40 komórkami res 5. Licznik: rodzice res 5/6 z `observeFar()` (res 7 → `parentOf`), środki miast, komórki ręcznie odkrytych regionów. Słowo w UI: „okolice”. Po implementacji policz na syntetycznym śladzie (Kraków→Gdańsk + Wrocław→Lublin) i zapisz wynik tutaj; jeśli < 5% → przejdź na res 4 dla krajów > 100 tys. km².
-- **Regiony n/m:** m = liczba ADM1 kraju z kafli; n = regiony z ≥ 1 odkrytą komórką res 6 lub odkryte ręcznie. Mapowanie komórka→region licz leniwie i trzymaj w pamięci.
-- **Kraje / pieczątki:** `StampCountryUseCase` wołany w `TrackingService.onFix`, w `DiscoverHereUseCase` i w imporcie (E9). Punkt-w-wielokącie jest drogi → sprawdzaj tylko, gdy zmieniła się komórka res 5 fixa; trzymaj ostatni kraj. Nowy kraj → `country_stamp(iso2, firstAt)` + `DiscoveryEvent.CountryEntered`. **Ręczne „Odkryj” z wyszukiwarki nie daje pieczątki** (paszport = fizyczna obecność).
-- **Paszport** (ekran z bocznej ikony): siatka 2 kolumny, sortowanie po dacie. `StampCanvas`: kształt z `hash(iso2) % 3` (koło / zaokrąglony prostokąt / ośmiokąt), podwójny obrys w kolorze kontynentu, nazwa kraju wersalikami, data `MM.RRRR`, obrót ±6° z hasha, krycie 0.85 (wygląd tuszu), tło strony = papier `#E9DDC2`. Żadnych grafik z sieci, flaga-emoji mała w rogu (jest `CountryFlag.kt`). Pusty stan: „Tu pojawią się pieczątki z krajów, które odwiedzisz.”
-- **Celebracja kraju:** przez `CelebrationQueue` z E5 — pieczątka wjeżdża ze skalą 1.4→1 i lekkim obrotem (0.4 s), trzymanie 1.2 s. Kraj przed miastem.
-- **Wibracja (`Haptics`):** `VibrationEffect.createPredefined(EFFECT_TICK)` (API 29+, niżej `createOneShot(30)`), tylko miasto i kraj, tylko gdy ustawienie włączone. Uprawnienie `VIBRATE` do manifestu.
-
-**Pułapki:** przeczytaj `BoundaryGeometrySource`, `BoundaryMatcher`, `AtlasRepository` zanim napiszesz wyszukiwanie kraju — część już istnieje. `ObserveAreaCoverageUseCase` ma pamięć podręczną mianowników zależną od rozdzielczości — po zmianie polityki stare wiersze `area_stats` same się nadpiszą (porównanie `cached.resolution`). Polskie liczby mnogie: `one` miasto, `few` miasta, `many` miast.
-
-**Testy:** `ObserveCollectionStatsUseCaseTest`, `CoverageResolutionPolicyTest` (nowe progi), `StampCountryUseCaseTest` (ta sama komórka → brak ponownego sprawdzania; nowy kraj → jedno zdarzenie; ten sam kraj drugi raz → nic).
-
-**Emulator / zrzuty:** fixy Cieszyn (49.7497, 18.6355) → Czeski Cieszyn (49.7461, 18.6261) → animacja pieczątki CZ; karta Polski z liczbami; paszport z 2–3 pieczątkami i pusty paszport; to samo po angielsku.
-
-### [x] E9. Import historii — **zrobione 2026-12-18** (paczka 3)
-Cel: wczytanie dawnych podróży — ze zdjęć (opcja główna) i z eksportu Osi czasu Google (druga), wszystko lokalnie. Zakres = instrukcja niżej.
-**Wynik:** build + testy OK (`GoogleTimelineParserTest` 7 — cztery formaty + śmieci, `ImportHistoryUseCaseTest` 11, `PhotoLocationReaderTest` 6). Na emulatorze: karta „Masz już za sobą podróże?” → ekran importu → Z Google → systemowy wybór pliku → `Timeline.json` (z `data/src/test/resources/timeline/`) → „Odkryto 4 nowe miejsca i 0 miast” → „Pokaż mapę”. **Nie sprawdzone:** import ze zdjęć (tylko testy jednostkowe — do sprawdzenia na telefonie) i prawdziwy eksport Google (nie mamy; formaty wg opisów społeczności, nie dokumentacji Google).
-**Decyzje:**
-- Parser nie dopasowuje kształtów, tylko rozpoznaje, czym coś *jest*: każdy obiekt z szerokością/długością (E7, liczby, `"50.06°, 19.93°"`, `"geo:…"`) to punkt, czas bierze z najbliższego wpisu nad nim. Odporne na zmianę nazw kluczy. Punkt bez czasu jest pomijany.
-- Punkty są przerzedzane przy wczytywaniu (< 80 m i < 10 min od poprzedniego), trzymane w tablicach prymitywnych; zapis paczkami po ~500 punktów w jednej transakcji (`UnlockAreaUseCase.importPaths`, zamiast planowanego `importPath` — transakcja na trasie byłaby minutami).
-- Miasta: kandydaci = komórki res 6 z ≥ 3 punktami lub pobytem (max 200), 1 zapytanie/s, bez sieci → `AutoUnlockCityUseCase.Result.Offline` i komunikat. Pieczatki: raz na komórkę res 5 (max 1500), po kolei od najstarszej; `CountryStampRepository.add` przesuwa datę na wcześniejszą.
-- „Uzupełnij ze zdjęć” czyta zdjęcia dodane po `lastPhotoImportAt` (`DATE_ADDED`), zapisywane tylko po pełnym przebiegu.
-- Boczne przyciski (ustawienia/paszport) są ukryte na ekranach Paszport i Import — zasłaniały treść.
-- **Uwaga Google Play:** `READ_MEDIA_IMAGES` podlega polityce uprawnień do zdjęć (lint ostrzega). Przy publikacji trzeba to uzasadnić albo przejść na Photo Picker (ale on nie daje `ACCESS_MEDIA_LOCATION` dla całej galerii).
-
-#### E9 — instrukcja wykonawcza
-**Model: Sonnet** — parser z plikami testowymi i prosty ekran to praca według specyfikacji, łatwa do sprawdzenia testami.
-**Pliki:**
-- utworzyć: `domain/importer/HistoryImporter.kt` (interfejsy `PhotoLocationSource`, `TimelineFileParser` + `ImportedPoint(lat, lng, atMs)`), `domain/usecase/ImportHistoryUseCase.kt`, `data/importer/PhotoLocationReader.kt`, `data/importer/GoogleTimelineParser.kt`, `data/di/ImportModule.kt`, `ui/importer/ImportScreen.kt`, `ui/importer/ImportViewModel.kt`, pliki testowe `data/src/test/resources/timeline/*.json`.
-- zmienić: `ui/navigation/{Routes,TripailNavHost}.kt`, `ui/settings/SettingsScreen.kt` (wiersze „Uzupełnij ze zdjęć”, „Wczytaj z Google”), `app/AndroidManifest.xml` (`READ_MEDIA_IMAGES`, `READ_EXTERNAL_STORAGE` z `maxSdkVersion=32`, `ACCESS_MEDIA_LOCATION`), `gradle/libs.versions.toml` + `data/build.gradle.kts` (`androidx.exifinterface`), `domain/usecase/UnlockAreaUseCase.kt` (`importPath`).
-
-**Decyzje techniczne:**
-- **Wejścia (zmiana 4 i 10):** (a) po pierwszym pokazaniu mapy karta „Masz już za sobą podróże? Wczytaj je ze zdjęć.” [Wczytaj] [Nie teraz] — raz, nie blokuje; (b) na stałe w Ustawieniach. Ekran importu: dwa duże przyciski „Ze zdjęć” (główny) i „Z Google” (drugorzędny) + zdanie „Wszystko zostaje na Twoim telefonie.”
-- **Zdjęcia:** `MediaStore.Images` (kolumny `_ID`, `DATE_TAKEN`), dla każdego `MediaStore.setRequireOriginal(uri)` → `ExifInterface(stream).latLong`. Bez `ACCESS_MEDIA_LOCATION` + `setRequireOriginal` Android **wycina GPS z EXIF** — to najczęstszy błąd. Android 14 „wybrane zdjęcia” → pracuj na tym, co dano. Pomiń (0,0) i brak daty (użyj `DATE_ADDED`). Zapamiętaj `lastPhotoImportAt` → „Uzupełnij” skanuje tylko nowsze. Postęp „1 240 / 5 300”, można przerwać.
-- **Google — przed kodowaniem sprawdź aktualne formaty (WebFetch)**; parser strumieniowy (`android.util.JsonReader`, pliki bywają > 100 MB — nie ładować do pamięci), tolerancyjny, rozpoznaje po kluczach:
-  1. nowy eksport z telefonu `Timeline.json`: `semanticSegments[]` → `timelinePath[].point` („50.06°, 19.93°”), `visit.topCandidate.placeLocation.latLng`, `activity.start/end.latLng`, czas `startTime` (ISO);
-  2. stary Takeout `Records.json`: `locations[]` → `latitudeE7`, `longitudeE7`, `timestamp` lub `timestampMs`;
-  3. miesięczne pliki Semantic Location History: `timelineObjects[]` → `placeVisit.location.latitudeE7/longitudeE7`, `activitySegment.startLocation/endLocation`, `waypointPath.waypoints[].latE7/lngE7`;
-  4. eksport z iOS: tablica w korzeniu, współrzędne jako `"geo:50.06,19.93"`.
-  Nieznany plik → „Nie rozpoznaję tego pliku. Wybierz plik eksportu Osi czasu Google (.json).”
-- **Instrukcja Google** na ekranie (3 kroki, zwykły tekst): „1. Ustawienia telefonu → Lokalizacja → Usługi lokalizacyjne → Oś czasu. 2. Eksportuj dane osi czasu. 3. Wróć tu i wybierz zapisany plik.” + przycisk „Wybierz plik” (`OpenDocument`, `*/*`).
-- **Zapis:** punkty posortowane po czasie; kolejne oddalone < 2 km i < 10 min → ten sam segment (`UnlockAreaUseCase.importPath`, tryb `UNKNOWN`, nowe `segmentId` z czasu) — wtedy import wygląda jak korytarze, nie rozsypane kropki; reszta jako pojedyncze (`SEGMENT_SINGLE`). Wstawianie paczkami po 500.
-- **Miasta z importu:** kandydaci = komórki res 6 z ≥ 3 punktami lub wizytą (`visit`/`placeVisit`); max 200 na import; reverse geocode **1 zapytanie/s** (regulamin Photona), w tle, z postępem „Szukam miast… 12/80”, przerywalne; bez sieci → pomiń z informacją. Reguła „w środku” jak w E5, bez postoju. Bez celebracji — jedno podsumowanie.
-- **Pieczątki:** import też stempluje kraje (`StampCountryUseCase`) z datą punktu, bez animacji.
-- **Wynik:** „Odkryto 1 240 nowych miejsc i 18 miast.” + „Pokaż mapę”.
-
-**Pułapki:** `kotlinx.serialization` z całym drzewem na 100 MB = OOM. Daty: ISO z offsetem (`OffsetDateTime.parse`, API 26 OK) i milisekundy jako string. `FogComposer` po dużym imporcie przeliczy wszystko raz — w tym czasie pokaż „Rysuję mapę…”. Nie proś o zgodę na zdjęcia przed kliknięciem „Ze zdjęć”.
-
-**Testy:** `GoogleTimelineParserTest` — po jednym małym pliku na każdy z 4 formatów + plik-śmieć; `ImportHistoryUseCaseTest` (segmentacja 2 km/10 min, deduplikacja, limit kandydatów); `PhotoLocationReader` — logika filtrowania na atrapie kursora.
-
-**Emulator:** `adb push` pliku testowego `Timeline.json` do `/sdcard/Download/`, przejście przez systemowy wybór pliku, zrzut wyniku i mapy. **Zdjęć z GPS nie da się wiarygodnie przygotować na emulatorze** — zaznacz w podsumowaniu „import ze zdjęć: tylko testy jednostkowe, do sprawdzenia na telefonie”. Prawdziwego eksportu Google też nie mamy — napisać to użytkownikowi wprost.
-
-### [x] E10. Dodatki — **zrobione 2026-12-18** (paczka 3)
-Cel: tryb nocny z lampionami, jeden panel „W okolicy / co tu zobaczyć”, notatki do miejsc, „Moja historia” (▶), ekran ustawień. Zakres = instrukcja niżej. **Przy okazji poprawki z §2b: P1, P2, P6.**
-**Wynik:** build + testy OK (`ObserveNearbyUseCaseTest`, `WikipediaResponseDecodingTest`, `PlaceNoteDaoTest`, `AppSettingsDataStoreTest`). Sprawdzone na emulatorze: noc (granatowe karty, kremowy tekst, złoty pasek), ustawienia (5 pozycji + dwa wiersze importu), „W okolicy” dla Warszawy na prawdziwej Wikipedii (3 pozycje z miniaturami + „Więcej”), „Moja historia” (miesiąc zmienia się do dziś, dotknięcie kończy). Pieczatka Polski ma datę 03.2024 z importu (data przesunięta na wcześniejszą).
-**Decyzje / odstępstwa:**
-- „Dni auto-wyłączenia” zostają w `TrackingIntentRepository` (tam były od E6) — `AppSettingsRepository` ma tylko dźwięk, wibrację i tryb nocny.
-- Ustawienia: chipy zamiast list radio (młodsze, wszystko na jednym ekranie). Wiersze importu pod kreską.
-- Noc = `CartoonStyle.night()` (karta `#1C2038`, tekst `#F3EBDD`, złoty akcent); cała apka bierze `night` z jednego miejsca (`TripailApp`), także mgła i lampiony. P1: nocą welon `lightOpacityNight` 0.12, złoty brzeg grubszy i jasniejszy. P2: podpis kontynentu stoi teraz na karcie (`PanelCard`), nie na mgle.
-- Lampiony: poświata nocna kolor `#FFB84D`, krycie podniesione z 0.55 do **0.8** (z bliska ledwo widać — plan to przewidywał), jądro `#FFE3A3`. Z daleka (zoom ~5) dobrze widoczne; z bliska subtelne.
-- „W okolicy”: filtr jednostek administracyjnych po początku opisu („Village in…”, „County in…”, diecezje, gminy). Sprawdzone zapytaniem w 3 miejscach: Kraków i Siena dobre; wieś pod Łowiczem zwracała powiat/gminę/diecezę z opisem (stary filtr „bez zdjęcia i bez opisu” ich nie łapał) — stąd dodatkowy filtr. Miniatury ładowane bez Coil (`URL` + `LruCache` 24).
-- Wikipedia ma własnego klienta HTTP z `User-Agent: Tripail/2.0 (Android)`; współdzielony klient Photona podpisuje się adresem kontaktowym i tam nic z tego nie wycieka.
-- „Moja historia”: klatka wybierana według **zegara**, nie licznika (wolna klatka = pominięte kolejne, „krok > 200 ms” rozwiązuje się samo); jeden `FogComposer` na całe odtwarzanie (`ObserveFogGeoJsonUseCase.snapshot(input, until, composer)`); w trakcie chowa się pasek i dolna karta. Przycisk ▶ jest w Paszporcie (tylko gdy są pieczatki).
-- P6: kraj i region kliknięty na mapie trafiają do „Ostatnich” (`rememberCountry/rememberRegion`). Region zapamiętany ze środkiem ramki — przy wklęsłym regionie środek może wypaść poza nim i chip nie otworzy go po kliknięciu (kraj działa zawsze, bo ma kod).
-- Naprawione przy okazji: karta miasta zostawała nad ekranem Ustawień/Paszportu — panel miejsca jest teraz tylko na mapie.
-- **Nie sprawdzone:** notatka (zapis przy utracie fokusu) tylko testem DAO; udostępnianie notatki; wibracja i dźwięk w ustawieniach (przełączniki wpięte w `Haptics.enabled`/`DiscoverySound.enabled`, bez sprawdzenia na telefonie).
-
-#### E10 — instrukcja wykonawcza (zakres po zmianach 7 i 12)
-**Model: Sonnet** — kilka małych, niezależnych funkcji; wyjątek: „Moja historia” (wydajność kompozytora) — jeśli się tnie, oddać Opusowi.
-Robimy: tryb nocny z lampionami, jeden panel „W okolicy / co tu zobaczyć”, notatki, „Moja historia” (▶), ustawienia. **Nie ma** przełącznika „tryb spokojny”.
-
-**Pliki:**
-- utworzyć: `domain/settings/AppSettingsRepository.kt` + `data/settings/AppSettingsDataStore.kt` (`sound`, `vibration`, `nightMode: AUTO|ON|OFF`, `autoOffDays`), `data/network/WikipediaApi.kt`, `data/repository/NearbyRepositoryImpl.kt` + `domain/repository/NearbyRepository.kt`, `domain/usecase/ObserveNearbyUseCase.kt`, `domain/repository/PlaceNoteRepository.kt` + `data/local/PlaceNoteEntity.kt` + impl, `ui/nearby/NearbySheet.kt`, `ui/history/HistoryPlayback.kt` (+ViewModel).
-- zmienić: `ui/settings/SettingsScreen.kt`, `ui/map/host/TripailMapSurface.kt` (lampiony), `ui/TripailApp.kt` (`night` z ustawienia), `ui/theme/{Theme,Color,CartoonStyle}.kt` (ciemne kolory paneli), `ui/map/components/PlaceDetailSheet.kt`, `ui/travel/DiscoverSheet.kt` (link „W okolicy”), `ui/passport/PassportScreen.kt` (przycisk ▶), `domain/usecase/ObserveFogGeoJsonUseCase.kt`, `data/di/NetworkModule.kt`.
-
-**Decyzje techniczne:**
-- **Ustawienia** (cały ekran, 5 wierszy, nic więcej): Język · Wygląd mapy (Automatycznie / Dzień / Noc) · Dźwięk · Wibracja · Podróż wyłącza się po (1/3/7/14 dni/nigdy); pod kreską: Uzupełnij ze zdjęć · Wczytaj z Google.
-- **Noc:** „Automatycznie” = systemowy tryb ciemny (nie liczymy zachodu słońca — prostsze i przewidywalne). Paleta mgły już jest (`applyFogPalette`). Karty i paski: ciemny granat `#1C2038`, tekst `#F3EBDD`, akcent złoty `#FFD38A`; sprawdź kontrast każdego tekstu.
-- **Lampiony:** źródło `lanterns` = punkty odkrytych miast z właściwością `r` (promień w km / 40). `CircleLayer` poświata: `#FFB84D`, `circle-blur 1`, krycie 0.55, promień `interpolate(exponential 2, zoom, 6 → r·4, 12 → r·256)`; jądro: `#FFE3A3`, blur 0.6, promień 4→10 px. Tylko nocą, nad mgłą, pod etykietami. Prototyp miał je za słabe — jeśli na zrzucie ledwo widać, podnieś krycie poświaty do 0.7.
-- **Jeden panel (zmiana 12)** `NearbySheet`, dwa wejścia: link „W okolicy” w arkuszu „Odkrywaj” (wokół gracza) i sekcja „Co tu zobaczyć” w `PlaceDetailSheet` (wokół miasta). Źródło: Wikipedia `action=query&generator=geosearch&ggscoord=lat|lng&ggsradius=10000&ggslimit=30&prop=coordinates|pageimages|description&pithumbsize=200&format=json`, host `{pl|en}.wikipedia.org` wg języka apki. „W okolicy”: 5 zapytań (środek + 4 punkty 20 km na N/E/S/W), scalone, **tylko miejsca poza odkrytym terenem** (`UnlockedAreaRepository.isKnown(komórka)` = fałsz), sortowanie po odległości, wiersz: miniatura · nazwa · „12 km stąd”. Na ekranie **max 3** + „Więcej” (rozwija do 10). Tap → kamera leci do miejsca. `User-Agent`: `Tripail/2.0 (Android)` — bez żadnych danych osobowych. Pamięć podręczna w RAM na sesję. Brak sieci → „Brak internetu — spróbuj później.”
-- **Notatki:** pole tekstowe w `PlaceDetailSheet` tylko dla odkrytych miast („Dopisz, co tu było fajne”), zapis przy utracie fokusu do `place_note`. Ikona „Udostępnij” → `ACTION_SEND` tekstem „Kraków — moje notatki:\n…”. Bez serwera.
-- **Moja historia:** przycisk ▶ w Paszporcie → mapa w kadrze kraju gracza, 60 kroków w ~12 s od pierwszego `discoveredAt` do dziś, u góry duży napis „marzec 2024”. Dotknięcie = stop i powrót do „teraz”. Technicznie: `ObserveFogGeoJsonUseCase.snapshot()` — **zmień je, by przyjmowało jeden `FogComposer` na całe odtwarzanie** (dziś tworzy nowy przy każdym wywołaniu → zero cache’u → za wolno); `MapHostState` dostaje `fogOverride`. Jeśli krok > 200 ms → zmniejsz liczbę kroków, nie blokuj wątku UI.
-
-**Pułapki:** geosearch zwraca też ulice, szkoły, przystanki — sprawdź jakość w 3 miejscach (Kraków, wieś pod Łowiczem, Siena); jeśli śmieci, odfiltruj wyniki bez miniatury **i** bez opisu. Wikipedia wymaga niepustego `User-Agent`. `PlaceDetailSheet` nie może urosnąć ponad ~60% ekranu — sekcje zwijane.
-
-**Testy:** `ObserveNearbyUseCaseTest` (filtr „nieodkryte”, limit 3, sortowanie), dekodowanie odpowiedzi Wikipedii (wzór: `PhotonResponseDecodingTest`), `PlaceNoteRepository` (DAO, Robolectric), `AppSettingsDataStore` wartości domyślne.
-
-**Emulator / zrzuty:** `adb shell cmd uimode night yes` → mapa nocna z lampionami nad 2 miastami; ustawienia (dzień i noc); „W okolicy” z 3 pozycjami; karta miasta z notatką; klatka z „Mojej historii”.
-
-### [-] E11. Społeczność — przeniesione do E13 (zmiana 11). Nie robić.
-
-### [x] E12. Szlif — **zrobione**: część 1 (teksty PL/EN + P4) 2026-12-18, część 2 (ekran startowy, ikona, offline, kopia, przegląd wyglądu, porządki, P3, P5, P8) 2026-12-25
-Cel: teksty PL/EN i porządki (Sonnet), nowy ekran startowy „papier i tusz” + ikona i surowy przegląd wyglądu (Opus). Zakres = instrukcja niżej. **Przy okazji poprawki z §2b: P4 (teksty), P3, P5, P7 (wygląd).**
-
-#### E12 — instrukcja wykonawcza
-**Model: Opus** — teksty i porządki zrobi Sonnet, ale nowy ekran startowy, logo i surowy przegląd wyglądu wymagają lepszego oka i szczerej oceny.
-**Pliki:** `ui/src/main/res/values*/strings.xml`, `app/src/main/res/values*/strings.xml`, `ui/loading/TripLoadingScreen.kt`, `ui/loading/components/{TripailLogo,SlingshotState}.kt`, `ui/components/WavePatternBackground.kt`, `app/src/main/res/mipmap-*/ic_launcher*` + `drawable/ic_launcher_foreground.xml`, `app/AndroidManifest.xml`, nowy `app/src/main/res/xml/data_extraction_rules.xml`, `ui/TripailApp.kt` (baner offline), `README.md`, `docs/TRIPAIL_VISION.md`, `TODO.md`.
-
-**1. Teksty PL/EN**
-- Grep zakazanych słów w obu językach: `powiat|gmina|heks|hex|H3|komórk|cell|GeoJSON|indeks`.
-- Jeden słownik, wszędzie te same słowa: Odkrywaj / Explore · Tylko tu / Just here · Cała podróż / Whole trip · Podróż trwa / Trip in progress · Zakończ podróż / End trip · Odkryj / Reveal · Zakryj / Cover · Paszport / Passport · W okolicy / Nearby · okolice / areas · Uzupełnij ze zdjęć / Fill in from photos · Moja historia / My story.
-- Styl: zwykłe zdania, bez wykrzykników, bez żargonu, najwyżej 2 linie; przyciski 1–2 słowa. Każdy klucz w obu plikach (porównaj listy kluczy skryptem).
-
-**2. Ekran startowy i logo (decyzja bez pytania — kierunek „papier i tusz”, spójny z mgłą)**
-- Obecny jest słaby: białe „Trip” na jasnoniebieskim jest nieczytelne (zrzut 2026-11-14), fale i proca to inny styl niż reszta.
-- Nowy: tło papier `#E9DDC2` z ziarnem; napis „Tripail” szeryfowy, tusz `#4E3B26`; pod nim okrągłe „okno” w papierze z kolorowym fragmentem mapy (kolory kontynentów) i postrzępionym brzegiem tuszu, które powoli rośnie podczas ładowania (to jest wskaźnik postępu — prawdziwa gotowość, nie timer). Bez procy, bez fal.
-- **Bez przycisku „Wejdź”**: gdy gotowe (min. 0.8 s, żeby nie mignęło) → samo przejście na mapę. Świadoma zmiana VISION poziom 0 (mniej kliknięć, zmiana 1). Błąd ładowania → jedno zdanie + „Spróbuj ponownie”.
-- Pierwsze uruchomienie: język → jeden ekran: „Twój świat jest zakryty mgłą. Znika tam, gdzie byłeś.” + „Wszystko zostaje na Twoim telefonie.” + przycisk „Zaczynamy” → mapa.
-- Ikona (adaptacyjna, wektor): tło papier, na pierwszym planie okrągłe okno z kolorową mapą i kreską tuszu. Sprawdź maskę koła i kwadratu.
-
-**3. Brakujące drobiazgi z 0.4**
-- **Offline:** `MapView.addOnDidFailLoadingMapListener` → wąski, spokojny pasek u góry „Brak internetu — mapa wróci, gdy będzie sieć.” (znika sam). Wyszukiwarka: „Nie udało się wyszukać. Spróbuj za chwilę.”
-- **Kopia zapasowa:** `android:allowBackup="true"` + `dataExtractionRules` obejmujące bazę `tripex_pose.db` i DataStore (cloud-backup i device-transfer). W ustawieniach jedna linia tekstu: „Twoja mapa jest w kopii zapasowej telefonu.”
-- **Dostępność:** skala czcionki 1.3 (`adb shell settings put system font_scale 1.3`) — nic się nie ucina; cele dotyku ≥ 48 dp; `contentDescription` na ikonach.
-
-**4. Przegląd wyglądu (surowo, jak projektant)**
-- Macierz zrzutów: {PL, EN} × {dzień, noc} dla: Świat, Kraj z kartą, arkusz „Odkrywaj”, karta miasta, Paszport, Ustawienia. Do tego mały ekran (`wm size 720x1280`, `wm density 320`) i duży (`wm size 1440x3120`, `wm density 560`) dla mapy i paszportu; potem `wm size reset; wm density reset; settings put system font_scale 1.0`.
-- Szukaj: nierówne marginesy (siatka 8 dp, karty 16/24 dp), tekst < 14 sp, ucięte napisy (zwłaszcza EN/PL długie nazwy), więcej niż 1 akcent kolorystyczny na ekran, elementy pod paskiem systemowym, różne promienie zaokrągleń i cienie między ekranami.
-- Popraw to, co słabe, przed końcem; resztę wypisz uczciwie.
-
-**5. Porządki:** `ktlintCheck detekt` (ostrzeżenia tylko w nowym kodzie), README (bez klucza MapTiler, nowy opis działania), VISION zaktualizowana do stanu faktycznego (lista świadomych zmian z 0.3 + 0.4), `TODO.md` — usunąć lub skrócić do odsyłacza do tego pliku, `versionName` → `2.0.0`.
-
-**6. Raport końcowy dla użytkownika (po polsku, punkty):** zrzuty najważniejszych ekranów · co zrobione · decyzje podjęte samodzielnie (z §4) · co nie działa / nie było jak sprawdzić (szczypanie, zdjęcia z GPS, prawdziwy eksport Google, pliki do ręcznego usunięcia) · szczera ocena: co ładne, co dalej brzydkie.
+**Pułapki, które dalej obowiązują:**
+- `fill-pattern` na warstwach mgły: MapLibre Android w ogóle nie rysuje wypełnienia (E4).
+- Zdarzenie odkrycia idzie **przed** zapisem do bazy + 120 ms zapasu (E5).
+- `startForeground` = pierwsza instrukcja `onStartCommand`; nie ruszać czterech mechanizmów przetrwania z KDoc `TrackingService`; bez zgody na lokalizację w tle (E6).
+- Zmiana sceny: odblokuj zoom → animacja kamery → `onFinish` → zablokuj; granicę kamery nakładać dopiero po wylądowaniu; gestów zoomu nie wyłączać (E7).
+- Pieczątka tylko za fizyczną obecność lub import; zmianę kraju sprawdzać co komórkę res 9; do testu CZ używać Ostrawy, nie Cieszyna (E8).
+- GPS w zdjęciach wymaga `ACCESS_MEDIA_LOCATION` + `setRequireOriginal`; wyszukiwarka najwyżej 1 zapytanie/s (E9).
 
 ### [ ] E13. Na później (nie robić bez prośby; każdy punkt = osobna decyzja użytkownika)
 
@@ -337,7 +125,7 @@ Format: **Pliki** · **Decyzja** · **Pułapka** · **Sprawdzenie** · **Model**
 - **Dziennik miesiąca.** Pliki: nowy `domain/usecase/MonthlySummaryUseCase.kt`, `ui/summary/MonthlyCard.kt`. Decyzja: szablon lokalny bez AI („3 nowe miasta, najdalej: Kraków”), karta na mapie raz w miesiącu, nigdy powiadomienie. Pułapka: pusty miesiąc — nie pokazywać nic (nie „0 miast”). Sprawdzenie: test use case’u na danych z dwóch miesięcy. Model: Sonnet — prosta agregacja.
 - **Pocztówka z odkrycia.** Pliki: nowy `ui/share/PostcardRenderer.kt`, `PlaceDetailSheet.kt`, `FileProvider` w manifeście. Decyzja: `MapSnapshotter` z kadrem miasta + ramka rysowana na `Canvas` (nazwa, data, kolor kontynentu) → PNG w `cacheDir` → `ACTION_SEND`. Pułapka: snapshotter nie ma naszych warstw mgły — trzeba dodać je do stylu snapshotu albo zrobić zrzut żywej mapy (`MapView.snapshot`); atrybucja OSM musi być na obrazku. Sprawdzenie: plik PNG otwarty w galerii emulatora. Model: Sonnet — jeśli warstwy w snapshocie sprawią kłopot, Opus.
 - **Plakat.** Pliki: jak pocztówka + `PdfDocument`, zapis przez SAF. Decyzja: dopiero gdy użytkownik uzna mapę za ładną; A3 300 dpi składane z kafli snapshotów. Pułapka: pamięć (bitmapa 4961×3508 = ~70 MB) i limit tekstur — renderować pasami. Sprawdzenie: PDF otwarty na komputerze, ostry przy 100%. Model: Opus — zarządzanie pamięcią i składanie kafli.
-- **Eksport / import mapy do pliku.** Pliki: nowy `data/backup/BackupFile.kt`, ustawienia. Decyzja: jeden plik JSON (punkty, miasta, regiony, pieczątki, notatki) przez SAF; import = scalenie, nie nadpisanie. Pułapka: wersjonowanie formatu od pierwszego dnia (`"version": 1`). Sprawdzenie: eksport → `pm clear` → import → identyczna mapa. Model: Sonnet — serializacja z testem w obie strony.
+- **Eksport / import mapy do pliku** (pierwszy w kolejce po E23, D10; ekran `Kopia`)**.** Pliki: nowy `data/backup/BackupFile.kt`, ustawienia. Decyzja: jeden plik JSON (punkty, miasta, regiony, pieczątki, notatki) przez SAF; import = scalenie, nie nadpisanie. Pułapka: wersjonowanie formatu od pierwszego dnia (`"version": 1`). Sprawdzenie: eksport → `pm clear` → import → identyczna mapa. Model: Sonnet — serializacja z testem w obie strony.
 - **Podpowiedź wyjazdu przez geofence** (ulepszenie E6). Pliki: `app/` nowy `GeofenceReceiver`, `TravelViewModel`. Decyzja: jedna strefa 100 km wokół domu; wyjście → jedno powiadomienie „Włączyć podróż?”. Pułapka: wymaga zgody na lokalizację w tle, z której w E6 świadomie zrezygnowaliśmy — zapytać użytkownika, czy chce tę zgodę przywrócić. Sprawdzenie: `geo fix` 150 km od domu przy zamkniętej apce. Model: Opus — zgody w tle i wymogi Google Play.
 
 **Społeczność (wszystko wymaga decyzji o serwerze i koncie Supabase użytkownika; przed publikacją: polityka prywatności, zgłaszanie/blokowanie treści)**
@@ -357,11 +145,11 @@ Format: **Pliki** · **Decyzja** · **Pułapka** · **Sprawdzenie** · **Model**
 Cel użytkownika: **odwzorować projekt w apce jak najwierniej.** Projekt zatwierdzony 2026-12-25. Odstępstwa tylko z listy D; nowe odstępstwo = dopisać tu z powodem i zamiennikiem.
 
 **A. Skąd brać prawdę**
-- `docs/design/nowy/Tripail/Tripail-prototyp.html` — klikalny (zachowanie, animacje, teksty). Ten sam plik leży w `docs/design/Tripail-prototyp.html`.
+- `docs/design/nowy/Tripail/Tripail-prototyp.html` — klikalny (zachowanie, animacje, teksty).
 - `docs/design/nowy/Tripail/ekrany/*/<Ekran>.png` i `<Ekran>-noc.png` — wzorzec do porównania zrzutów (412×892 dp).
 - `docs/design/nowy/Tripail/zrodla/<Ekran>.dc.html` — dokładne liczby (odstępy, promienie, rozmiary). Kolory są w zmiennych `--v…`; palety kontynentów: obiekt `KO` w skrypcie prototypu (para: dzień, noc).
 - `docs/design/nowy/Tripail/logo/` — ikona i znak słowny (SVG).
-- **Nie używać** starego logo z `docs/design/` (`README.md`, `tripail-wordmark*`, `ic_launcher_*`).
+- Stare logo usunięte z `docs/design/` 2026-12-25; obowiązuje tylko to z folderu `logo/`.
 
 **B. Model „makieta z warstw”**
 - Świat to trzy poziomy papieru: **arkusz** (zakryte) → **pół piętra** (przejechane obok albo dopisane z pamięci) → **kremowy grunt** (odkryte). Krawędź każdego poziomu rzuca twardy cień 3 dp w dół.
@@ -395,7 +183,7 @@ Cel użytkownika: **odwzorować projekt w apce jak najwierniej.** Projekt zatwie
 - Strzałka Wstecz + śrubka + osoba → okruszki u góry, lupka, dolny pasek „Moje | Odkrywaj | Blisko”. Systemowe Wstecz działa jak dotąd.
 - „Moja historia” bez suwaka (0.4 pkt 12) → z suwakiem.
 - Krople, szeryfowa nazwa, okrągłe pieczątki → spokojne odkrycie warstwami, sylwetki krajów.
-- Miasto dodane ręcznie = pełne odkrycie → tylko pół piętra z przerywaną obwódką.
+- Miasto dodane ręcznie = pełne odkrycie → tylko pół piętra z przerywaną obwódką. Dotyczy też miast dodanych ręcznie przed zmianą (użytkownik wie i się zgadza, 2026-12-25).
 - Baloo 2 i szeryf → Lexend. Ikona „okno w papierze” i ekran startowy E12 → nowe.
 
 **D. Odstępstwa od projektu (nie da się 1:1)**
@@ -404,12 +192,12 @@ Cel użytkownika: **odwzorować projekt w apce jak najwierniej.** Projekt zatwie
 |---|---|---|---|---|
 | O1 | Świat jako kula do obracania | MapLibre na Androida nie ma wydanej kuli (2026-12: duża zmiana czeka na przyjęcie) | Własna kula na Compose `Canvas` (rzut ortograficzny, wzór z funkcji `globe()` prototypu), płynne przejście na płaską mapę kontynentu | E19 |
 | O2 | Antarktyda widziana od bieguna | Mapa płaska rozciąga biegun w nieskończoność | Ten sam `Canvas`, kula ustawiona biegunem do widza, bez zbliżania | E19 |
-| O3 | Odkryte miasto ma swój prawdziwy kształt | Baza zna tylko środek i promień; wyszukiwarka nie oddaje obrysów (sprawdzone: `geometry=true` → błąd 400); Nominatim ma limit 1 zapytanie/s **na całą apkę**, czyli wszystkich użytkowników razem | Stały, nieregularny kształt z koła (zawsze ten sam dla miasta). Prawdziwe obrysy tylko z paczki wbudowanej w apkę, jeśli próba w E18 się uda | E18 |
+| O3 | Odkryte miasto ma swój prawdziwy kształt | Baza zna tylko środek i promień; wyszukiwarka nie oddaje obrysów (`geometry=true` → błąd 400); Nominatim ma limit 1 zapytanie/s na całą apkę | Prawdziwy obrys **zabudowy** z darmowej paczki wbudowanej w apkę (próba w E18: GHSL, potem Natural Earth). Miasta spoza paczki albo nieudana próba: stały, falisty kształt z koła, zawsze ten sam dla miasta | E18 |
 | O4 | Szeroki, falujący korytarz trasy na mapie kraju | Prawdziwy pas ma 1 km — z tej wysokości to włosek | Z daleka ślad jako linie o stałej szerokości na ekranie, z bliska prawdziwy kształt | E15 |
 | O5 | Trasa biegnie równo po drodze | Zapisujemy punkty zaokrąglone do ~150 m (prywatność) | Linia wygładzona; z bliska może biec obok drogi | E15 |
 | O6 | Rysowane ulice i place | Projekt ma ręczny rysunek jednego miasta | Prawdziwe ulice z mapy, tylko kilka klas, w kolorach projektu | E15 |
 | O7 | Odcień kraju i jaśniejsi sąsiedzi z idealną linią brzegu | Granice i mapa pochodzą z dwóch źródeł, brzegi się rozjeżdżają o kilkaset metrów | Morze rysowane na wierzchu arkusza przykrywa różnicę; z bliska możliwy wąski pasek | E15 |
-| O8 | „Twoje 12. miasto w Polsce”, „Z Wrocławia do Krakowa”, „Zakryć Kraków?” | Telefon nie umie odmieniać nazw miast i krajów | „Twoje 12. miasto · Polska”, „Wrocław → Kraków”, „Zakryć to miasto?” | E17–E22 |
+| O8 | „Z Wrocławia do Krakowa”, „Zakryć Kraków?” | Nazw miast nie da się odmienić automatycznie. **Kraje da się:** to zamknięta lista, więc „Twoje 12. miasto w Polsce” robimy jak w projekcie, z gotowej listy odmian (E18) | Tylko miasta: „Wrocław → Kraków”, „Zakryć to miasto?”. Kraj bez wpisu na liście: „Twoje 12. miasto · Polska” | E17–E22 |
 | O9 | „Znajdziemy plik i zapytamy” (Google) | Android nie pozwala apce przeszukiwać Pobranych | Systemowe okno wyboru pliku, od razu w Pobranych, jeśli się da; „Wskaż pobrany plik” | E22 |
 | O10 | „Otwórz ustawienia” prosto w eksporcie osi czasu | Brak publicznego skrótu do tego miejsca | Otworzyć ustawienia lokalizacji; dalej prowadzą 3 kroki z ekranu | E22 |
 | O11 | Powiadomienie w stylu apki | Wygląd i czcionkę rysuje system | Własna ikona, kolor, tekst i dwa przyciski | E17 |
@@ -417,30 +205,31 @@ Cel użytkownika: **odwzorować projekt w apce jak najwierniej.** Projekt zatwie
 | O13 | Ekran startu z mapą i kropką przed zgodą | Przed zgodą nie znamy miejsca | Kraj z ustawień regionu telefonu, bez kropki | E17 |
 | O14 | Nie ma podpisu źródła mapy | Licencja OpenStreetMap wymaga podpisu | Mały podpis nad dolnym paskiem (jest: `MapAttribution.kt`) | E16 |
 | O15 | Wejścia do rzeczy „Na później” (Więcej, Zdjęcia przy mieście, Wyślij pocztówkę, Kopia mapy) | Tych funkcji jeszcze nie ma | Pozycja pojawia się dopiero razem z funkcją | E20, E21 |
-| O16 | „Noc” samoczynnie 20–6 | Kłóci się z ustawieniem telefonu | „Sam wybierz” = tryb ciemny telefonu (jak dziś) | E20 |
-| O17 | Zmiana dni i języka kolejnymi stuknięciami | Nie widać, co jest do wyboru; łatwo przeskoczyć | Stuknięcie otwiera krótką listę | E20 |
-| O18 | „Deutsch” na liście języków | Apka ma PL i EN | Tylko PL i EN | E20 |
+| O16 | (wybór, nie konieczność; zaakceptowane) „Noc” samoczynnie 20–6 | Kłóci się z ustawieniem telefonu | „Sam wybierz” = tryb ciemny telefonu (jak dziś) | E20 |
+| O17 | (wybór; zaakceptowane) Zmiana dni i języka kolejnymi stuknięciami | Nie widać, co jest do wyboru; łatwo przeskoczyć | Stuknięcie otwiera krótką listę | E20 |
+| O18 | (wybór; zaakceptowane) „Deutsch” na liście języków | Apka ma PL i EN | Tylko PL i EN | E20 |
 
 **Braki w projekcie, które dorysowujemy w jego stylu:** ładowanie, brak internetu, „Szukam Cię…”, pusty Paszport i pusty wynik „Blisko”, podróż wstrzymana, karta nieodkrytego miasta i regionu, teksty EN, systemowe paski.
 
-**E. Ocena projektu (uwagi do decyzji użytkownika — nic z tego nie zmieniać bez „tak”)**
+**E. Ocena projektu (uwagi; co z nich robimy, mówi punkt F — reszty nie zmieniać bez „tak”)**
 - Mocne: jedna czytelna metafora, spokojna paleta, jeden główny przycisk, wielkie cele dotyku, krótkie zdania, brak fajerwerków, spójna noc, uczciwe odróżnienie „byłem” od „dopisałem”, logo czytelne w małym rozmiarze.
-- Ryzykowne: (1) tytuł leży wprost na mapie i zlewa się z lądem (Europa, Ameryka Płd., Oceania) → propozycja: miękki pas tła pod tytułem; (2) żółty „tylko dla ciebie i głównego przycisku”, a jest też na miastach, drogach i przełącznikach; (3) noc: arkusz i pół piętra prawie nie do odróżnienia → sprawdzić na telefonie w E15; (4) „Moje” + „Więcej” ≈ 15 pozycji, „Dawne podróże” i „Dodaj lot” po dwa razy; (5) podobne słowa: Odkryj / Odkrywaj / Odsłoń / Dopisz; (6) trzy pełne ekrany pod rząd przy nowym kraju na nowym kontynencie.
+- Ryzykowne: (1) tytuł leży wprost na mapie i zlewa się z lądem (Europa, Ameryka Płd., Oceania) → D11: miękki pas tła pod tytułem; (2) żółty „tylko dla ciebie i głównego przycisku”, a jest też na miastach, drogach i przełącznikach; (3) noc: arkusz i pół piętra prawie nie do odróżnienia → sprawdzić na telefonie w E15; (4) „Moje” + „Więcej” ≈ 15 pozycji, „Dawne podróże” i „Dodaj lot” po dwa razy; (5) podobne słowa: Odkryj / Odkrywaj / Odsłoń / Dopisz; (6) trzy pełne ekrany pod rząd przy nowym kraju na nowym kontynencie.
 
-**F. Decyzje użytkownika (czekają; to samo w `docs/STAN.md`).** Brak odpowiedzi = robić według kolumny „Bez odpowiedzi”.
+**F. Decyzje użytkownika (2026-12-25, wiążące; ważniejsze niż projekt)**
 
-| Nr | Pytanie | Propozycja | Bez odpowiedzi | Etap |
-|---|---|---|---|---|
-| D1 | Wikipedia: opis i zdjęcie w apce zamiast wyrzucania do przeglądarki? | Tak; główny przycisk „Prowadź”, mały link „Źródło: Wikipedia” | Jak w projekcie: „Czytaj” otwiera Wikipedię | E21 |
-| D2 | „Blisko”: stuknięcie najpierw pokazuje miejsce na mapie, „Prowadź” to osobny przycisk? | Tak (bez przypadkowego skoku do nawigacji) | Jak w projekcie: od razu nawigacja | E21 |
-| D3 | Usunąć ręczne „Odkryj” dla całego regionu? | Tak (jednym stuknięciem zalicza pół kraju; w projekcie tego nie ma); już odkryte regiony zostają | Zostaje w karcie regionu | E21 |
-| D4 | Usunąć „% okolic”? | Tak (nikt nie wie, co to okolica); zostają miasta i regiony | Jak w projekcie: jedna linijka w „Postępie” | E20 |
-| D5 | Nazwy nieodkrytych miast po zbliżeniu? | Tak, blade; z daleka tylko odkryte | Jak w projekcie: tylko odkryte | E15 |
-| D6 | Jedna celebracja naraz (kontynent > kraj > miasto), reszta w podpisie? | Tak | Jak w projekcie: po kolei | E18 |
-| D7 | Usunąć duble z menu i nazwać dodawanie ręczne wszędzie „Dopisz”? | Tak | Jak w projekcie | E20 |
-| D8 | Rosja: cała w Azji czy podzielona na Uralu? | Cała w Azji (jak dziś, bez przebudowy danych) | Cała w Azji | E19 |
-| D9 | Skreślić z „Na później”: deszcz na mapie, przelot 3D, widoki pora roku/noc, „od innych”? | Tak (dużo bodźców albo potrzebny serwer) | Zostają w E13 | — |
-| D10 | Kopia mapy do pliku jako pierwsza rzecz z „Na później”? | Tak | Zostaje w E13 | — |
+| Nr | Decyzja | Etap |
+|---|---|---|
+| D1 | **Tak.** Wikipedia: opis i zdjęcie w apce, bez wyrzucania do przeglądarki. Główny przycisk „Prowadź”, mały link „Źródło: Wikipedia” | E21 |
+| D2 | **Tak.** „Blisko”: stuknięcie pokazuje miejsce na mapie, „Prowadź” to osobny przycisk | E21 |
+| D3 | **Tak.** Usunąć ręczne „Odkryj” dla całego regionu; już odkryte regiony zostają | E21 |
+| D4 | **Tak.** Usunąć „% okolic” z całej apki; zostają miasta i regiony | E20 |
+| D5 | **Tak.** Nazwy nieodkrytych miast: blade, dopiero po zbliżeniu; z daleka tylko odkryte | E15 |
+| D6 | **Tak.** Jedna celebracja naraz (kontynent > kraj > miasto), reszta w podpisie | E18 |
+| D7 | **Tak.** Bez dubli w menu; dodawanie ręczne wszędzie nazywa się „Dopisz” | E20, E21 |
+| D8 | **Tak.** Rosja cała w Azji, bez przebudowy danych | E19 |
+| D9 | **Nie skreślać.** Deszcz, przelot 3D, widoki pora roku/noc i „od innych” zostają w E13 | — |
+| D10 | **Tak.** Kopia mapy do pliku = pierwsza rzecz z E13, po E23 (na prośbę użytkownika) | E13 |
+| D11 | **Tak.** Miękki pas tła pod tytułem u góry, żeby nie zlewał się z lądem | E16 |
 
 **G. Każdy ekran projektu → obecny kod → etap**
 
@@ -469,7 +258,16 @@ Cel użytkownika: **odwzorować projekt w apce jak najwierniej.** Projekt zatwie
 
 Punkty z E13 robione po E14 mają od razu wyglądać jak ich ekran w `ekrany/3 Na pozniej/`.
 
-**H. Kolejność.** E14 → E15 → E16 są podstawą i idą po kolei. E17, E18, E20, E21, E22 potrzebują tych trzech, między sobą są niezależne. E19 po E16. E23 na końcu. Między etapami apka może wyglądać na mieszankę starego i nowego — to normalne, nie łatać tymczasowo.
+**H. Kolejność: 4 paczki.** Jedna sesja = jedna paczka, etapy w podanej kolejności, bez pytań w trakcie. Po każdym etapie: build + testy, zrzuty, wpis tutaj i w STAN.md, osobny commit + push. Po paczce sesja kończy; użytkownik sprawdza na telefonie, zanim ruszy następna.
+
+| Paczka | Etapy | Model | Dlaczego tak |
+|---|---|---|---|
+| 1 | E14 → E15 → E16 | Opus | Podstawa wszystkiego. Najważniejsza ocena użytkownika jest po niej |
+| 2 | E18 → E19 | Opus | Animacja na mapie i kula; E18 tworzy klocki dla paczki 3 (`CountryShape`, odmiana krajów) |
+| 3 | E17 → E20 → E21 → E22 | Sonnet | Ekrany z gotowym wzorem. Przed nią użytkownik robi testy T1–T3, bo E17 przerabia ekrany podróży |
+| 4 | E23 | Opus | Porównanie i szlif, resztki starego kodu |
+
+Między etapami apka może wyglądać na mieszankę starego i nowego — to normalne, nie łatać tymczasowo. Linia „Model” przy etapie = kto poradziłby sobie z nim osobno; przy paczkach liczy się tabela wyżej.
 
 **Sprawdzenie wspólne dla każdego etapu:** build + testy; zrzut każdego ekranu etapu obok jego PNG, dzień i noc; PL i EN; czcionka 1.3; różnice inne niż z listy D poprawić albo wypisać.
 
@@ -488,7 +286,7 @@ Cel: cała apka dostaje nowe kolory, czcionkę i klocki, z których składają s
 ### [ ] E15. Mapa i mgła jako warstwy papieru
 Cel: mapa wygląda jak makieta — arkusz, pół piętra, kremowy grunt, twarde cienie, własny kolor mapy pod spodem.
 **Model: Opus** — najtrudniejszy wizualnie etap, dużo ocen „na oko” i największy plik w projekcie.
-**Pliki:** utworzyć `app/src/main/assets/style/tripail.json` (własny styl na kaflach OpenFreeMap) i `ui/map/host/{PaperLayers,TrailLines}.kt`; zmienić `data/map/OpenFreeMapStyleProvider.kt`, `ui/map/host/TripailMapSurface.kt`, `ui/theme/FogStyle.kt`, `domain/geo/FogComposer.kt`, `domain/usecase/ObserveFogGeoJsonUseCase.kt`, `drawable/ic_player_marker.xml`; wycofać warstwy tuszu, poświaty i lampionów.
+**Pliki:** utworzyć `app/src/main/assets/style/tripail.json` (własny styl na kaflach OpenFreeMap) i `ui/map/host/{PaperLayers,TrailLines}.kt`; zmienić `data/map/OpenFreeMapStyleProvider.kt`, `ui/map/host/TripailMapSurface.kt`, `ui/theme/FogStyle.kt`, `domain/geo/FogComposer.kt`, `domain/usecase/ObserveFogGeoJsonUseCase.kt`, `drawable/ic_player_marker.xml`; wycofać warstwy tuszu, poświaty i lampionów; na końcu etapu usunąć `prototype/fog.html` razem z odwołaniem w `FogStyle.kt` (parametry są w §3).
 **Decyzje techniczne:**
 - Kolejność warstw od dołu: kremowy grunt (las, woda, drogi, zabudowa) → kształt „arkusz + pół piętra” w kolorze v6 przesunięty 2,7 dp w dół (`fillTranslate`) → ten sam kształt w v5 → arkusz w v4 przesunięty 3,2 dp → arkusz w v2 → **morze na wierzchu** (`water`, tylko ocean) → granice → napisy → znacznik. Tak powstaje cień dokładnie jak w projekcie, bez wycinania.
 - Bieżący kraj ciemniejszy, sąsiedzi jaśniejsi: arkusz dzielony w `FogComposer` na dwie części (`zone=current|other`) przecięciem z obrysem kraju; liczone przy zmianie kraju, nie przy każdym punkcie GPS.
@@ -496,7 +294,7 @@ Cel: mapa wygląda jak makieta — arkusz, pół piętra, kremowy grunt, twarde 
 - Ślad z daleka (O4): nowe wyjście `FogLayers.lines` (segmenty wygładzone); trzy linie jedna na drugiej — pół piętra, krem, droga — stała szerokość na ekranie; przechodzą w prawdziwy kształt między zoomem 7 a 9.
 - Postrzępienie brzegu zamienić na łagodną falę (mniej wierzchołków, wygląd z projektu).
 - Miasta z bazy: żółty kształt. Dopisane ręcznie (`MANUAL`): tylko pół piętra + przerywana obwódka. Import zapisuje miasta jako `AUTO` (przez `AutoUnlockCityUseCase`), więc są w pełni odkryte.
-- Napisy: odkryte miasta z obwódką v19; nieodkryte według D5.
+- Napisy: odkryte miasta z obwódką v19; nieodkryte blade i dopiero po zbliżeniu (D5).
 - Noc = druga paleta tych samych warstw, bez osobnego przyciemnienia.
 **Pułapki:** wypełnienia z krycia 0.04 do klikania muszą dalej być rysowane; `fillTranslate` jest w pikselach ekranu — ustawić kotwicę `viewport`, żeby cień nie obracał się z mapą; morze na wierzchu nie może zakryć zakrytych jezior i rzek (tylko klasa ocean); wieś nad samym morzem i małe wyspy — sprawdzić, czy nie znikają; dotychczasowi użytkownicy zobaczą miasta dodane ręcznie jako „pół piętra” — opisać w notatkach wersji; zapisany styl w pamięci MapLibre — po zmianie pliku wyczyścić dane na emulatorze.
 **Testy:** `FogComposer`: część bieżąca + sąsiedzi = cały arkusz, bez nakładania; miasto ręczne trafia do pół piętra, a prawdziwa wizyta w nim do odkrytego; test wydajności 50 000 punktów nie gorszy niż dziś (2,5 s).
@@ -508,6 +306,7 @@ Cel: nad i pod mapą jest tylko to, co w projekcie: „Świat › Europa ›”,
 **Pliki:** utworzyć `ui/shell/chrome/{Breadcrumbs,BottomBar}.kt`; zmienić `ui/TripailApp.kt` (rozbić — dziś 660 linii), `ui/shell/chrome/{AppChromeState,TripailTopBar,BackResolver,RegisterChrome}.kt`, `ui/explore/{Continent,Country,Region}Screen.kt`, `ui/map/MapScreen.kt`, `ui/navigation/{Routes,TripailNavHost}.kt`, `ui/map/host/MapAttribution.kt`; wycofać dolną kartę z `ui/explore/components/AreaStatsPanel.kt` (dane przechodzą do „Postępu” w E20) i boczne ikony.
 **Decyzje techniczne:**
 - `AppChromeState` trzyma listę okruszków (nazwa + akcja) zamiast samej akcji Wstecz. Systemowe Wstecz = ostatni okruszek.
+- Pod tytułem i okruszkami miękki pas (D11): pionowe przejście od koloru arkusza bieżącego kontynentu do przezroczystości, bez krawędzi i bez ramki, nie łapie dotyku. Sprawdzić na Europie, Ameryce Płd. i Oceanii, dzień i noc.
 - Dolny pasek jest jeden, nad nawigacją. W podróży środkowy przycisk jest ciemny: „W podróży / dzień 2”. Chowa się pod arkuszami i na pełnych ekranach.
 - „Moje” do E20 otwiera obecne Ustawienia i Paszport z prostej listy; „Blisko” do E21 otwiera obecny panel.
 - Region i miasto kadrują mapę tak jak kraj. Z bliska tytuł przechodzi na nazwę miasta pod środkiem ekranu i wraca przy oddaleniu; próg z zapasem, żeby nie migał.
@@ -521,7 +320,7 @@ Cel: start, zgoda, „Odkrywaj”, podróż i jej podsumowania jak w projekcie.
 **Model: Sonnet** — ekrany z gotowym wzorem na gotowej logice podróży.
 **Pliki:** zmienić `ui/loading/{TripLoadingScreen,WelcomeScreen}.kt`, `ui/settings/LanguageScreen.kt`, `ui/travel/{DiscoverSheet,TripHintCard,TravelViewModel}.kt`, `app/service/TrackingNotification.kt`; utworzyć `ui/travel/{LocationPrimer,PermissionDeniedScreen,DaySummarySheet,PocketSheet}.kt`, `domain/usecase/{ObserveDaySummaryUseCase,PocketDiscoveriesUseCase}.kt`; wycofać `DiscoverButton.kt` (zastąpił go dolny pasek) i `StartWindow.kt`.
 **Decyzje techniczne:**
-- Ekran startowy: tło arkusza + znak „tripail”; zasady E12 zostają (prawdziwa gotowość, sam znika). Przy okazji **P11**: kraj startowy liczyć w tle po wejściu, jeśli start trwa ponad 2 s.
+- Ekran startowy: tło arkusza + znak „tripail”; zasady E12 zostają (prawdziwa gotowość, sam znika). Przy okazji **P11**: kraj startowy liczyć w tle po wejściu i dolecieć kamerą (nie czekać na pomiar z telefonu).
 - Pierwsze uruchomienie: język → „Świat jest jeszcze zakryty” → „Odsłoń miejsce, w którym stoję” → ekran Lokalizacja → okno systemowe → odkrycie. „Mam już podróże za sobą” prowadzi do dawnych podróży.
 - Wynik dnia: miasta i km od północy czasu lokalnego — to samo źródło co powiadomienie, wspólny use case. Pokazuje się po stuknięciu „W podróży”, nigdy sam.
 - „Gdy telefon był w kieszeni”: miasta `AUTO` odkryte od ostatniego otwarcia (`lastSeenAt` w DataStore), arkusz raz, tylko gdy jest co najmniej jedno. Zastępuje ciszę po odkryciach w tle.
@@ -535,14 +334,16 @@ Cel: odkrycie miasta wygląda jak w projekcie: żółty obrys, opada pół pięt
 **Model: Opus** — animacja na warstwach mapy zgrana z zapisem do bazy i kolejką.
 **Pliki:** utworzyć `domain/geo/PlaceOutline.kt`, `ui/celebration/{DiscoveryMoment,ContinentMoment,CountryStampScreen}.kt`; zmienić `domain/geo/FogComposer.kt`, `domain/discovery/DiscoveryEvents.kt`, `domain/usecase/{StampCountryUseCase,AutoUnlockCityUseCase,ToggleRevealUseCase}.kt`, `ui/celebration/CelebrationQueue.kt`, `ui/map/host/TripailMapSurface.kt` (`reveal-cover`); wycofać `DiscoveryCelebration.kt` i `StampCanvas.kt`.
 **Decyzje techniczne:**
-- Kształt miasta (O3): z koła i `id` miasta jako ziarna, promień faluje ±12%, zawsze ten sam. Używany w mgle, animacji i karcie.
-- **Próba prawdziwych obrysów (osobno, max pół sesji):** skrypt w `tools/` buduje z danych OSM paczkę uproszczonych obrysów większych miast, kluczem jest numer relacji — ten sam, który mamy w `osm:R…`. Bierzemy, jeśli paczka ma do 5 MB i obrysy wyglądają sensownie (granice gmin bywają dużo większe niż miasto). Inaczej zostaje fala.
+- Kształt miasta (O3): `PlaceOutline` oddaje obrys z paczki, a gdy go nie ma — falę z koła i `id` miasta jako ziarna, promień faluje ±12%, zawsze ten sam. Używany w mgle, animacji i karcie.
+- **Próba prawdziwych obrysów (osobno, max pół sesji):** potrzebny jest obrys **zabudowy**, nie granica gminy (bywa dużo większa niż miasto). Sprawdzić po kolei: (1) GHSL Urban Centre Database (Komisja Europejska), (2) Natural Earth „urban areas”. Najpierw licencja i aktualny plik na stronie źródła. Skrypt w `tools/` upraszcza obrysy i buduje paczkę do assets; dopasowanie po położeniu (środek miasta leży w obrysie), nie po nazwie. Jeden obrys obejmujący kilka miast (aglomeracja) → przyciąć do promienia miasta. Bierzemy, jeśli paczka ma do 5 MB i 10 znanych miast wygląda sensownie na zrzutach. Źródło dopisać w README i w apce, jeśli licencja wymaga. Inaczej zostaje fala.
+- **Odmiana krajów (O8):** lista kod kraju → „w Polsce”, „na Malcie”, „we Włoszech” (PL) i „in Poland”, „in the Netherlands” (EN) dla wszystkich krajów z paczki granic; miejsce wspólne dla E20. Brak wpisu → „· Polska”.
+- `ui/components/CountryShape.kt` powstaje tutaj (sylwetka na pieczątce), E20 go używa.
 - Oś czasu z prototypu: obrys od 80 ms przez 640 ms; pół piętra 760 ms; kremowe + wibracja 1160 ms; nazwa 1660 ms; koniec 4600 ms; stuknięcie kończy. Obrys = linia rysowana w Compose po punktach z `toScreenLocation`, warstwy = `reveal-cover` w dwóch poziomach.
 - Zdarzenie przed zapisem i 120 ms zapasu — jak w E5.
-- Nowe zdarzenie `ContinentEntered`. Kolejność według D6. Numer miasta („Twoje 12. miasto · Polska”) liczony po zapisie.
+- Nowe zdarzenie `ContinentEntered`. Jedna celebracja naraz, reszta w podpisie (D6). Numer miasta („Twoje 12. miasto w Polsce”) liczony po zapisie.
 - Dźwięk zostaje cichy, w miejscu wibracji.
 **Pułapki:** duże miasto przy oddalonej mapie = kilka pikseli → minimalny rozmiar obrysu na ekranie; ruch mapy w trakcie animacji — przeliczać punkty co klatkę; miasto poza ekranem → sama nazwa; prawdziwy obrys nie może być mniejszy niż teren już odkryty w starszej wersji (raz odkryte = zawsze odkryte → suma kształtów); Francja, Norwegia itd. — sylwetka z głównego lądu.
-**Testy:** kształt stały między uruchomieniami, bez samoprzecięć, pole ±15% koła; kolejka: kontynent + kraj + miasto naraz; numer miasta przy dwóch odkryciach w tej samej minucie.
+**Testy:** falisty kształt stały między uruchomieniami, bez samoprzecięć, pole ±15% koła; każdy kraj z paczki granic ma odmianę PL i EN; kolejka: kontynent + kraj + miasto naraz; numer miasta przy dwóch odkryciach w tej samej minucie.
 **Emulator / zrzuty:** nagranie odkrycia rozłożone na klatki obok `Odkrycie1–3.png`; `NowyKontynent`, `Pieczatka`; wyłączone animacje systemowe.
 
 ### [ ] E19. Świat jako kula i kontynenty
@@ -554,7 +355,7 @@ Cel: najwyższe piętro to kula do obracania; kontynenty, także „Jeszcze zakr
 - Obrót palcem z lekkim rozpędem, bez samoczynnego kręcenia. Stuknięcie = test punktu na kuli → kula ustawia się na kontynencie → przenikanie na płaską mapę. Rozsunięcie palców robi to samo.
 - Mapa MapLibre żyje pod spodem, żeby wejście nie ładowało jej od nowa.
 - Europa i reszta: odwiedzone kraje jaśniejsze i podpisane, ślady kremowe, loty kropkowane, prom przerywany (gdy będzie). Nieodwiedzony kontynent: „Jeszcze zakryta”, da się wejść.
-- Antarktyda (O2): ta sama kula, biegun do widza. Rosja według D8.
+- Antarktyda (O2): ta sama kula, biegun do widza. Rosja cała w Azji (D8).
 **Pułapki:** wielokąty na krawędzi kuli trzeba przycinać do widocznej półkuli, inaczej „przeskakują” na drugą stronę; linia zmiany daty; gładkość obrotu na słabszym telefonie — ścieżki uproszczone, nic nie tworzyć co klatkę; czytnik ekranu nie obróci kuli → lista kontynentów jako działania dostępności; po powrocie z kontynentu kula w tym samym położeniu.
 **Testy:** rzut tam i z powrotem; punkt po niewidocznej stronie; trafienie w 7 kontynentów z ich środków; przycinanie Rosji i Antarktydy.
 **Emulator / zrzuty:** `Swiat`, wszystkie kontynenty, `Antarktyda`, dzień i noc; pomiar klatek przy obracaniu (`dumpsys gfxinfo`).
@@ -562,12 +363,12 @@ Cel: najwyższe piętro to kula do obracania; kontynenty, także „Jeszcze zakr
 ### [ ] E20. Moje, Paszport, Postęp, Historia, Ustawienia
 Cel: wszystko „o mnie” pod jednym przyciskiem.
 **Model: Sonnet** — listy i ekrany na danych, które już liczymy.
-**Pliki:** utworzyć `ui/mine/MineScreen.kt`, `ui/progress/{ProgressScreen,ProgressViewModel}.kt`, `ui/components/CountryShape.kt`; zmienić `ui/passport/{PassportScreen,PassportViewModel}.kt`, `ui/history/{HistoryOverlay,HistoryPlaybackViewModel}.kt`, `ui/settings/SettingsScreen.kt`, `ui/navigation/{Routes,TripailNavHost}.kt`; wycofać resztę `AreaStatsPanel.kt`.
+**Pliki:** utworzyć `ui/mine/MineScreen.kt`, `ui/progress/{ProgressScreen,ProgressViewModel}.kt`; zmienić `ui/passport/{PassportScreen,PassportViewModel}.kt`, `ui/history/{HistoryOverlay,HistoryPlaybackViewModel}.kt`, `ui/settings/SettingsScreen.kt`, `ui/navigation/{Routes,TripailNavHost}.kt`; wycofać resztę `AreaStatsPanel.kt`.
 **Decyzje techniczne:**
-- `CountryShape`: obrys kraju z `BoundaryGeometrySource.rings`, tylko główny ląd, wpasowany w kafelek; wspólny z pieczątką z E18.
-- Postęp: `ObserveCollectionStatsUseCase` + nazwy regionów z `regionIds` i `feature`; segmenty do 20 regionów (O12); „% okolic” według D4.
+- `CountryShape` (jest od E18): obrys kraju z `BoundaryGeometrySource.rings`, tylko główny ląd, wpasowany w kafelek; wspólny z pieczątką z E18.
+- Postęp: `ObserveCollectionStatsUseCase` + nazwy regionów z `regionIds` i `feature`; segmenty do 20 regionów (O12); bez „% okolic” (D4) — usunąć też z tekstów i niepotrzebne liczenie.
 - Historia: suwak ustawia czas, ▶ gra od tego miejsca; podpis „Wrocław → Kraków” z odkryć w danym miesiącu. Kompozytor jeden na całe odtwarzanie (E10); przy przesuwaniu suwaka liczyć tylko ostatnią pozycję.
-- „Moje”: bez pozycji, których jeszcze nie ma (O15); duble według D7.
+- „Moje”: bez pozycji, których jeszcze nie ma (O15); bez dubli (D7).
 - Ustawienia: O16–O18; zdanie o kopii zapasowej telefonu zostaje, aż powstanie kopia do pliku.
 **Pułapki:** cofanie suwaka na dużej bazie — najpierw zmierzyć klatkę, w razie czego skoki co miesiąc; regiony rozbite na wyspy (`baseRegionId`, E8); pusty paszport; kraje z jednego punktu (Watykan) i wyspiarskie; po zamknięciu historii musi wrócić żywa mapa.
 **Testy:** pozycja suwaka ↔ data; wybór głównego lądu (Francja, Norwegia, USA); segmenty dla 16, 20, 21 i 0 regionów.
@@ -579,9 +380,9 @@ Cel: karta miasta i wszystko, co z niej wychodzi, jak w projekcie. **Przy okazji
 **Pliki:** zmienić `ui/map/components/{PlaceDetailSheet,SearchSuggestions,PlaceNoteViewModel,PlaceKindLabels}.kt`, `ui/nearby/{NearbySheet,NearbyViewModel}.kt`, `ui/search/SearchViewModel.kt`, `domain/usecase/{ObserveNearbyUseCase,ToggleRevealUseCase}.kt`, `data/network/WikipediaApi.kt`, `data/mapper/PhotonMapper.kt`, `app/AndroidManifest.xml` (`FileProvider`); utworzyć `ui/search/SearchScreen.kt`, `ui/note/NoteScreen.kt`, `ui/place/CoverScreen.kt`, `ui/share/MapSnippet.kt`.
 **Decyzje techniczne:**
 - Karta: Co tu zobaczyć · Notatka · Zakryj z powrotem. „Zdjęcia” i „Wyślij pocztówkę” dopiero z E13 (O15).
-- Co tu zobaczyć: 3 miejsca, „Pokaż jeszcze 4”. Gdy D1 = tak: `extracts` (2–3 zdania) i większe zdjęcie z tego samego zapytania, wiersz rozwija się w miejscu, link do źródła i autora zdjęcia. Kolejność: znane przed bliskimi (np. liczba odsłon z `pageviews`), nie sama odległość.
-- Blisko: 3 numerowane znaczniki + lista z odległością; stuknięcie według D2. „Prowadź” = `geo:` z nazwą; bez aplikacji map → przeglądarka.
-- Dopisywanie ręczne: wynik wyszukiwania ma „Odkryj”/„Dopisz” w wierszu (słowo według D7), skutek = pół piętra (E15). Region według D3.
+- Co tu zobaczyć: 3 miejsca, „Pokaż jeszcze 4”. Opis w apce (D1): `extracts` (2–3 zdania) i większe zdjęcie z tego samego zapytania, wiersz rozwija się w miejscu, link do źródła i autora zdjęcia. Kolejność: znane przed bliskimi (np. liczba odsłon z `pageviews`), nie sama odległość.
+- Blisko: 3 numerowane znaczniki + lista z odległością; stuknięcie pokazuje miejsce na mapie, „Prowadź” to osobny przycisk (D2). „Prowadź” = `geo:` z nazwą; bez aplikacji map → przeglądarka.
+- Dopisywanie ręczne: wynik wyszukiwania ma „Dopisz” w wierszu (D7), skutek = pół piętra (E15). Region: bez ręcznego odkrywania (D3).
 - Notatka: pełny ekran, zapis sam przy wyjściu; „Dołącz kawałek mapy” = zrzut żywej mapy (`MapLibreMap.snapshot`) z podpisem źródła → `ACTION_SEND`.
 - „Zakryj”: „Zakryć to miasto?” + zdanie, że ślad zostaje; działa jak dzisiejsze „To pomyłka”.
 - **P9:** nazwa z kafla mapy pod środkiem wyniku (`name:pl` / `name:en`), gdy jest.
@@ -605,7 +406,7 @@ Cel: wczytywanie zdjęć i pliku Google krok po kroku, wynik na mapie, ręczne d
 ### [ ] E23. Szlif i porównanie z projektem
 Cel: apka i projekt obok siebie, ekran po ekranie, bez resztek starego stylu.
 **Model: Opus** — potrzebna surowa ocena wyglądu i decyzje, co jeszcze odbiega.
-**Pliki:** wszystkie ekrany (poprawki), `values*/strings.xml`, `docs/TRIPAIL_VISION.md`, `README.md`; usunąć `CartoonStyle`, Baloo i nieużywane kolory.
+**Pliki:** wszystkie ekrany (poprawki), `values*/strings.xml`, `docs/TRIPAIL_VISION.md`, `README.md`; usunąć `CartoonStyle`, Baloo i nieużywane kolory; przejrzeć cały moduł `:ui` pod kątem kodu, tekstów i grafik, których nic już nie używa (stare `logo_wordmark`, `ic_launcher_*` w PNG).
 **Decyzje techniczne:** tabela: ekran · dzień · noc · różnica · poprawione albo powód. Ruch: przejścia ekranów i arkuszy z punktu B. VISION przepisana według punktu C.
 **Pułapki:** teksty EN są dłuższe; TalkBack musi przejść całą ścieżkę start → odkrycie → miasto; kontrast nocą na żywym ekranie, nie tylko na zrzucie; słońce na ekranie w dzień (jasne pastele).
 **Testy:** komplet kluczy PL/EN skryptem; zakazane słowa z §0.1; cały zestaw testów.
@@ -631,14 +432,14 @@ Każdy wpis „do poprawy” trafia **tutaj** (nie zostaje pod etapem) i do `doc
 **Poprawki dla Claude'a**
 - **P9** (z E12, przegląd wyglądu) Karta miasta bierze nazwę z Photona, mapa z kafli: na mapie „Praga”, w karcie „Praha”; kontekst „województwo małopolskie” nieskrócony; Kraków wyszukany po nazwie bywa „Miejsce” zamiast „Miasto” (inny obiekt OSM). Do rozważenia: nazwa z `name:pl` kafla pod środkiem wyniku, gdy jest. → **w E21** (Sonnet).
 - **P10** — nieaktualne od 2026-12-25: te elementy znikają w nowym wyglądzie (E14–E16).
-- **P11** (z E12) Zimny start na emulatorze ~5 s: ekran startowy czeka też na kraj startowy (`ResolveStartLevelUseCase` czyta granice z PMTiles). Na telefonie zmierzyć; jeśli > 2 s — liczyć kraj startowy w tle po wejściu i dolecieć kamerą. → **w E17**, po teście na telefonie (Sonnet).
+- **P11** (z E12) Zimny start na emulatorze ~5 s: ekran startowy czeka też na kraj startowy (`ResolveStartLevelUseCase` czyta granice z PMTiles). Na telefonie zmierzyć; jeśli > 2 s — liczyć kraj startowy w tle po wejściu i dolecieć kamerą. → **w E17** (Sonnet).
 
 ---
 
 ## 3. Parametry ustalone w prototypie
 > Wygląd z tej sekcji (kolory, tusz, krycie lekkiej mgły, postrzępienie, krople) zastępuje nowy projekt od E15/E18. Promienie (1 km / 0.5 km / 6 km) i łatanie dziur zostają.
 
-Prototyp: `prototype/fog.html` (lokalnie, wykluczony z gita; serwer: `.claude/launch.json` → `prototype`, port 8765). Stan na 2026-11-13, **zatwierdzony przez użytkownika** (wygląd do przeniesienia w E4):
+Prototyp: `prototype/fog.html` (do usunięcia w E15; serwer: `.claude/launch.json` → `prototype`, port 8765). Stan na 2026-11-13, **zatwierdzony przez użytkownika** (wygląd do przeniesienia w E4):
 - mgła dzień `#CBBE9F`, krycie 0.95; noc `#1C2038`, odkryte przyciemnione tylko o 25%, brzeg złoty `#FFD38A`.
 - **tekstura:** `fill-pattern` w MapLibre ma stały rozmiar w pikselach ekranu → duże plamy/włókna „pływają” przy zoomie (użytkownik odrzucił). Drobne ziarno 1 px też usunięte w E4: `fill-pattern` na warstwach mgły sprawiał, że MapLibre Android w ogóle nie rysował wypełnienia. Prawdziwy papier = dopiero shader (E13).
 - promienie: pieszo 1 km, autem 0.5 km (czysto), okolica 6 km. **Lekka mgła: krycie 0.2** — różnica czysto/lekka ma być mała (0.35 i 0.6 — za duża).
@@ -648,11 +449,11 @@ Prototyp: `prototype/fog.html` (lokalnie, wykluczony z gita; serwer: `.claude/la
 - nie zrobione w prototypie: mocniejsze lampiony (E10). Rozmycie z daleka zrobione w E4 (kształt 25 km).
 
 ## 4. Decyzje podjęte zamiast pytań (użytkownik może je zmienić w poprawkach)
-- **Nowy wygląd (2026-12-25):** projekt wygrywa ze starszymi zasadami; odstępstwa tylko z listy O1–O18; propozycje D1–D10 czekają na użytkownika i bez odpowiedzi robimy według projektu. Kula rysowana samodzielnie, nie przez MapLibre. Kształt miast z koła, prawdziwe obrysy tylko jako próba w E18.
+- **Nowy wygląd (2026-12-25):** projekt wygrywa ze starszymi zasadami; odstępstwa tylko z listy O1–O18 i decyzji D1–D11 (podjęte 2026-12-25, punkt F). Kula rysowana samodzielnie, nie przez MapLibre. Kształt miast: prawdziwy obrys zabudowy, jeśli próba w E18 się uda, inaczej falisty z koła.
 - Przycisk: **„Odkrywaj”**; tryb: **„Podróż”** („Cała podróż”, „Podróż trwa”, „Zakończ podróż”).
 - „Tylko tu” odkrywa całe miasto, jeśli stoisz w jego wewnętrznej połowie; inaczej samo kółko 1 km.
 - Animacja: atramentowy wybuch jak w prototypie, spokojniejszy (40 kropli); dźwięk cichy, domyślnie włączony, milczy przy wyciszonym telefonie.
-- Prototyp zostaje w repo (`prototype/`).
+- Prototyp mgły (`prototype/`) zostaje do końca E15, potem usuwamy.
 - Mgła z daleka: szeroki kształt 25 km zamiast heatmapy. Odcień kontynentu: 10% domieszki do papieru.
 - Stare ślady (heksy) po migracji rysowane kropkami 230 m, nie korytarzem.
 - Ikonki miast: tylko kolorowa kropka dla odkrytych; bez szarych sylwetek.
